@@ -87,4 +87,3 @@ class SoftDevTermSeeder extends Seeder
         };
     }
 }
-

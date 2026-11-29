@@ -58,10 +58,9 @@
                                         <button type="submit" class="button-links">Save Program</button>
                                     </form>
                                 @endif
-                                <hr class="divider" />
                             </section>
                         </div>
-                        
+
                         <nav class="student-dash-nav">
                             <a href="#history-course" class="button-links">Completed Courses</a>
                             <a href="#required-courses" class="button-links">Required Courses</a>

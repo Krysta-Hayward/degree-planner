@@ -29,6 +29,10 @@
                     {{ $isPlanned ? 'At least one course from this term is in a student plan' : 'No courses from this term are currently in student plans' }}
                 </p>
 
+                <a href="{{ route('admin.terms.edit', $term) }}" class="button-links-primary">
+                    Edit Term
+                </a>
+
                 <h2>Courses Offered</h2>
 
                 {{ $courses->links() }}
@@ -61,12 +65,6 @@
                     </table>
                 @endif
             </section>
-
-            <div style="margin-top: 20px;">
-                <a href="{{ route('admin.terms.edit', $term) }}" class="button-links">
-                    Edit Term
-                </a>
-            </div>
         </main>
     </div>
 @endsection

@@ -24,7 +24,7 @@
 
             <div style="display: flex; align-items: center; gap: 20px;">
                 <p>
-                    <strong>Total terms:</strong> {{ $terms->count() }}
+                    <strong>Total terms:</strong> {{ $terms->total() }}
                 </p>
 
                 <a href="{{ route('admin.terms.create') }}" class="button-links">
@@ -44,7 +44,7 @@
                         <tr>
                             <th>Term ID</th>
                             <th>Quarter / Year</th>
-                            <th>Course ID</th>
+                            <th>Number of Courses</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -54,7 +54,7 @@
                             <tr>
                                 <td>{{ $term->id }}</td>
                                 <td>{{ $term->quarterYear }}</td>
-                                <td>{{ $term->courseNumber }}</td>
+                                <td>{{ $term->course_count }}</td>
                                 <td>
                                     <a href="{{ route('admin.terms.edit', $term) }}" class="button-links">
                                         Edit

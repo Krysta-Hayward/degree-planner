@@ -59,7 +59,7 @@
                         <input type="hidden" name="quarter" value="{{ $quarter }}">
                         <label for="body-{{ $quarter }}">Comment on {{ $quarter }}</label>
                         <br>
-                        <textarea name="body" id="body-{{ $quarter }}" rows="2"></textarea>
+                        <textarea name="body" id="body-{{ $quarter }}" rows="2" class="form-group"></textarea>
                         <button type="submit" class="button-links">Post</button>
                     </form>
                 @endcan
@@ -164,7 +164,7 @@
                 @csrf
                 <label for="body">Add a comment about the whole plan</label>
                 <br>
-                <textarea name="body" id="body" rows="3">{{ old('body') }}</textarea>
+                <textarea name="body" id="body" rows="3" class="form-group">{{ old('body') }}</textarea>
 
                 @error('body')
                     <p class="plan-status plan-status--missing">{{ $message }}</p>
@@ -180,7 +180,7 @@
             <!-- Approve button -->
             <form method="POST" action="{{ route('advisor.plans.approve', $programMap) }}">
                 @csrf
-                <button type="submit" class="button-links">Approve</button>
+                <button type="submit" class="button-links-primary">Approve</button>
             </form>
 
             <!-- Request Change button -->

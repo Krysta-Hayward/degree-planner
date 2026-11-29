@@ -27,7 +27,7 @@
                     <strong>Total terms:</strong> {{ $terms->total() }}
                 </p>
 
-                <a href="{{ route('admin.terms.create') }}" class="button-links">
+                <a href="{{ route('admin.terms.create') }}" class="button-links-primary">
                     Create Term
                 </a>
             </div>

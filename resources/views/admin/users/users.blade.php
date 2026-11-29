@@ -16,7 +16,7 @@
                     <strong>Total users:</strong> {{ $users->total() }}
                 </p>
 
-                <a href="{{ route('admin.users.create') }}" class="button-links">
+                <a href="{{ route('admin.users.create') }}" class="button-links-primary">
                     Create User
                 </a>
             </div>

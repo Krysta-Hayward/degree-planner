@@ -17,6 +17,7 @@
     --link: #356ac3;
     --muted-link: #333333;
     --error-text: #b42318;
+    --divider: #527a58;
 
     /* Buttons */
     --button-bg: #586082;
@@ -49,6 +50,7 @@
     --link: #7fa8ee;
     --muted-link: #d0d0d0;
     --error-text: #ff8a80;
+    --divider: #2a3830;
 
     /* Buttons */
     --button-bg: #343f60;
@@ -88,6 +90,7 @@
         --link: #7fa8ee;
         --muted-link: #d0d0d0;
         --error-text: #ff8a80;
+        --divider: #2a3830;
 
         /* Buttons */
         --button-bg: #343f60;
@@ -142,6 +145,15 @@ h1 {
 
 section {
     margin-bottom: 40px;
+}
+
+.divider {
+    margin: 30px auto;
+    width: 110%;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 2px solid var(--divider);
 }
 
 .site-header {

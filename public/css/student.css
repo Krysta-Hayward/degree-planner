@@ -5,6 +5,10 @@
     text-align: left;
 }
 
+.student-top-div {
+    text-align: center;
+}
+
 .student-page table {
     width: 100%;
     margin: 20px 0;
@@ -27,7 +31,7 @@
 .student-page .notice {
     text-align: center;
     padding: 10px;
-    margin: 15px 0;
+    margin: 15px auto;
     max-width: 80%;
     background: var(--alert-succes-bg, #e6f4ea);
     border: 1px solid var(--alert-succes-border, #b7dfc2);
@@ -37,7 +41,7 @@
 .student-page .error {
     text-align: center;
     padding: 10px;
-    margin: 15px 0;
+    margin: 15px auto;
     max-width: 80%;
     background: var(--alert-error-bg, #fdecea);
     border: 1px solid var(--alert-error-border, #f5c2bd);

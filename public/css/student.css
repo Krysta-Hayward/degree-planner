@@ -9,6 +9,29 @@
     text-align: center;
 }
 
+.student-dash-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 12px;
+
+    background: linear-gradient(
+        to right,
+        transparent,
+        var(--surface, #ffffff) 15%,
+        var(--surface, #ffffff) 85%,
+        transparent
+    );
+
+    border-bottom: 1px solid var(--border);
+}
+
 .student-page table {
     width: 100%;
     margin: 20px 0;

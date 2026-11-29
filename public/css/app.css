@@ -154,6 +154,7 @@ section {
     left: 50%;
     transform: translateX(-50%);
     border: 2px solid var(--divider);
+    border-radius: 50%;
 }
 
 .site-header {

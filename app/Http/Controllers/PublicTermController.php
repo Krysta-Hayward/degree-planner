@@ -12,7 +12,7 @@ class PublicTermController extends Controller
         $terms = Term::selectRaw('MIN(id) as id, quarterYear')
             ->groupBy('quarterYear')
             ->orderBy('quarterYear')
-            ->paginate(15);
+            ->paginate(10);
 
         return view('public.terms', compact('terms'));
     }

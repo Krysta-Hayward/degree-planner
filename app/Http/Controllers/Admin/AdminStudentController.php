@@ -16,7 +16,7 @@ class AdminStudentController extends Controller
         $students = User::where('role', 'student')
             ->with('advisor')
             ->orderBy('name')
-            ->paginate(25);
+            ->paginate(10);
 
         $advisors = User::where('role', 'advisor')
             ->orderBy('name')

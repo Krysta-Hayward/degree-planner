@@ -35,7 +35,7 @@ class AdminProgramController extends Controller
         $programs = Program::select('name')
             ->groupBy('name')
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(10)
             ->through(function ($program) use ($descriptions) {
                 $program->course_count = Program::where('name', $program->name)->count();
                 $program->description = $descriptions[$program->name] ?? null;
@@ -56,7 +56,7 @@ class AdminProgramController extends Controller
         $courses = Program::with('courseDetails')
             ->where('name', $programName)
             ->get()
-            ->sortBy(fn ($program) => $program->courseDetails?->courseNumber ?? '')
+            ->sortBy(fn($program) => $program->courseDetails?->courseNumber ?? '')
             ->values();
 
         abort_if($courses->isEmpty(), 404);
@@ -64,7 +64,7 @@ class AdminProgramController extends Controller
         $groups = $courses->groupBy('requirement_group')->sortKeys();
 
         $totalCredits = $courses->sum(
-            fn ($program) => $program->courseDetails?->credits ?? 0
+            fn($program) => $program->courseDetails?->credits ?? 0
         );
 
         $description = ProgramDetail::where('name', $programName)

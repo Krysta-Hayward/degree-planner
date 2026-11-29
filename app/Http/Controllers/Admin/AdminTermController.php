@@ -24,7 +24,7 @@ class AdminTermController extends Controller
             ->select('terms.*', 'courses.courseNumber')
             ->orderBy('courses.courseNumber')
             ->orderBy('terms.quarterYear')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.terms.terms', compact('terms'));
     }

@@ -49,7 +49,7 @@ class AdminDataController extends Controller
 
             $records = DB::table($table)
                 ->select($columns)
-                ->paginate(25);
+                ->paginate(10);
 
             // Display student and advisor names alongside their IDs.
             if ($table === 'students') {

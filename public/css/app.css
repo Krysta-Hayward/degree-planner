@@ -16,6 +16,7 @@
     --border-soft: #eeeeee;
     --link: #356ac3;
     --muted-link: #333333;
+    --error-text: #b42318;
 
     /* Buttons */
     --button-bg: #586082;
@@ -47,6 +48,7 @@
     --border-soft: #2e333a;
     --link: #7fa8ee;
     --muted-link: #d0d0d0;
+    --error-text: #ff8a80;
 
     /* Buttons */
     --button-bg: #343f60;
@@ -85,6 +87,7 @@
         --border-soft: #2e333a;
         --link: #7fa8ee;
         --muted-link: #d0d0d0;
+        --error-text: #ff8a80;
 
         /* Buttons */
         --button-bg: #343f60;
@@ -901,7 +904,7 @@ table.programs-form-top-table td {
 }
 
 .form-errors {
-    color: #c0392b;
+    color: var(--error-text);
 }
 
 /* =========================================

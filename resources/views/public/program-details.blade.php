@@ -35,7 +35,7 @@
                                     Not scheduled
                                 @endforelse
                             </td>
-                            <td><a href="{{ route('public.courses.show', $row->courseDetails->id) }}">View Course Details</a></td>
+                            <td><a href="{{ route('public.courses.show', $row->courseDetails->id) }}" class="button-links">View Course Details</a></td>
                         </tr>
                     @endif
                 @empty

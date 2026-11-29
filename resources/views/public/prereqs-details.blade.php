@@ -26,14 +26,12 @@
                 @foreach ($course->prerequisites as $prereq)
                     <tr>
                         <td>
-                            <a href="{{ route('public.courses.show', $prereq->prerequisiteDetails->id) }}">
-                                {{ $prereq->prerequisiteDetails->courseNumber }}
-                            </a>
+                            {{ $prereq->prerequisiteDetails->courseNumber }}
                         </td>
                         <td>{{ $prereq->prerequisiteDetails->name }}</td>
                         <td>{{ $prereq->prerequisiteDetails->credits }}</td>
                         <td>
-                            <a href="{{ route('public.courses.show', $course->id) }}">
+                            <a href="{{ route('public.courses.show', $course->id) }} " class="button-links">
                                 View Course Details
                             </a>
                         </td>

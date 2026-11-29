@@ -24,7 +24,7 @@
                         <tr>
                             <td>{{ $term->quarterYear }}</td>
                             <td>
-                                <a href="{{ route('public.terms.show', $term->id) }}">
+                                <a href="{{ route('public.terms.show', $term->id) }}" class="button-links">
                                     View Term Details
                                 </a>
                             </td>

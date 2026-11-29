@@ -25,7 +25,7 @@
                         <td>{{ $course->name }}</td>
                         <td>{{ $course->credits }}</td>
                         <td>
-                            <a href="{{ route('public.courses.show', $course->id) }}">
+                            <a href="{{ route('public.courses.show', $course->id) }}" class="button-links">
                                 View Course Details
                             </a>
                         </td>

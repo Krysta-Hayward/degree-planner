@@ -43,7 +43,7 @@
 
                             </td>
                             <td>
-                                <a href="{{ route('class-details', ['classroom' => $classroom->id]) }}">
+                                <a href="{{ route('class-details', ['classroom' => $classroom->id]) }}" class="button-links">
                                     View Class Details
                                 </a>
                             </td>

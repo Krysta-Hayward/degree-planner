@@ -23,7 +23,7 @@
                     <tr>
                         <td>{{ $programName }}</td>
                         <td>
-                            <a href="{{ route('public.programs.show', $programRows->first()->id) }}">
+                            <a href="{{ route('public.programs.show', $programRows->first()->id) }}" class="button-links">
                                 View Program Details
                             </a>
                         </td>

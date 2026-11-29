@@ -7,7 +7,7 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <a href="{{ route('admin.programs.index') }}" class="button-links">← Back to Programs</a>
+            <a href="{{ route('admin.programs.index') }}" class="button-links">Back to Programs</a>
 
             @if (session('success'))
                 <div class="alert-success">

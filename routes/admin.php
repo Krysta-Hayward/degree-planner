@@ -102,6 +102,8 @@ Route::middleware(['auth', AdminMiddleware::class])->group(function () {
         ->name('admin.terms.update');
     Route::delete('/admin/terms/{term}', [AdminTermController::class, 'destroy'])
         ->name('admin.terms.destroy');
+    Route::get('/admin/terms/{term}', [AdminTermController::class, 'show'])
+        ->name('admin.terms.details');
 
     // Plans routes
     Route::get('/admin/plans', [AdminPlanController::class, 'index'])

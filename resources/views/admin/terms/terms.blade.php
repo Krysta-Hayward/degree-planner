@@ -16,7 +16,6 @@
                 </div>
             @endif
 
-            <!-- Error message, when a term can't be deleted -->
             @if (session('error'))
                 <div class="alert-error">
                     {{ session('error') }}
@@ -25,7 +24,7 @@
 
             <div style="display: flex; align-items: center; gap: 20px;">
                 <p>
-                    <strong>Total terms:</strong> {{ $terms->total() }}
+                    <strong>Total terms:</strong> {{ $terms->count() }}
                 </p>
 
                 <a href="{{ route('admin.terms.create') }}" class="button-links">
@@ -74,6 +73,9 @@
                                             Delete
                                         </button>
                                     </form>
+                                    <a href="{{ route('admin.terms.details', $term) }}" class="button-links">
+                                        View Term Details
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach

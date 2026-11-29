@@ -19,7 +19,6 @@ class AdminTermController extends Controller
     {
         $this->authorize('viewAny', Term::class);
 
-        // Include each term's course number, and sort by it
         $terms = Term::join('courses', 'terms.course', '=', 'courses.id')
             ->select('terms.*', 'courses.courseNumber')
             ->orderBy('courses.courseNumber')
@@ -27,6 +26,28 @@ class AdminTermController extends Controller
             ->paginate(10);
 
         return view('admin.terms.terms', compact('terms'));
+    }
+
+    public function show(Term $term): View
+    {
+        $this->authorize('view', $term);
+
+        $courses = Term::join('courses', 'terms.course', '=', 'courses.id')
+            ->where('terms.quarterYear', $term->quarterYear)
+            ->select('courses.*')
+            ->orderBy('courses.courseNumber')
+            ->paginate(10);
+
+        $isPlanned = DB::table('plans')
+            ->join('terms', 'plans.class', '=', 'terms.id')
+            ->where('terms.quarterYear', $term->quarterYear)
+            ->exists();
+
+        return view('admin.terms.term-details', compact(
+            'term',
+            'courses',
+            'isPlanned'
+        ));
     }
 
     public function create(): View

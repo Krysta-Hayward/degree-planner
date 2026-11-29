@@ -11,7 +11,7 @@ class TermSeeder extends Seeder
     public function run(): void
     {
         // The advisor created in DatabaseSeeder
-        $quarters = ['Fall 2077', 'Winter 2077', 'Spring 2077'];
+        $quarters = ['Fall 2027', 'Winter 2027', 'Spring 2027'];
 
         // Students assigned to logged in advisor
         $courses = Course::inRandomOrder()->take(9)->get();

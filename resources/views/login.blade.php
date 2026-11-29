@@ -10,6 +10,7 @@
 </head>
 <header class="site-header">
     @include('partials.app-logo')
+    <a href="/" class="button-links">Home</a>
     <button class="button-links theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
 </header>
 <body>

@@ -44,7 +44,7 @@
                             </td>
                             <td>
                                 <a href="{{ route('class-details', ['classroom' => $classroom->id]) }}">
-                                    View Details
+                                    View Class Details
                                 </a>
                             </td>
                         </tr>

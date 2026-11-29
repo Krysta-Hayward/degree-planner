@@ -32,7 +32,7 @@
                             </td>
                             <td>
                                 <a href="{{ route('public.prereqs-details', $course->id) }}">
-                                    View Details
+                                    View Course Details
                                 </a>
                             </td>
                         </tr>

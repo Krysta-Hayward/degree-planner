@@ -171,10 +171,6 @@ td[data-label="Action"] {
     color: #c9911a;
 }
 
-
-
-
-
 /* Dark mode versions of the notice/error boxes */
 :root[data-theme="dark"] .student-page {
     --notice-bg: #1d3325;
@@ -234,6 +230,7 @@ td[data-label="Action"] {
         font-size: 12px;
         font-weight: bold;
         opacity: 0.7;
+        white-space: nowrap;
     }
 
     .student-page .inline-form {
@@ -243,5 +240,12 @@ td[data-label="Action"] {
     .student-page button {
         white-space: nowrap;
         padding: 8px 12px;
+    }
+
+    .student-page .plan-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        white-space: normal;
+        margin-top: 4px;
     }
 }

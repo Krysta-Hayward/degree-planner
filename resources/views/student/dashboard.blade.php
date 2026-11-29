@@ -106,7 +106,7 @@
                                         @elseif ($course->status === 'in_progress')
                                             <span class="plan-status plan-status--progress">In progress</span>
                                         @else
-                                            <span class="plan-status">Not started</span>
+                                            <span class="plan-status plan-status--missing">Not started</span>
                                         @endif
                                     </td>
                                 </tr>

@@ -52,7 +52,7 @@
                 </tbody>
             </table>
 
-            {{ $classes->links() }}
+            <x-pagination :items="$classes" />
         @else
             <p>No courses are currently available.</p>
         @endif

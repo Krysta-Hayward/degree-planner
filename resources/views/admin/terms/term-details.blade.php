@@ -35,8 +35,6 @@
 
                 <h2>Courses Offered</h2>
 
-                {{ $courses->links() }}
-
                 @if ($courses->isEmpty())
                     <p>No courses are currently associated with this term.</p>
                 @else
@@ -57,13 +55,14 @@
                                     <td>{{ $course->name }}</td>
                                     <td>{{ $course->credits }}</td>
                                     <td><a href="{{ route('admin.courses.edit', $term) }}" class="button-links">
-                                        Edit Course
-                                    </a></td>
+                                            Edit Course
+                                        </a></td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 @endif
+                <x-pagination :items="$courses" />
             </section>
         </main>
     </div>

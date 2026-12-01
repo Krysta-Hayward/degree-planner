@@ -33,7 +33,7 @@
                 </tbody>
             </table>
 
-            {{ $terms->links() }}
+            <x-pagination :items="$terms" />
         @else
             <p>No terms are currently available.</p>
         @endif

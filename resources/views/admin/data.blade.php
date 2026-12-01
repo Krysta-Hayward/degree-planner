@@ -40,9 +40,7 @@
             <h2>{{ ucwords(str_replace('_', ' ', $selectedTable)) }}</h2>
             <p><a href="{{ route('admin.data') }}" class="button-links">Collapse table view</a></p>
             @if ($selectedTable && $records instanceof \Illuminate\Pagination\LengthAwarePaginator)
-                <div class="pagination pagination-bottom">
-                    {{ $records->links() }}
-                </div>
+                <x-pagination :items="$records" />
             @endif
 
             @if ($records->isEmpty())

@@ -40,7 +40,7 @@
                 </tbody>
             </table>
 
-            {{ $courses->links() }}
+            <x-pagination :items="$courses" />
         @else
             <p>No course prerequisites are currently available.</p>
         @endif

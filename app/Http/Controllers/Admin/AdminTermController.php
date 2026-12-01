@@ -77,7 +77,7 @@ class AdminTermController extends Controller
             ]
         );
 
-        (new Term())->getConnection()->transaction(function () use ($validated) {
+        (new Term)->getConnection()->transaction(function () use ($validated) {
             foreach ($validated['courses'] as $courseId) {
                 Term::firstOrCreate([
                     'quarterYear' => $validated['quarterYear'],
@@ -99,7 +99,7 @@ class AdminTermController extends Controller
 
         $selectedCourses = Term::where('quarterYear', $term->quarterYear)
             ->pluck('course')
-            ->map(fn($id) => (string) $id)
+            ->map(fn ($id) => (string) $id)
             ->toArray();
 
         return view('admin.terms.terms-edit', compact(
@@ -124,7 +124,7 @@ class AdminTermController extends Controller
             ]
         );
 
-        (new Term())->getConnection()->transaction(function () use ($validated, $term) {
+        (new Term)->getConnection()->transaction(function () use ($validated, $term) {
             Term::where('quarterYear', $term->quarterYear)->delete();
 
             foreach ($validated['courses'] as $courseId) {

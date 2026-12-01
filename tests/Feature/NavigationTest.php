@@ -10,8 +10,8 @@ uses(DatabaseTransactions::class);
 function makeNavUser(string $role): User
 {
     $user = new User([
-        'name' => ucfirst($role) . ' Nav',
-        'email' => $role . '-nav-test@example.com',
+        'name' => ucfirst($role).' Nav',
+        'email' => $role.'-nav-test@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
     ]);

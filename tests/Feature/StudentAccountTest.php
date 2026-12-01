@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\User;
 use App\Models\Course;
-use App\Models\Term;
-use App\Models\Program;
 use App\Models\Course_Prerequisite;
 use App\Models\Plan;
+use App\Models\Program;
+use App\Models\Term;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 

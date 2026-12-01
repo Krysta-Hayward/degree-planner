@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\User;
 use App\Models\Course;
 use App\Models\Program;
 use App\Models\ProgramDetail;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 
@@ -31,7 +31,7 @@ function programTestCourse(string $number): int
 {
     return Course::create([
         'courseNumber' => $number,
-        'name' => $number . ' Course',
+        'name' => $number.' Course',
         'credits' => 5,
     ])->id;
 }

@@ -40,7 +40,7 @@ class Course extends Model
     {
         return $this->hasMany(History::class, 'course');
     }
-    
+
     public function classrooms()
     {
         return $this->hasMany(Classroom::class, 'course');

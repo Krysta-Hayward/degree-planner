@@ -66,7 +66,7 @@ class User extends Authenticatable
     }
 
     // Get terms planned by this student
-    public function plannedTerms() : BelongsToMany
+    public function plannedTerms(): BelongsToMany
     {
         return $this->belongsToMany(
             Term::class,

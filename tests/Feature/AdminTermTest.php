@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\User;
 use App\Models\Course;
 use App\Models\Term;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 
@@ -11,8 +11,8 @@ uses(DatabaseTransactions::class);
 function termTestUser(string $role): User
 {
     $user = new User([
-        'name' => ucfirst($role) . ' Term Test',
-        'email' => $role . '-term-test@example.com',
+        'name' => ucfirst($role).' Term Test',
+        'email' => $role.'-term-test@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
     ]);

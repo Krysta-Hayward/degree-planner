@@ -11,8 +11,8 @@ uses(DatabaseTransactions::class);
 function adminUserTestUser(string $role): User
 {
     $user = new User([
-        'name' => ucfirst($role) . ' Test User',
-        'email' => $role . '-' . Str::random(10) . '@example.com',
+        'name' => ucfirst($role).' Test User',
+        'email' => $role.'-'.Str::random(10).'@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
     ]);

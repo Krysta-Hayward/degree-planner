@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Advisor;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\Program;
 use App\Models\ProgramMap;
 use App\Models\User;
-use App\Models\Program;
-use App\Models\Course;
 use App\Support\Quarter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -41,19 +41,19 @@ class AdvisorPlanReviewController extends Controller
             ->get();
 
         $courses = $studentPlans
-            ->filter(fn($plan) => $plan->term && $plan->term->courseDetails)
-            ->groupBy(fn($plan) => $plan->term->quarterYear)
+            ->filter(fn ($plan) => $plan->term && $plan->term->courseDetails)
+            ->groupBy(fn ($plan) => $plan->term->quarterYear)
             ->map(
-                fn($plans) => $plans
-                    ->map(fn($plan) => $plan->term->courseDetails)
+                fn ($plans) => $plans
+                    ->map(fn ($plan) => $plan->term->courseDetails)
                     ->sortBy('courseNumber')
                     ->values()
             )
-            ->sortBy(fn($quarterCourses, $quarter) => Quarter::order($quarter));
+            ->sortBy(fn ($quarterCourses, $quarter) => Quarter::order($quarter));
 
         $planned = $studentPlans
-            ->filter(fn($plan) => $plan->term)
-            ->mapWithKeys(fn($plan) => [
+            ->filter(fn ($plan) => $plan->term)
+            ->mapWithKeys(fn ($plan) => [
                 $plan->term->course => $plan->term->quarterYear,
             ]);
 
@@ -63,7 +63,7 @@ class AdvisorPlanReviewController extends Controller
             ->map(function ($program) use ($planned) {
                 $course = $program->courseDetails;
 
-                if (!$course) {
+                if (! $course) {
                     return null;
                 }
 

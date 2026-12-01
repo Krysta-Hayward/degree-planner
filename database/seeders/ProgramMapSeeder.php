@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Program;
 use App\Models\ProgramMap;
 use App\Models\User;
-use App\Models\Program;
 use Illuminate\Database\Seeder;
 
 class ProgramMapSeeder extends Seeder
@@ -33,7 +33,7 @@ class ProgramMapSeeder extends Seeder
 
         // Retrieve terms belonging to those courses
         $programTermIds = $courses
-            ->flatMap(fn($program) => $program->courseDetails->terms)
+            ->flatMap(fn ($program) => $program->courseDetails->terms)
             ->pluck('id');
 
         // Students linked to this advisor who don't have a map yet

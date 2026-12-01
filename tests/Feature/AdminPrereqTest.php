@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\User;
 use App\Models\Course;
 use App\Models\Course_Prerequisite;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -13,8 +13,8 @@ uses(DatabaseTransactions::class);
 function prereqTestUser(string $role): User
 {
     $user = new User([
-        'name' => ucfirst($role) . ' Prerequisite Test',
-        'email' => $role . '-' . Str::random(10) . '@example.com',
+        'name' => ucfirst($role).' Prerequisite Test',
+        'email' => $role.'-'.Str::random(10).'@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
     ]);
@@ -27,7 +27,7 @@ function prereqTestUser(string $role): User
 // Create a test course.
 function prereqTestCourse(string $name = 'Prerequisite Test Course'): int
 {
-    $number = 'PRQ' . strtoupper(Str::random(6));
+    $number = 'PRQ'.strtoupper(Str::random(6));
 
     return Course::create([
         'courseNumber' => $number,

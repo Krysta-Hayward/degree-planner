@@ -14,7 +14,7 @@ class PublicTermController extends Controller
             DB::raw('MIN(id) as id'),
             'quarterYear',
             DB::raw('COUNT(*) as course_count'),
-            DB::raw("CAST(SUBSTR(quarterYear, -4) AS INTEGER) as term_year"),
+            DB::raw('CAST(SUBSTR(quarterYear, -4) AS INTEGER) as term_year'),
             DB::raw("
                 CASE SUBSTR(quarterYear, 1, INSTR(quarterYear, ' ') - 1)
                     WHEN 'Fall' THEN 1

@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\ProgramMap;
 use App\Models\Program;
+use App\Models\ProgramMap;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -50,11 +50,11 @@ class NeedsAttention
             $reasons = [];
 
             $missingPrereq = $student->plans
-                ->filter(fn($plan) => $plan->term?->courseDetails !== null)
+                ->filter(fn ($plan) => $plan->term?->courseDetails !== null)
                 ->contains(function ($plan) use ($planned) {
                     return $plan->term->courseDetails->prerequisiteCourses
                         ->contains(
-                            fn($prerequisite) => !$planned->contains(
+                            fn ($prerequisite) => ! $planned->contains(
                                 (int) $prerequisite->id
                             )
                         );

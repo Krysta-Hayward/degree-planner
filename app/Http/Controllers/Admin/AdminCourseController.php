@@ -106,7 +106,7 @@ class AdminCourseController extends Controller
                     'required',
                     'string',
                     'regex:/^(?:[A-Z]{3} [0-9]{3}|[A-Z]{4}&[0-9]{3})$/',
-                    'unique:courses,courseNumber,' . $course->id,
+                    'unique:courses,courseNumber,'.$course->id,
                 ],
                 'name' => ['required', 'string', 'max:255'],
                 'credits' => ['required', 'numeric', 'min:0', 'max:5'],
@@ -135,7 +135,7 @@ class AdminCourseController extends Controller
 
             // Create newly selected terms that do not already exist.
             foreach ($selectedTerms as $quarterYear) {
-                if (!$existingTerms->contains('quarterYear', $quarterYear)) {
+                if (! $existingTerms->contains('quarterYear', $quarterYear)) {
                     $course->terms()->create([
                         'quarterYear' => $quarterYear,
                     ]);
@@ -162,11 +162,11 @@ class AdminCourseController extends Controller
             ->route('admin.courses.index')
             ->with('success', 'Course updated successfully.');
 
-        if (!empty($preservedTerms)) {
+        if (! empty($preservedTerms)) {
             $redirect->with(
                 'error',
                 'Some terms could not be removed because students have them in their degree plans: '
-                .  implode(', ', array_unique($preservedTerms))
+                .implode(', ', array_unique($preservedTerms))
             );
         }
 

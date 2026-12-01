@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Course;
 use App\Models\Course_Prerequisite;
-
 use Illuminate\Database\Seeder;
 
 class SoftDevPrereqSeeder extends Seeder
@@ -30,14 +29,14 @@ class SoftDevPrereqSeeder extends Seeder
         foreach ($prerequisites as $courseNumber => $prereqNumbers) {
             $course = Course::where('courseNumber', $courseNumber)->first();
 
-            if (!$course) {
+            if (! $course) {
                 continue;
             }
 
             foreach ($prereqNumbers as $prereqNumber) {
                 $prerequisite = Course::where('courseNumber', $prereqNumber)->first();
 
-                if (!$prerequisite) {
+                if (! $prerequisite) {
                     continue;
                 }
 

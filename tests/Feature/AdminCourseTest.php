@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 
@@ -10,8 +10,8 @@ uses(DatabaseTransactions::class);
 function courseTestUser(string $role): User
 {
     return User::create([
-        'name' => ucfirst($role) . ' Course Test',
-        'email' => $role. '-course-test@coursetest.com',
+        'name' => ucfirst($role).' Course Test',
+        'email' => $role.'-course-test@coursetest.com',
         'password' => Hash::make('password'),
         'role' => $role,
     ]);

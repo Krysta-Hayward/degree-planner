@@ -17,7 +17,6 @@ namespace App\Http\Controllers\Advisor;
 use App\Http\Controllers\Controller;
 use App\Models\ProgramMap;
 use App\Services\NeedsAttention;
-use Illuminate\Support\Facades\DB;
 
 class AdvisorDashboardController extends Controller
 {

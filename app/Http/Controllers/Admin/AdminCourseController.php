@@ -71,10 +71,9 @@ class AdminCourseController extends Controller
             $course = Course::create($validated);
 
             foreach ($selectedTerms as $quarterYear) {
-                $term = new Term;
-                $term->course = $course->id;
-                $term->quarterYear = $quarterYear;
-                $term->save();
+                $course->terms()->create([
+                    'quarterYear' => $quarterYear,
+                ]);
             }
         });
 
@@ -90,7 +89,7 @@ class AdminCourseController extends Controller
         return view('admin.courses.courses-edit', [
             'course' => $course,
             'availableQuarterYears' => $this->availableQuarterYears(),
-            'selectedQuarterYears' => Term::where('course', $course->id)
+            'selectedQuarterYears' => $course->terms()
                 ->pluck('quarterYear')
                 ->unique()
                 ->values()
@@ -108,7 +107,7 @@ class AdminCourseController extends Controller
                     'required',
                     'string',
                     'regex:/^(?:[A-Z]{3} [0-9]{3}|[A-Z]{4}&[0-9]{3})$/',
-                    'unique:courses,courseNumber,'.$course->id,
+                    'unique:courses,courseNumber,' . $course->id,
                 ],
                 'name' => ['required', 'string', 'max:255'],
                 'credits' => ['required', 'numeric', 'min:0', 'max:5'],
@@ -133,15 +132,14 @@ class AdminCourseController extends Controller
         DB::transaction(function () use ($course, $validated, $selectedTerms, &$preservedTerms) {
             $course->update($validated);
 
-            $existingTerms = Term::where('course', $course->id)->get();
+            $existingTerms = $course->terms()->get();
 
             // Create newly selected terms that do not already exist.
             foreach ($selectedTerms as $quarterYear) {
-                if (! $existingTerms->contains('quarterYear', $quarterYear)) {
-                    $term = new Term;
-                    $term->course = $course->id;
-                    $term->quarterYear = $quarterYear;
-                    $term->save();
+                if (!$existingTerms->contains('quarterYear', $quarterYear)) {
+                    $course->terms()->create([
+                        'quarterYear' => $quarterYear,
+                    ]);
                 }
             }
 
@@ -151,9 +149,7 @@ class AdminCourseController extends Controller
                     continue;
                 }
 
-                $isUsed = DB::table('plans')
-                    ->where('class', $term->id)
-                    ->exists();
+                $isUsed = $term->plans()->exists();
 
                 if ($isUsed) {
                     $preservedTerms[] = $term->quarterYear;
@@ -167,11 +163,11 @@ class AdminCourseController extends Controller
             ->route('admin.courses.index')
             ->with('success', 'Course updated successfully.');
 
-        if (! empty($preservedTerms)) {
+        if (!empty($preservedTerms)) {
             $redirect->with(
                 'error',
                 'Some terms could not be removed because students have them in their degree plans: '
-                .implode(', ', array_unique($preservedTerms))
+                . implode(', ', array_unique($preservedTerms))
             );
         }
 
@@ -183,13 +179,11 @@ class AdminCourseController extends Controller
         $this->authorize('delete', $course);
 
         // Plans store a term, so check every term of this course
-        $isPlanned = DB::table('plans')
-            ->whereIn('class', DB::table('terms')->where('course', $course->id)->pluck('id'))
+        $isPlanned = $course->terms()
+            ->whereHas('plans')
             ->exists();
 
-        $isEnrolled = DB::table('enrolls')
-            ->where('course', $course->id)
-            ->exists();
+        $isEnrolled = $course->enrollments()->exists();
 
         if ($isPlanned || $isEnrolled) {
             return redirect()

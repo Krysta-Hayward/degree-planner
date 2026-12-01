@@ -40,10 +40,6 @@
     <input type="password" name="password_confirmation" id="password_confirmation" autocomplete="new-password">
 </div>
 
-<div class="form-actions">
-    <button type="submit" class="button-links-primary">
-        {{ isset($user) ? 'Update User' : 'Create User' }}
-    </button>
+<x-form-actions :item="$user ?? null" :index-route="route('admin.users')"
+    create-label="Create User" update-label="Update User" />
 
-    <a href="{{ route('admin.users') }}" class="button-links-danger">Cancel</a>
-</div>

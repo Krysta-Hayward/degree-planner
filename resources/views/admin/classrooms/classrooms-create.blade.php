@@ -14,14 +14,6 @@
                 @csrf
 
                 @include('admin.classrooms.classrooms-form')
-
-                <button type="submit" class="button-links-primary">
-                    Create Classroom
-                </button>
-
-                <a href="{{ route('admin.classrooms.index') }}" class="button-links-danger">
-                    Cancel
-                </a>
             </form>
         </main>
     </div>

@@ -88,10 +88,8 @@ $oldCourses = collect(old('courses', $current->keys()->all()))->map(fn($id) => (
         </table>
     </div>
 
-    <div class="form-buttons">
-        <button type="submit" class="button-links-primary">{{ $submitLabel }}</button>
-        <a href="{{ route('admin.programs.index') }}" class="button-links-danger">Cancel</a>
-    </div>
+    <x-form-actions :item="$program ?? null" :index-route="route('admin.programs.index')"
+        create-label="Create Program" update-label="Update Program" />
 
 <script>
     document.getElementById('course-filter').addEventListener('input', function () {

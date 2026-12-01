@@ -11,7 +11,8 @@ $endTime = isset($classroom) && $classroom->timeEnd !== null
         : sprintf('%02d:00', $classroom->timeEnd))
     : '';
 @endphp
-
+<x-form-actions :item="$classroom ?? null" :index-route="route('admin.classrooms.index')"
+    create-label="Create Classroom" update-label="Update Classroom" />
     <x-form-field name="course" label="Course">
         <select name="course" id="course" required>
             <option value="">Select a course</option>

@@ -11,6 +11,10 @@ $selectedCourses = array_map('strval', $selectedCourses);
     </div>
 @endif
 
+<x-form-actions :item="$term ?? null" :index-route="route('admin.terms.index')"
+    create-label="Create Term" update-label="Update Term" />
+
+
 <x-form-field name="quarterYear" label="Quarter / Year">
     <input type="text" id="quarterYear" name="quarterYear" value="{{ old('quarterYear', $term->quarterYear ?? '') }}"
         placeholder="Example: Fall 2026" required>

@@ -53,13 +53,8 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
     <p class="alert-error">{{ $message }}</p>
 @enderror
 
-<div class="form-actions">
-    <button type="submit" class="button-links-primary">
-        {{ isset($prereq) ? 'Update Prerequisites' : 'Create Prerequisites' }}
-    </button>
-
-    <a href="{{ route('admin.prereqs.index') }}" class="button-links-danger">Cancel</a>
-</div>
+<x-form-actions :item="$prereq ?? null" :index-route="route('admin.prereqs.index')"
+    create-label="Create Prerequisites" update-label="Update Prerequisites" />
 
 <script>
     const allCourses = @json($courses->map(fn($course) => [

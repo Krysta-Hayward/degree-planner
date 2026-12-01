@@ -9,16 +9,7 @@
         <main class="admin-content">
             <a href="{{ route('admin.programs.index') }}" class="button-links">Back to Programs</a>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             <h1>{{ $programName }}</h1>
             <p>{{ $description ?: 'No description yet.' }}</p>

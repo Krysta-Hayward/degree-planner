@@ -17,17 +17,7 @@
                 <a href="{{ route('admin.courses.create') }}" class="button-links-primary">Create Course</a>
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($courses->isEmpty())
                 <p>No courses found.</p>

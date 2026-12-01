@@ -14,7 +14,7 @@
         @else
             @foreach ($coursesByQuarter as $quarter => $courses)
                 @php
-            $quarterComments = $programMap->comments->where('quarter', $quarter);
+        $quarterComments = $programMap->comments->where('quarter', $quarter);
                 @endphp
 
                 <details class="comments-panel">
@@ -155,9 +155,7 @@
                 <p>No general comments.</p>
             @endforelse
 
-            @if (session('success'))
-                <p>{{ session('success') }}</p>
-            @endif
+            <x-alert-messages />
 
             @can('comment', $programMap)
                 <form method="POST" action="{{ route('advisor.plans.comments.store', $programMap) }}">

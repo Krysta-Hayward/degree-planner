@@ -10,11 +10,7 @@
             <h1>Manage Programs</h1>
             <p>View, create, and edit degree programs and their required courses.</p>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             <div style="display: flex; align-items: center; gap: 20px;">
                 <p>

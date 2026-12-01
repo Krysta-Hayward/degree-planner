@@ -20,17 +20,7 @@
                 </a>
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($classrooms->isEmpty())
                 <p>No classrooms found.</p>
@@ -70,16 +60,16 @@
 
                                 <td>
                                     @php
-                                        $terms = [];
+        $terms = [];
 
-                                        if ($classroom->fall)
-                                            $terms[] = 'Fall';
-                                        if ($classroom->winter)
-                                            $terms[] = 'Winter';
-                                        if ($classroom->spring)
-                                            $terms[] = 'Spring';
-                                        if ($classroom->summer)
-                                            $terms[] = 'Summer';
+        if ($classroom->fall)
+            $terms[] = 'Fall';
+        if ($classroom->winter)
+            $terms[] = 'Winter';
+        if ($classroom->spring)
+            $terms[] = 'Spring';
+        if ($classroom->summer)
+            $terms[] = 'Summer';
                                     @endphp
 
                                     {{ count($terms) ? implode(', ', $terms) : 'None' }}
@@ -87,7 +77,7 @@
 
                                 <td>
                                     @if ($classroom->timeStart && $classroom->timeEnd)
-                                        {{ \App\Support\ClassTime::range((int)$classroom->timeStart, (int)$classroom->timeEnd) }}
+                                        {{ \App\Support\ClassTime::range((int) $classroom->timeStart, (int) $classroom->timeEnd) }}
                                     @else
                                         Not Scheduled
                                     @endif

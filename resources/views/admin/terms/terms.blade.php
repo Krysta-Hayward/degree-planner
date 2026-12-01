@@ -10,17 +10,7 @@
             <h1>Manage Terms</h1>
             <p>View and manage terms available in the Degree Planner.</p>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             <div style="display: flex; align-items: center; gap: 20px;">
                 <p>

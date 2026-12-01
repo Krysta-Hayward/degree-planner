@@ -21,11 +21,7 @@
                 </a>
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($prereqs->isEmpty())
                 <p>No prerequisites found.</p>

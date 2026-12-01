@@ -3,11 +3,7 @@
 @section('heading', 'Plan Reviews')
 
 @section('dashboard')
-    @if (session('success'))
-        <div class="alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
+    <x-alert-messages />
 
     @if ($maps->isEmpty())
         <p>No plans waiting for review.</p>

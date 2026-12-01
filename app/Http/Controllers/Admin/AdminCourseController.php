@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
-use App\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -185,10 +184,12 @@ class AdminCourseController extends Controller
 
         $isEnrolled = $course->enrollments()->exists();
 
-        if ($isPlanned || $isEnrolled) {
+        $isInHistory = $course->histories()->exists();
+
+        if ($isPlanned || $isEnrolled || $isInHistory) {
             return redirect()
                 ->route('admin.courses.index')
-                ->with('error', 'This course cannot be deleted because it is being used in student plans or enrollments.');
+                ->with('error', 'This course cannot be deleted because it is being used in student plans, enrollments, or histories.');
         }
 
         $course->delete();

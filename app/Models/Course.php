@@ -30,4 +30,15 @@ class Course extends Model
     {
         return $this->hasMany(Term::class, 'course', 'id');
     }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enroll::class, 'course');
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(History::class, 'course');
+    }
+    
 }

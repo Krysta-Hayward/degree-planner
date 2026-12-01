@@ -24,16 +24,14 @@ $oldCourses = collect(old('courses', $current->keys()->all()))->map(fn($id) => (
         </a>
     </div>
 
-    <div class="form-group">
-        <label for="name">Program Name</label>
+    <x-form-field name="name" label="Program Name">
         <input id="name" type="text" name="name" value="{{ old('name', $programName ?? '') }}" maxlength="255" required>
-    </div>
+    </x-form-field>
 
-    <div class="form-group">
-        <label for="description">Description</label>
+    <x-form-field name="description" label="Description">
         <textarea id="description" name="description" rows="4"
             maxlength="2000">{{ old('description', $description ?? '') }}</textarea>
-    </div>
+    </x-form-field>
 
     <h2>Required Courses</h2>
     <p>

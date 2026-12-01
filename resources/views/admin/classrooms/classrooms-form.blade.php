@@ -1,22 +1,18 @@
 @php
-    $startTime = isset($classroom) && $classroom->timeStart !== null
-        ? (str_contains((string) $classroom->timeStart, ':')
-            ? substr((string) $classroom->timeStart, 0, 5)
-            : sprintf('%02d:00', $classroom->timeStart))
-        : '';
+$startTime = isset($classroom) && $classroom->timeStart !== null
+    ? (str_contains((string) $classroom->timeStart, ':')
+        ? substr((string) $classroom->timeStart, 0, 5)
+        : sprintf('%02d:00', $classroom->timeStart))
+    : '';
 
-    $endTime = isset($classroom) && $classroom->timeEnd !== null
-        ? (str_contains((string) $classroom->timeEnd, ':')
-            ? substr((string) $classroom->timeEnd, 0, 5)
-            : sprintf('%02d:00', $classroom->timeEnd))
-        : '';
+$endTime = isset($classroom) && $classroom->timeEnd !== null
+    ? (str_contains((string) $classroom->timeEnd, ':')
+        ? substr((string) $classroom->timeEnd, 0, 5)
+        : sprintf('%02d:00', $classroom->timeEnd))
+    : '';
 @endphp
 
-<div class="form-container">
-
-    <div class="form-group">
-        <label for="course">Course</label>
-
+    <x-form-field name="course" label="Course">
         <select name="course" id="course" required>
             <option value="">Select a course</option>
 
@@ -30,11 +26,9 @@
         @error('course')
             <div class="alert-error">{{ $message }}</div>
         @enderror
-    </div>
+    </x-form-field>
 
-    <div class="form-group">
-        <label for="teacher">Teacher</label>
-
+    <x-form-field name="teacher" label="Teacher">
         <select name="teacher" id="teacher" class="searchable-select">
             <option value="">Select a teacher</option>
 
@@ -48,29 +42,25 @@
         @error('teacher')
             <div class="alert-error">{{ $message }}</div>
         @enderror
-    </div>
+    </x-form-field>
 
-    <div class="form-group">
-        <label for="seats">Total Seats</label>
-
+    <x-form-field name="seats" label="Total Seats">
         <input type="number" name="seats" id="seats" min="0" value="{{ old('seats', $classroom->seats ?? 0) }}"
             required>
 
         @error('seats')
             <div class="alert-error">{{ $message }}</div>
         @enderror
-    </div>
+    </x-form-field>
 
-    <div class="form-group">
-        <label for="seatsOpen">Open Seats</label>
-
+    <x-form-field name="seatsOpen" label="Open Seats">
         <input type="number" name="seatsOpen" id="seatsOpen" min="0"
             value="{{ old('seatsOpen', $classroom->seatsOpen ?? 0) }}" required>
 
         @error('seatsOpen')
             <div class="alert-error">{{ $message }}</div>
         @enderror
-    </div>
+    </x-form-field>
 
     <div class="classroom-options">
 
@@ -93,27 +83,23 @@
         <fieldset>
             <legend>Class Schedule</legend>
 
-            <div class="form-group">
-                <label for="timeStart">Start Time</label>
-
+            <x-form-field name="timeStart" label="Start Time">
                 <input type="time" name="timeStart" id="timeStart"
                     value="{{ old('timeStart', $startTime) }}" required>
 
                 @error('timeStart')
                     <div class="alert-error">{{ $message }}</div>
                 @enderror
-            </div>
+            </x-form-field>
 
-            <div class="form-group">
-                <label for="timeEnd">End Time</label>
-
+            <x-form-field name="timeEnd" label="End Time">
                 <input type="time" name="timeEnd" id="timeEnd"
                     value="{{ old('timeEnd', $endTime) }}" required>
 
                 @error('timeEnd')
                     <div class="alert-error">{{ $message }}</div>
                 @enderror
-            </div>
+            </x-form-field>
         </fieldset>
 
     </div>

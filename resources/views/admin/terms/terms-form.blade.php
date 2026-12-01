@@ -11,16 +11,14 @@ $selectedCourses = array_map('strval', $selectedCourses);
     </div>
 @endif
 
-<div class="form-group">
-    <label for="quarterYear">Quarter / Year</label>
-
+<x-form-field name="quarterYear" label="Quarter / Year">
     <input type="text" id="quarterYear" name="quarterYear" value="{{ old('quarterYear', $term->quarterYear ?? '') }}"
         placeholder="Example: Fall 2026" required>
+</x-form-field>
 
     @error('quarterYear')
         <p class="error-message">{{ $message }}</p>
     @enderror
-</div>
 
 <div class="prereq-selector">
     <div class="prereq-list">

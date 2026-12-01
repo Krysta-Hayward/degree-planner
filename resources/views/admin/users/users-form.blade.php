@@ -1,40 +1,34 @@
-<div class="form-group">
-    <label for="name">Name</label>
-
-    <input type="text" name="name" id="name" value="{{ old('name', $user->name ?? '') }}" required>
+    <x-form-field name="name" label="Name">
+        <input type="text" name="name" id="name" value="{{ old('name', $user->name ?? '') }}" required>
+    </x-form-field>
 
     @error('name')
         <p class="alert-error">{{ $message }}</p>
     @enderror
-</div>
 
-<div class="form-group">
-    <label for="email">Email</label>
-
-    <input type="email" name="email" id="email" value="{{ old('email', $user->email ?? '') }}" required>
+    <x-form-field name="email" label="Email">
+        <input type="email" name="email" id="email" value="{{ old('email', $user->email ?? '') }}" required>
+    </x-form-field>
 
     @error('email')
         <p class="alert-error">{{ $message }}</p>
     @enderror
-</div>
 
-<div class="form-group">
-    <label for="role">Role</label>
+    <x-form-field name="role" label="Role">
+        <select name="role" id="role" required>
+            <option value="">Select a role</option>
 
-    <select name="role" id="role" required>
-        <option value="">Select a role</option>
-
-        @foreach (['student', 'advisor', 'admin'] as $role)
-            <option value="{{ $role }}" {{ old('role', $user->role ?? 'student') === $role ? 'selected' : '' }}>
-                {{ ucfirst($role) }}
-            </option>
-        @endforeach
-    </select>
+            @foreach (['student', 'advisor', 'admin'] as $role)
+                <option value="{{ $role }}" {{ old('role', $user->role ?? 'student') === $role ? 'selected' : '' }}>
+                    {{ ucfirst($role) }}
+                </option>
+            @endforeach
+        </select>
+    </x-form-field>
 
     @error('role')
         <p class="alert-error">{{ $message }}</p>
     @enderror
-</div>
 
 <div class="form-group">
     <label for="password">

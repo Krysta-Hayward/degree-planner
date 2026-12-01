@@ -5,9 +5,10 @@ namespace App\Http\Controllers\Advisor;
 use App\Http\Controllers\Controller;
 use App\Models\ProgramMap;
 use App\Models\User;
+use App\Models\Program;
+use App\Models\Course;
 use App\Support\Quarter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class AdvisorPlanReviewController extends Controller
@@ -15,9 +16,7 @@ class AdvisorPlanReviewController extends Controller
     // Maps waiting for this advisor's review
     public function index()
     {
-        $studentIds = DB::table('students')
-            ->where('advisor', auth()->id())
-            ->pluck('student');
+        $studentIds = auth()->user()->students()->pluck('users.id');
 
         $maps = ProgramMap::where('status', 'submitted')
             ->whereIn('student', $studentIds)
@@ -35,52 +34,66 @@ class AdvisorPlanReviewController extends Controller
         Gate::authorize('view', $programMap);
 
         $student = User::find($programMap->student);
+        $programMap->load('owner', 'comments.author');
 
-        $courses = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('courses', 'terms.course', '=', 'courses.id')
-            ->where('plans.student', $programMap->student)
-            ->orderBy('terms.quarterYear')
-            ->orderBy('courses.courseNumber')
-            ->select('terms.quarterYear', 'courses.courseNumber', 'courses.name', 'courses.credits')
+        $studentPlans = $student->plans()
+            ->with('term.courseDetails')
+            ->get();
+
+        $courses = $studentPlans
+            ->filter(fn($plan) => $plan->term && $plan->term->courseDetails)
+            ->groupBy(fn($plan) => $plan->term->quarterYear)
+            ->map(
+                fn($plans) => $plans
+                    ->map(fn($plan) => $plan->term->courseDetails)
+                    ->sortBy('courseNumber')
+                    ->values()
+            )
+            ->sortBy(fn($quarterCourses, $quarter) => Quarter::order($quarter));
+
+        $planned = $studentPlans
+            ->filter(fn($plan) => $plan->term)
+            ->mapWithKeys(fn($plan) => [
+                $plan->term->course => $plan->term->quarterYear,
+            ]);
+
+        $requirements = Program::with('courseDetails')
+            ->where('name', $student->program)
             ->get()
-            ->groupBy('quarterYear')
-            ->sortBy(fn($quarter) => Quarter::order($quarter));
+            ->map(function ($program) use ($planned) {
+                $course = $program->courseDetails;
 
-        $planned = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->where('plans.student', $programMap->student)
-            ->pluck('terms.quarterYear', 'terms.course');
+                if (!$course) {
+                    return null;
+                }
 
-        $requirements = DB::table('programs')
-            ->join('courses', 'programs.course', '=', 'courses.id')
-            ->where('programs.name', $student->program)
-            ->orderBy('courses.courseNumber')
-            ->select('courses.id', 'courses.courseNumber', 'courses.name', 'courses.credits')
-            ->get()
-            ->map(function ($course) use ($planned) {
                 $course->plannedIn = $planned[$course->id] ?? null;
 
                 return $course;
-            });
+            })
+            ->filter()
+            ->sortBy('courseNumber')
+            ->values();
 
         // Prerequisites of planned courses, marked planned or missing
-        $prerequisites = DB::table('course_prerequisites')
-            ->join('courses as main', 'course_prerequisites.course', '=', 'main.id')
-            ->join('courses as pre', 'course_prerequisites.prereq', '=', 'pre.id')
-            ->whereIn('course_prerequisites.course', $planned->keys())
-            ->orderBy('main.courseNumber')
-            ->select('main.courseNumber as course_number', 'pre.id as prereq_id', 'pre.courseNumber as prereq_number')
+        $prerequisites = Course::with('prerequisiteCourses')
+            ->whereIn('id', $planned->keys())
+            ->orderBy('courseNumber')
             ->get()
-            ->map(function ($row) use ($planned) {
-                $row->prereqPlannedIn = $planned[$row->prereq_id] ?? null;
-
-                return $row;
+            ->flatMap(function ($main) use ($planned) {
+                return $main->prerequisiteCourses->map(function ($prerequisite) use ($main, $planned) {
+                    return (object) [
+                        'course_number' => $main->courseNumber,
+                        'prereq_id' => $prerequisite->id,
+                        'prereq_number' => $prerequisite->courseNumber,
+                        'prereqPlannedIn' => $planned[$prerequisite->id] ?? null,
+                    ];
+                });
             });
 
         // Add 'comments.author' after testing students
         return view('advisor.plans.show', [
-            'programMap' => $programMap->load('owner', 'comments.author'),
+            'programMap' => $programMap,
             'coursesByQuarter' => $courses,
             'programName' => $student->program,
             'requirements' => $requirements,

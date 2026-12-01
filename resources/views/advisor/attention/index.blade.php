@@ -23,7 +23,7 @@
                         <td>
                             <div class="reason-list">
                                 @foreach ($student->reasons as $reason)
-                                    <span class="plan-status plan-status--missing">{{ $reason }}</span>
+                                    <x-plan-status type="missing">{{ $reason }}</x-plan-status>
                                 @endforeach
                             </div>
                         </td>

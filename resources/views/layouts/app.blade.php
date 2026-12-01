@@ -7,6 +7,7 @@
     <title>@yield('title', 'Degree Planner')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/student.css') }}">
     <script src="{{ asset('js/theme.js') }}"></script>
 </head>
 

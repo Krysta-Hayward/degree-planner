@@ -1,8 +1,11 @@
-@props(['type' => null])
+@props([
+    'type' => null,
+    'as' => 'span',
+])
 
-<span {{ $attributes->class([
+<{{ $as }} {{ $attributes->class([
     'plan-status',
     'plan-status--' . $type => $type,
 ]) }}>
     {{ $slot }}
-</span>
+</{{ $as }}>

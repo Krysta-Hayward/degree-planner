@@ -307,11 +307,11 @@
                                                                         <!-- Schedule conflicts -->
                                                                         @foreach (($conflicts ?? []) as $quarterConflicts)
                                                                             @foreach ($quarterConflicts as $conflict)
-                                                                                <p class="plan-status plan-status--missing">
+                                                                                <x-plan-status type="missing" as="p">
                                                                                     ⚠ {{ $conflict['first'] }} and {{ $conflict['second'] }} may meet at the same time
                                                                                     ({{ \App\Support\ClassTime::range($conflict['start'], $conflict['end']) }}).
                                                                                     Check the days when you register.
-                                                                                </p>
+                                                                                </x-plan-status>
                                                                             @endforeach
                                                                         @endforeach
 

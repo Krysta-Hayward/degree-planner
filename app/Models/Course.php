@@ -45,4 +45,14 @@ class Course extends Model
     {
         return $this->hasMany(Classroom::class, 'course');
     }
+
+    public function requiredBy()
+    {
+        return $this->belongsToMany(
+            Course::class,
+            'course_prerequisites',
+            'prereq',
+            'course'
+        );
+    }
 }

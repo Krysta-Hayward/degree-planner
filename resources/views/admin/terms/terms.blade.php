@@ -50,19 +50,9 @@
                                         Edit
                                     </a>
 
-                                    <form method="POST" action="{{ route('admin.terms.destroy', $term) }}"
-                                        data-confirm="Are you sure you want to delete this term?"
-                                        data-confirm-title="Delete Classroom"
-                                        data-confirm-button="Delete"
-                                        style="display: inline;">
-
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="button-links-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.terms.destroy', $term)"
+                                        message="Are you sure you want to delete this term?" title="Delete Term" />
+                                        
                                     <a href="{{ route('admin.terms.details', $term) }}" class="button-links">
                                         View Term Details
                                     </a>

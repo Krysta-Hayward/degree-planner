@@ -50,18 +50,9 @@
                                     @endforelse
                                 </td>
                                 <td><a href="{{  route('admin.courses.edit', $course) }}" class="button-links">Edit</a>
-                                    <form method="POST" action="{{ route('admin.courses.destroy', $course) }}"
-                                        data-confirm="Are you sure you want to delete this course?"
-                                        data-confirm-title="Delete Course" data-confirm-button="Delete" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="button-links-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.courses.destroy', $course)"
+                                        message="Are you sure you want to delete this course?" title="Delete Course" />
                                 </td>
-
                             </tr>
                         @endforeach
                     </tbody>

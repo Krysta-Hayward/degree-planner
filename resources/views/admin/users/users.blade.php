@@ -49,16 +49,10 @@
                                 </a>
 
                                 @if ($user->id !== auth()->id())
-                                    <form action="{{ route('admin.users.destroy', $user) }}" method="POST" style="display: inline;"
-                                        data-confirm="Are you sure you want to delete this user?"
-                                        data-confirm-title="Delete Classroom"
-                                        data-confirm-button="Delete"
-                                        >
-                                        @csrf
-                                        @method('DELETE')
 
-                                        <button type="submit" class="button-links-danger">Delete</button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.users.destroy', $user)"
+                                        message="Are you sure you want to delete this user?" title="Delete User" />
+                                        
                                 @endif
                             </td>
                         </tr>

@@ -177,7 +177,6 @@ class AdminCourseController extends Controller
     {
         $this->authorize('delete', $course);
 
-        // Plans store a term, so check every term of this course
         $isPlanned = $course->terms()
             ->whereHas('plans')
             ->exists();
@@ -186,11 +185,27 @@ class AdminCourseController extends Controller
 
         $isInHistory = $course->histories()->exists();
 
-        if ($isPlanned || $isEnrolled || $isInHistory) {
+        $hasClassrooms = $course->classrooms()->exists();
+
+        $hasPrerequisites = $course->prerequisites()->exists()
+            || $course->requiredBy()->exists();
+
+        if (
+            $isPlanned ||
+            $isEnrolled ||
+            $isInHistory ||
+            $hasClassrooms ||
+            $hasPrerequisites
+        ) {
             return redirect()
                 ->route('admin.courses.index')
-                ->with('error', 'This course cannot be deleted because it is being used in student plans, enrollments, or histories.');
+                ->with(
+                    'error',
+                    'This course cannot be deleted because it is being used in student plans, enrollments, histories, classrooms, or prerequisites.'
+                );
         }
+
+        $course->terms()->delete();
 
         $course->delete();
 

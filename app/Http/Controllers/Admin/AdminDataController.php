@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -53,7 +54,7 @@ class AdminDataController extends Controller
             // Display student and advisor names alongside their IDs.
             if ($table === 'students') {
                 // Get user names indexed by their IDs.
-                $users = \App\Models\User::pluck('name', 'id');
+                $users = User::pluck('name', 'id');
 
                 $records->getCollection()->transform(function ($record) use ($users) {
                     // Preserve the original IDs.

@@ -24,55 +24,6 @@ class AdvisorPlanReviewController extends Controller
             ->with('owner')
             ->get();
 
-        // Needs attention: no program selected
-        $noProgram = User::whereIn('id', $studentIds)
-            ->whereNull('program')
-            ->pluck('id');
-
-        // Needs attention: no courses planned
-        $hasPlans = DB::table('plans')
-            ->whereIn('student', $studentIds)
-            ->distinct()
-            ->pluck('student');
-
-        $noPlan = $studentIds->diff($hasPlans);
-
-        // Needs attention: a planned course's prerequisite isn't on the plan
-        $missingPrereq = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'terms.course')
-            ->whereIn('plans.student', $studentIds)
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('plans as p2')
-                    ->join('terms as t2', 'p2.class', '=', 't2.id')
-                    ->whereColumn('p2.student', 'plans.student')
-                    ->whereColumn('t2.course', 'course_prerequisites.prereq');
-            })
-            ->distinct()
-            ->pluck('plans.student');
-
-        // Each student's planned course IDs
-        $plannedByStudent = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->whereIn('plans.student', $studentIds)
-            ->get(['plans.student', 'terms.course'])
-            ->groupBy('student')
-            ->map(fn ($rows) => $rows->pluck('course'));
-
-        // Every prerequisite: course → prereq
-        $prerequisites = DB::table('course_prerequisites')->get(['course', 'prereq']);
-
-        // A student is flagged if any planned course has a prereq they didn't plan
-        $missingPrereq = $plannedByStudent
-            ->filter(function ($courses) use ($prerequisites) {
-                return $prerequisites->contains(function ($row) use ($courses) {
-                    return $courses->contains($row->course)
-                        && ! $courses->contains($row->prereq);
-                });
-            })
-            ->keys();
-
         return view('advisor.plans.index', [
             'maps' => $maps,
         ]);
@@ -94,7 +45,7 @@ class AdvisorPlanReviewController extends Controller
             ->select('terms.quarterYear', 'courses.courseNumber', 'courses.name', 'courses.credits')
             ->get()
             ->groupBy('quarterYear')
-            ->sortBy(fn ($courses, $quarter) => Quarter::order($quarter));
+            ->sortBy(fn($quarter) => Quarter::order($quarter));
 
         $planned = DB::table('plans')
             ->join('terms', 'plans.class', '=', 'terms.id')

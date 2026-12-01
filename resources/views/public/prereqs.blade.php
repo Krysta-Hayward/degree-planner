@@ -31,8 +31,8 @@
                                 {{ Str::plural('prerequisite', $course->prerequisites_count) }}
                             </td>
                             <td>
-                                <a href="{{ route('public.prereqs-details', $course->id) }}">
-                                    View Details
+                                <a href="{{ route('public.prereqs-details', $course->id) }}" class="button-links">
+                                    View Prerequisite Courses
                                 </a>
                             </td>
                         </tr>

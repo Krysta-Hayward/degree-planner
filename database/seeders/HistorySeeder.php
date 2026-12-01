@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class HistorySeeder extends Seeder
 {
@@ -51,7 +50,7 @@ class HistorySeeder extends Seeder
                         $quarter = 'Summer 2020';
                         break;
                 }
-                DB::table('histories')->insert([
+                $student->histories()->create([
                     'created_at' => now(),
                     'updated_at' => now(),
                     'course' => $course->id,

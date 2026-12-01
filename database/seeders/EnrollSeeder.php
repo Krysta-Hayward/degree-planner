@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class EnrollSeeder extends Seeder
 {
@@ -22,14 +21,13 @@ class EnrollSeeder extends Seeder
 
         foreach ($students as $student) {
             for ($i = 0; $i < 3; $i++) {
-                DB::table('enrolls')->insert([
-                    'student' => $student->id,
+                $student->enrollments()->create([
                     'course' => $courses[$counter + $i]->id,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
-            $counter = $counter + 3;
+            $counter += 3;
         }
     }
 }

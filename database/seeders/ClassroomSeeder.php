@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Course;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class ClassroomSeeder extends Seeder
 {
@@ -15,7 +14,7 @@ class ClassroomSeeder extends Seeder
 
         foreach ($courses as $course) {
             for ($i = 2; $i > 0; $i--) {
-                DB::table('classrooms')->insert([
+                $course->classrooms()->create([
                     'created_at' => now(),
                     'updated_at' => now(),
                     'course' => $course->id,

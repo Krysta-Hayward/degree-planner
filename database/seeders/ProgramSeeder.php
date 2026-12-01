@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Term;
+use App\Models\Program;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class ProgramSeeder extends Seeder
 {
@@ -14,7 +14,7 @@ class ProgramSeeder extends Seeder
         $terms = Term::take(9)->get();
 
         foreach ($terms as $term) {
-            DB::table('programs')->insert([
+            Program::create([
                 'name' => 'One Year Test Program',
                 'course' => $term->course,
                 'created_at' => now(),

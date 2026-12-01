@@ -74,6 +74,15 @@ class User extends Authenticatable
             'student',
             'class'
         );
-        
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enroll::class, 'student');
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(History::class, 'student');
     }
 }

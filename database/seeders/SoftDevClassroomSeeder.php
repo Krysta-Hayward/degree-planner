@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Course;
+
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class SoftDevClassroomSeeder extends Seeder
 {
@@ -35,14 +36,13 @@ class SoftDevClassroomSeeder extends Seeder
         ];
 
         foreach ($times as $courseNumber => [$start, $end]) {
-            $courseId = DB::table('courses')->where('courseNumber', $courseNumber)->value('id');
+            $course = Course::where('courseNumber', $courseNumber)->first();
 
-            if (! $courseId) {
+            if (! $course) {
                 continue;
             }
 
-            DB::table('classrooms')->insert([
-                'course' => $courseId,
+            $course->classrooms()->create([
                 'teacher' => 'Staff',
                 'seats' => 30,
                 'seatsOpen' => 30,

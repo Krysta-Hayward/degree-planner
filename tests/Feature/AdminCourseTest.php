@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\Course;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -9,16 +10,12 @@ uses(DatabaseTransactions::class);
 
 function courseTestUser(string $role): User
 {
-    $id = DB::table('users')->insertGetId([
-        'name' => ucfirst($role).' Course Test',
-        'email' => $role.'-course-test@example.com',
+    return User::create([
+        'name' => ucfirst($role) . ' Course Test',
+        'email' => $role. '-course-test@coursetest.com',
         'password' => Hash::make('password'),
         'role' => $role,
-        'created_at' => now(),
-        'updated_at' => now(),
     ]);
-
-    return User::findOrFail($id);
 }
 
 function courseTestCreateCourse(
@@ -26,13 +23,11 @@ function courseTestCreateCourse(
     string $name = 'Test Course',
     int $credits = 5
 ): int {
-    return DB::table('courses')->insertGetId([
+    return Course::create([
         'courseNumber' => $number,
         'name' => $name,
         'credits' => $credits,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 test('only admins can open the course forms', function (string $role) {
@@ -46,7 +41,7 @@ test('only admins can open the course forms', function (string $role) {
         'credits' => 5,
     ])->assertForbidden();
 
-    expect(DB::table('courses')->where('courseNumber', 'TST 101')->exists())
+    expect(Course::where('courseNumber', 'TST 101')->exists())
         ->toBeFalse();
 })->with(['student', 'advisor']);
 
@@ -85,9 +80,7 @@ test('an admin can create a course', function () {
         ->assertRedirect('/admin/courses')
         ->assertSessionHas('success');
 
-    $course = DB::table('courses')
-        ->where('courseNumber', 'TST 101')
-        ->first();
+    $course = Course::where('courseNumber', 'TST 101')->first();
 
     expect($course)->not->toBeNull();
     expect($course->name)->toBe('Introduction to Testing');
@@ -150,9 +143,7 @@ test('an admin can edit a course', function () {
         ->assertRedirect('/admin/courses')
         ->assertSessionHas('success');
 
-    $updated = DB::table('courses')
-        ->where('id', $course)
-        ->first();
+    $updated = Course::where('id', $course)->first();
 
     expect($updated->courseNumber)->toBe('TST 102');
     expect($updated->name)->toBe('Updated Course Name');
@@ -170,7 +161,7 @@ test('only admins can edit a course', function (string $role) {
         ])
         ->assertForbidden();
 
-    expect(DB::table('courses')->where('id', $course)->value('courseNumber'))
+    expect(Course::where('id', $course)->value('courseNumber'))
         ->toBe('TST 101');
 })->with(['student', 'advisor']);
 
@@ -182,6 +173,6 @@ test('an admin can delete a course', function () {
         ->assertRedirect('/admin/courses')
         ->assertSessionHas('success');
 
-    expect(DB::table('courses')->where('id', $course)->exists())
+    expect(Course::where('id', $course)->exists())
         ->toBeFalse();
 });

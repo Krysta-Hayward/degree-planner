@@ -3,17 +3,10 @@ $selectedCourses = old('courses', $selectedCourses ?? []);
 $selectedCourses = array_map('strval', $selectedCourses);
 @endphp
 
-@if ($errors->any())
-    <div class="alert-error">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
+<x-alert-messages />
 
 <x-form-actions :item="$term ?? null" :index-route="route('admin.terms.index')"
     create-label="Create Term" update-label="Update Term" />
-
 
 <x-form-field name="quarterYear" label="Quarter / Year">
     <input type="text" id="quarterYear" name="quarterYear" value="{{ old('quarterYear', $term->quarterYear ?? '') }}"

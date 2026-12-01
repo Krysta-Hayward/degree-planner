@@ -12,7 +12,7 @@
 
             <section>
                 <h2>Overview</h2>
-                <p><strong>Students with plans:</strong> {{ $students->count() }}</p>
+                <p><strong>Students with plans:</strong> {{ $students->total() }}</p>
 
                 @if ($students->isEmpty())
                     <p>No student plans have been created yet.</p>

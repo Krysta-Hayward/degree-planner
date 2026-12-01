@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Advisor;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class AdvisorStudentController extends Controller
 {
@@ -17,14 +15,9 @@ class AdvisorStudentController extends Controller
     // Admin links students to advisor based off of program?
     public function index()
     {
-
-        // IDs of students assigned to this advisor
-        $studentIds = DB::table('students')
-            ->where('advisor', auth()->id())
-            ->pluck('student');
-
         // The student accounts for those IDs
-        $students = User::whereIn('id', $studentIds)
+        $students = auth()->user()
+            ->students()
             ->orderBy('name')
             ->get();
 

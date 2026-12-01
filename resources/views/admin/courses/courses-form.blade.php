@@ -13,38 +13,30 @@ $description = old('description', $course->description ?? '');
     </div>
 @endif
 
-<div class="form-group">
-    <label for="courseNumber">Course Number</label>
+    <x-form-field name="courseNumber" label="Course Number">
+        <input type="text" id="courseNumber" name="courseNumber" value="{{ $courseNumber }}" placeholder="CIS 272">
+    </x-form-field>
 
-    <input type="text" id="courseNumber" name="courseNumber" value="{{ $courseNumber }}" placeholder="CIS 272">
-</div>
+    <x-form-field name="name" label="Course Name">
+        <input type="text" id="name" name="name" value="{{ $courseName }}" required>
+    </x-form-field>
 
-<div class="form-group">
-    <label for="name">Course Name</label>
+    <x-form-field name="credits" label="Credits">
+        <input type="number" id="credits" name="credits" value="{{ $credits }}" min="0" step="any" required placeholder="3">
+    </x-form-field>
 
-    <input type="text" id="name" name="name" value="{{ $courseName }}" required>
-</div>
-
-<div class="form-group">
-    <label for="credits">Credits</label>
-
-    <input type="number" id="credits" name="credits" value="{{ $credits }}" min="0" step="any" required>
-</div>
-
-<div class="form-group">
-    <label for="description">Description</label>
-    
-    <textarea id="description" name="description" rows="4" maxlength="2000">{{ $description }}</textarea>
-</div>
+    <x-form-field name="description" label="Description">
+        <textarea id="description" name="description" rows="4" maxlength="2000">{{ $description }}</textarea>
+    </x-form-field>
 
 <div class="form-group">
     <label>Terms Offered</label>
 
     @php
-        $selectedTerms = old('quarterYears', $selectedQuarterYears ?? []);
-        $termsByYear = collect($availableQuarterYears)->groupBy(function ($term) {
-            return substr($term, -4);
-        });
+$selectedTerms = old('quarterYears', $selectedQuarterYears ?? []);
+$termsByYear = collect($availableQuarterYears)->groupBy(function ($term) {
+    return substr($term, -4);
+});
     @endphp
 
     <div class="terms-compact">

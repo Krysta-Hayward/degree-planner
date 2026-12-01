@@ -16,7 +16,7 @@
                     <strong>Total users:</strong> {{ $users->total() }}
                 </p>
 
-                <a href="{{ route('admin.users.create') }}" class="button-links">
+                <a href="{{ route('admin.users.create') }}" class="button-links-primary">
                     Create User
                 </a>
             </div>
@@ -25,15 +25,7 @@
                 {{ $users->links() }}
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">{{ session('error') }}</div>
-            @endif
+            <x-alert-messages />
 
             <table>
                 <thead>
@@ -57,16 +49,10 @@
                                 </a>
 
                                 @if ($user->id !== auth()->id())
-                                    <form action="{{ route('admin.users.destroy', $user) }}" method="POST" style="display: inline;"
-                                        data-confirm="Are you sure you want to delete this user?"
-                                        data-confirm-title="Delete Classroom"
-                                        data-confirm-button="Delete"
-                                        >
-                                        @csrf
-                                        @method('DELETE')
 
-                                        <button type="submit" class="button-links-danger">Delete</button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.users.destroy', $user)"
+                                        message="Are you sure you want to delete this user?" title="Delete User" />
+                                        
                                 @endif
                             </td>
                         </tr>

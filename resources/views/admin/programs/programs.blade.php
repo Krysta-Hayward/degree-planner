@@ -10,17 +10,13 @@
             <h1>Manage Programs</h1>
             <p>View, create, and edit degree programs and their required courses.</p>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             <div style="display: flex; align-items: center; gap: 20px;">
                 <p>
                     <strong>Total programs:</strong> {{ $programs->total() }}
                 </p>
-                <a href="{{ route('admin.programs.create') }}" class="button-links">Create Program</a>
+                <a href="{{ route('admin.programs.create') }}" class="button-links-primary">Create Program</a>
             </div>
 
             @if ($programs->isEmpty())
@@ -51,12 +47,16 @@
                                     <td>{{ \Illuminate\Support\Str::limit($program->description ?? '—', 80) }}</td>
                                     <td>{{ $program->course_count }}</td>
                                     <td>
-                                        <a href="{{ route('admin.programs.details', ['programName' => $program->name]) }}" class="button-links">
+                                        <a href="{{ route('admin.programs.details', ['programName' => $program->name]) }}"
+                                            class="button-links">
                                             View Details
                                         </a>
-                                        <a href="{{ route('admin.programs.edit', ['programName' => $program->name]) }}" class="button-links">
+                                        <a href="{{ route('admin.programs.edit', ['programName' => $program->name]) }}"
+                                            class="button-links">
                                             Edit
                                         </a>
+                                        <x-delete-form :action="route('admin.programs.destroy', ['programName' => $program->name])"
+                                            message="Are you sure you want to delete this program?" title="Delete Program" />
                                     </td>
                                 </tr>
                             @endforeach

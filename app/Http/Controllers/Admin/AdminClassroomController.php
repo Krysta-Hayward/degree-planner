@@ -16,7 +16,7 @@ class AdminClassroomController extends Controller
     {
         $classrooms = Classroom::with('courseDetails')
             ->orderBy('course')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.classrooms.classrooms', compact('classrooms'));
     }

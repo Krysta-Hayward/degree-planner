@@ -9,7 +9,7 @@ class PublicCourseController extends Controller
     public function index()
     {
         $courses = Course::orderBy('courseNumber')
-            ->paginate(15);
+            ->paginate(10);
 
         return view('public.courses', compact('courses'));
     }

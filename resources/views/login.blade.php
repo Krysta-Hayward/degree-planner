@@ -10,13 +10,14 @@
 </head>
 <header class="site-header">
     @include('partials.app-logo')
+    <a href="/" class="button-links">Home</a>
     <button class="button-links theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
 </header>
 <body>
     <h1>Account Login</h1>
 
     @if ($errors->any())
-        <p>{{  $errors->first() }}</p>
+        <p class="alert-error">{{  $errors->first() }}</p>
     @endif
 
     <form method="POST" action="{{  route('login') }}" class="form-group">
@@ -25,19 +26,22 @@
         <div class="login-page">
         <div>
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
+            <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
         </div>
 
         <div>
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
         </div>
 
         <button type="submit" class="button-links">Log In</button>
         </div>
     </form>
 
-    <a href="/" class="button-links">Back to Home</a>
+    <div>
+        <p>New User?</p>
+        <button class="button-links-primary">Sign Up</button>
+    </div>
 </body>
 
 </html>

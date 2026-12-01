@@ -30,4 +30,29 @@ class Course extends Model
     {
         return $this->hasMany(Term::class, 'course', 'id');
     }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enroll::class, 'course');
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(History::class, 'course');
+    }
+
+    public function classrooms()
+    {
+        return $this->hasMany(Classroom::class, 'course');
+    }
+
+    public function requiredBy()
+    {
+        return $this->belongsToMany(
+            Course::class,
+            'course_prerequisites',
+            'prereq',
+            'course'
+        );
+    }
 }

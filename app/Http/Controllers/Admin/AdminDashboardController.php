@@ -32,7 +32,15 @@ class AdminDashboardController extends Controller
 
         foreach ($tables as $table => $label) {
             if (Schema::hasTable($table)) {
-                $counts[$label] = DB::table($table)->count();
+                if ($table === 'programs') {
+                    $counts[$label] = DB::table($table)->distinct()->count('name');
+                } elseif ($table === 'terms') {
+                    $counts[$label] = DB::table($table)->distinct()->count('quarterYear');
+                } elseif ($table === 'plans') {
+                    $counts[$label] = DB::table($table)->distinct()->count('student');
+                } else {
+                    $counts[$label] = DB::table($table)->count();
+                }
             }
         }
 

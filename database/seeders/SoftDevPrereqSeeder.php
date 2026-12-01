@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Course;
+use App\Models\Course_Prerequisite;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class SoftDevPrereqSeeder extends Seeder
 {
@@ -26,22 +27,24 @@ class SoftDevPrereqSeeder extends Seeder
         ];
 
         foreach ($prerequisites as $courseNumber => $prereqNumbers) {
-            $courseId = DB::table('courses')->where('courseNumber', $courseNumber)->value('id');
+            $course = Course::where('courseNumber', $courseNumber)->first();
 
-            if (! $courseId) {
+            if (! $course) {
                 continue;
             }
 
             foreach ($prereqNumbers as $prereqNumber) {
-                $prereqId = DB::table('courses')->where('courseNumber', $prereqNumber)->value('id');
+                $prerequisite = Course::where('courseNumber', $prereqNumber)->first();
 
-                if (! $prereqId) {
+                if (! $prerequisite) {
                     continue;
                 }
 
-                DB::table('course_prerequisites')->updateOrInsert(
-                    ['course' => $courseId, 'prereq' => $prereqId],
-                    ['created_at' => now(), 'updated_at' => now()]
+                Course_Prerequisite::firstOrCreate(
+                    [
+                        'course' => $course->id,
+                        'prereq' => $prerequisite->id,
+                    ]
                 );
             }
         }

@@ -16,7 +16,7 @@ class ClassesController extends Controller
                 Course::select('courseNumber')
                     ->whereColumn('courses.id', 'classrooms.course')
             )
-            ->paginate(15);
+            ->paginate(10);
 
         return view('classes', compact('classes'));
     }

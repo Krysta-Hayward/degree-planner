@@ -7,13 +7,9 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <a href="{{ route('admin.programs.index') }}" class="button-links">← Back to Programs</a>
+            <a href="{{ route('admin.programs.index') }}" class="button-links">Back to Programs</a>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             <h1>{{ $programName }}</h1>
             <p>{{ $description ?: 'No description yet.' }}</p>
@@ -21,6 +17,9 @@
             <a href="{{ route('admin.programs.edit', ['programName' => $programName]) }}" class="button-links">Edit
                 Program</a>
 
+                <x-delete-form :action="route('admin.programs.destroy', ['programName' => $programName])"
+                    message="Are you sure you want to delete this program?" title="Delete Program" />
+                    
             <section>
                 <h2>Program Overview</h2>
 

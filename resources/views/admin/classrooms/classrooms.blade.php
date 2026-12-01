@@ -15,22 +15,12 @@
                     <strong>Total classrooms:</strong> {{ $classrooms->total() }}
                 </p>
 
-                <a href="{{ route('admin.classrooms.create') }}" class="button-links">
+                <a href="{{ route('admin.classrooms.create') }}" class="button-links-primary">
                     Create Classroom
                 </a>
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($classrooms->isEmpty())
                 <p>No classrooms found.</p>
@@ -87,7 +77,7 @@
 
                                 <td>
                                     @if ($classroom->timeStart && $classroom->timeEnd)
-                                        {{ \App\Support\ClassTime::range((int)$classroom->timeStart, (int)$classroom->timeEnd) }}
+                                        {{ \App\Support\ClassTime::range((int) $classroom->timeStart, (int) $classroom->timeEnd) }}
                                     @else
                                         Not Scheduled
                                     @endif
@@ -98,16 +88,8 @@
                                         Edit
                                     </a>
 
-                                    <form method="POST" action="{{ route('admin.classrooms.destroy', $classroom) }}"
-                                        data-confirm="Are you sure you want to delete this classroom?"
-                                        data-confirm-title="Delete Classroom" data-confirm-button="Delete">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="button-links-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.classrooms.destroy', $classroom)"
+                                        message="Are you sure you want to delete this classroom?" title="Delete Classroom" />
                                 </td>
                             </tr>
                         @endforeach

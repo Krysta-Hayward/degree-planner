@@ -14,20 +14,10 @@
                 <p>
                     <strong>Total courses:</strong> {{ $courses->total() }}
                 </p>
-                <a href="{{ route('admin.courses.create') }}" class="button-links">Create Course</a>
+                <a href="{{ route('admin.courses.create') }}" class="button-links-primary">Create Course</a>
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($courses->isEmpty())
                 <p>No courses found.</p>
@@ -60,18 +50,9 @@
                                     @endforelse
                                 </td>
                                 <td><a href="{{  route('admin.courses.edit', $course) }}" class="button-links">Edit</a>
-                                    <form method="POST" action="{{ route('admin.courses.destroy', $course) }}"
-                                        data-confirm="Are you sure you want to delete this course?"
-                                        data-confirm-title="Delete Course" data-confirm-button="Delete" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="button-links-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.courses.destroy', $course)"
+                                        message="Are you sure you want to delete this course?" title="Delete Course" />
                                 </td>
-
                             </tr>
                         @endforeach
                     </tbody>

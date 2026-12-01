@@ -5,6 +5,33 @@
     text-align: left;
 }
 
+.student-top-div {
+    text-align: center;
+}
+
+.student-dash-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 12px;
+
+    background: linear-gradient(
+        to right,
+        transparent,
+        var(--surface, #ffffff) 15%,
+        var(--surface, #ffffff) 85%,
+        transparent
+    );
+
+    border-bottom: 1px solid var(--border);
+}
+
 .student-page table {
     width: 100%;
     margin: 20px 0;
@@ -27,17 +54,17 @@
 .student-page .notice {
     text-align: center;
     padding: 10px;
-    margin: 15px 0;
+    margin: 15px auto;
     max-width: 80%;
-    background: var(--alert-succes-bg, #e6f4ea);
-    border: 1px solid var(--alert-succes-border, #b7dfc2);
+    background: var(--alert-success-bg, #e6f4ea);
+    border: 1px solid var(--alert-success-border, #b7dfc2);
     border-radius: 5px;
 }
 
 .student-page .error {
     text-align: center;
     padding: 10px;
-    margin: 15px 0;
+    margin: 15px auto;
     max-width: 80%;
     background: var(--alert-error-bg, #fdecea);
     border: 1px solid var(--alert-error-border, #f5c2bd);
@@ -167,10 +194,6 @@ td[data-label="Action"] {
     color: #c9911a;
 }
 
-
-
-
-
 /* Dark mode versions of the notice/error boxes */
 :root[data-theme="dark"] .student-page {
     --notice-bg: #1d3325;
@@ -230,6 +253,7 @@ td[data-label="Action"] {
         font-size: 12px;
         font-weight: bold;
         opacity: 0.7;
+        white-space: nowrap;
     }
 
     .student-page .inline-form {
@@ -239,5 +263,12 @@ td[data-label="Action"] {
     .student-page button {
         white-space: nowrap;
         padding: 8px 12px;
+    }
+
+    .student-page .plan-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        white-space: normal;
+        margin-top: 4px;
     }
 }

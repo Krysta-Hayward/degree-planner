@@ -33,6 +33,7 @@ class StudentController extends Controller
         67 => 'D+', 60 => 'D',
         0 => 'F',
     ];
+
     /**
      * The student's degree plan page: their program, the required courses
      * with prerequisites and offered terms, and their own program map.
@@ -48,7 +49,6 @@ class StudentController extends Controller
             ->orderBy('courseNumber')
             ->select('id', 'courseNumber', 'name', 'credits')
             ->get();
-        
 
         $courseIds = $allCourses->pluck('id');
 

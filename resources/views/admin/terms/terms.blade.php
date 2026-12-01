@@ -10,25 +10,14 @@
             <h1>Manage Terms</h1>
             <p>View and manage terms available in the Degree Planner.</p>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <!-- Error message, when a term can't be deleted -->
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             <div style="display: flex; align-items: center; gap: 20px;">
                 <p>
                     <strong>Total terms:</strong> {{ $terms->total() }}
                 </p>
 
-                <a href="{{ route('admin.terms.create') }}" class="button-links">
+                <a href="{{ route('admin.terms.create') }}" class="button-links-primary">
                     Create Term
                 </a>
             </div>
@@ -45,7 +34,7 @@
                         <tr>
                             <th>Term ID</th>
                             <th>Quarter / Year</th>
-                            <th>Course ID</th>
+                            <th>Number of Courses</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -55,25 +44,18 @@
                             <tr>
                                 <td>{{ $term->id }}</td>
                                 <td>{{ $term->quarterYear }}</td>
-                                <td>{{ $term->courseNumber }}</td>
+                                <td>{{ $term->course_count }}</td>
                                 <td>
                                     <a href="{{ route('admin.terms.edit', $term) }}" class="button-links">
                                         Edit
                                     </a>
 
-                                    <form method="POST" action="{{ route('admin.terms.destroy', $term) }}"
-                                        data-confirm="Are you sure you want to delete this term?"
-                                        data-confirm-title="Delete Classroom"
-                                        data-confirm-button="Delete"
-                                        style="display: inline;">
-
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="button-links-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.terms.destroy', $term)"
+                                        message="Are you sure you want to delete this term?" title="Delete Term" />
+                                        
+                                    <a href="{{ route('admin.terms.details', $term) }}" class="button-links">
+                                        View Term Details
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach

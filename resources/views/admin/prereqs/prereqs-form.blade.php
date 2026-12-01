@@ -21,7 +21,7 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
     @endif
 
     @error('course')
-        <p class="error-message">{{ $message }}</p>
+        <p class="alert-error">{{ $message }}</p>
     @enderror
 </div>
 
@@ -46,11 +46,11 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
 </div>
 
 @error('prereqs')
-    <p class="error-message">{{ $message }}</p>
+    <p class="alert-error">{{ $message }}</p>
 @enderror
 
 @error('prereqs.*')
-    <p class="error-message">{{ $message }}</p>
+    <p class="alert-error">{{ $message }}</p>
 @enderror
 
 <div class="form-actions">

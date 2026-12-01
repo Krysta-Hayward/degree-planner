@@ -11,7 +11,7 @@
             <p>Assign advisors to student accounts.</p>
 
             <p>
-                <strong>Total students:</strong> {{ $students->count() }}
+                <strong>Total students:</strong> {{ $students->total() }}
                 <strong>Available advisors:</strong> {{ $advisors->count() }}
             </p>
 

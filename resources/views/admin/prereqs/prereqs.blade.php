@@ -16,16 +16,12 @@
                     {{ $prereqs->total() }}
                 </p>
 
-                <a href="{{ route('admin.prereqs.create') }}" class="button-links">
+                <a href="{{ route('admin.prereqs.create') }}" class="button-links-primary">
                     Create Prerequisite
                 </a>
             </div>
 
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($prereqs->isEmpty())
                 <p>No prerequisites found.</p>
@@ -57,18 +53,8 @@
                                         <a href="{{ route('admin.prereqs.edit', $prereq) }}" class="button-links">
                                             Edit
                                         </a>
-
-                                        <form method="POST" action="{{ route('admin.prereqs.destroy', $prereq) }}"
-                                            style="display: inline;"
-                                            data-confirm="Are you sure you want to delete this prerequisite?"
-                                            data-confirm-title="Delete Prerequisite" data-confirm-button="Delete">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="button-links-danger">
-                                                Delete
-                                            </button>
-                                        </form>
+                                            <x-delete-form :action="route('admin.prereqs.destroy', $prereq)"
+                                                message="Are you sure you want to delete this prerequisite?" title="Delete Prerequisite" />
                                     </td>
                                 </tr>
                             @endforeach

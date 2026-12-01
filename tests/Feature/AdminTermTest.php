@@ -1,45 +1,46 @@
 <?php
 
+use App\Models\Course;
+use App\Models\Term;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 uses(DatabaseTransactions::class);
 
 function termTestUser(string $role): User
 {
-    $id = DB::table('users')->insertGetId([
+    $user = new User([
         'name' => ucfirst($role).' Term Test',
         'email' => $role.'-term-test@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
-        'created_at' => now(),
-        'updated_at' => now(),
     ]);
 
-    return User::findOrFail($id);
+    $user->save();
+
+    return $user;
 }
 
 function termTestCourse(string $number): int
 {
-    return DB::table('courses')->insertGetId([
+    return Course::create([
         'courseNumber' => $number,
         'name' => $number.' Course',
         'credits' => 5,
         'created_at' => now(),
         'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 function termTestCreateTerm(int $courseId, string $quarterYear = 'Fall 2026'): int
 {
-    return DB::table('terms')->insertGetId([
+    return Term::create([
         'quarterYear' => $quarterYear,
         'course' => $courseId,
         'created_at' => now(),
         'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 test('only admins can open the term forms', function (string $role) {
@@ -51,10 +52,10 @@ test('only admins can open the term forms', function (string $role) {
 
     $this->post('/admin/terms', [
         'quarterYear' => 'Fall 2026',
-        'course' => $course,
+        'courses' => [$course],
     ])->assertForbidden();
 
-    expect(DB::table('terms')->where('quarterYear', 'Fall 2026')->exists())
+    expect(Term::where('quarterYear', 'Fall 2026')->exists())
         ->toBeFalse();
 })->with(['student', 'advisor']);
 
@@ -83,33 +84,30 @@ test('an admin can create a term', function () {
     $this->actingAs(termTestUser('admin'))
         ->post('/admin/terms', [
             'quarterYear' => 'Fall 2026',
-            'course' => $course,
+            'courses' => [$course],
         ])
         ->assertRedirect('/admin/terms')
         ->assertSessionHas('success');
 
-    expect(DB::table('terms')
-        ->where('quarterYear', 'Fall 2026')
-        ->where('course', $course)
-        ->exists())->toBeTrue();
+    expect(Term::where('quarterYear', 'Fall 2026')->where('course', $course)->exists())->toBeTrue();
 });
 
 test('a term requires a quarter year and a course', function () {
     $this->actingAs(termTestUser('admin'))
         ->post('/admin/terms', [
             'quarterYear' => '',
-            'course' => '',
+            'courses' => [],
         ])
-        ->assertSessionHasErrors(['quarterYear', 'course']);
+        ->assertSessionHasErrors(['quarterYear', 'courses']);
 });
 
 test('a term cannot use a course that does not exist', function () {
     $this->actingAs(termTestUser('admin'))
         ->post('/admin/terms', [
             'quarterYear' => 'Fall 2026',
-            'course' => 999999,
+            'courses' => [999999],
         ])
-        ->assertSessionHasErrors('course');
+        ->assertSessionHasErrors('courses.0');
 });
 
 test('an admin can edit a term', function () {
@@ -125,16 +123,14 @@ test('an admin can edit a term', function () {
 
     $this->put("/admin/terms/{$term}", [
         'quarterYear' => 'Winter 2027',
-        'course' => $newCourse,
+        'courses' => [$newCourse],
     ])
         ->assertRedirect('/admin/terms')
         ->assertSessionHas('success');
 
-    expect(DB::table('terms')->where('id', $term)->value('quarterYear'))
-        ->toBe('Winter 2027');
-
-    expect(DB::table('terms')->where('id', $term)->value('course'))
-        ->toBe($newCourse);
+    expect(Term::where('quarterYear', 'Winter 2027')
+        ->where('course', $newCourse)
+        ->exists())->toBeTrue();
 });
 
 test('only admins can edit a term', function (string $role) {
@@ -144,11 +140,11 @@ test('only admins can edit a term', function (string $role) {
     $this->actingAs(termTestUser($role))
         ->put("/admin/terms/{$term}", [
             'quarterYear' => 'Changed Term',
-            'course' => $course,
+            'courses' => [$course],
         ])
         ->assertForbidden();
 
-    expect(DB::table('terms')->where('id', $term)->value('quarterYear'))
+    expect(Term::where('id', $term)->value('quarterYear'))
         ->toBe('Fall 2026');
 })->with(['student', 'advisor']);
 
@@ -161,6 +157,6 @@ test('an admin can delete a term', function () {
         ->assertRedirect('/admin/terms')
         ->assertSessionHas('success');
 
-    expect(DB::table('terms')->where('id', $term)->exists())
+    expect(Term::where('id', $term)->exists())
         ->toBeFalse();
 });

@@ -21,10 +21,6 @@
                 </a>
             </div>
 
-            <div class="pagination">
-                {{ $users->links() }}
-            </div>
-
             <x-alert-messages />
 
             <table>
@@ -64,9 +60,7 @@
                 </tbody>
             </table>
 
-            <div class="pagination">
-                {{ $users->links() }}
-            </div>
+            <x-pagination :items="$users" />
         </main>
     </div>
 @endsection

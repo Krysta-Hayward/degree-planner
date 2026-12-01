@@ -17,9 +17,6 @@
             @if ($advisors->isEmpty())
                 <p>No advisor accounts found.</p>
             @else
-                <div class="pagination">
-                    {{ $advisors->links() }}
-                </div>
                 <table>
                     <thead>
                         <tr>
@@ -46,9 +43,7 @@
                     </tbody>
                 </table>
             @endif
-            <div class="pagination">
-                {{ $advisors->links() }}
-            </div>
+            <x-pagination :items="$advisors" />
         </main>
     </div>
 @endsection

@@ -43,9 +43,7 @@
                     </tbody>
                 </table>
 
-                <div class="pagination">
-                    {{ $students->links() }}
-                </div>
+                <x-pagination :items="$students" />
             @endif
         </main>
     </div>

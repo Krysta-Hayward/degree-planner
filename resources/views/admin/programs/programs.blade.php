@@ -22,9 +22,6 @@
             @if ($programs->isEmpty())
                 <p>No programs found.</p>
             @else
-                <div class="pagination">
-                    {{ $programs->links() }}
-                </div>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -64,9 +61,7 @@
                     </table>
                 </div>
             @endif
-            <div class="pagination">
-                {{ $programs->links() }}
-            </div>
+            <x-pagination :items="$programs" />
         </main>
     </div>
 @endsection

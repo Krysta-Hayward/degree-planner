@@ -17,9 +17,6 @@
                 @if ($students->isEmpty())
                     <p>No student plans have been created yet.</p>
                 @else
-                    <div class="pagination">
-                        {{ $students->links() }}
-                    </div>
                     <div style="overflow-x: auto;">
                         <table>
                             <thead>
@@ -50,9 +47,7 @@
                     </div>
                 @endif
             </section>
-            <div class="pagination">
-                {{ $students->links() }}
-            </div>
+            <x-pagination :items="$students" />
         </main>
     </div>
 @endsection

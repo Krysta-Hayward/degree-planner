@@ -25,80 +25,78 @@
             @if ($classrooms->isEmpty())
                 <p>No classrooms found.</p>
             @else
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course Number</th>
-                            <th>Course Name</th>
-                            <th>Teacher</th>
-                            <th>Total Seats</th>
-                            <th>Open Seats</th>
-                            <th>Terms Available</th>
-                            <th>Time Start - Time End</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Course Number</th>
+                                    <th>Course Name</th>
+                                    <th>Teacher</th>
+                                    <th>Total Seats</th>
+                                    <th>Open Seats</th>
+                                    <th>Terms Available</th>
+                                    <th>Time Start - Time End</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
 
-                    <tbody>
-                        @foreach ($classrooms as $classroom)
-                            <tr>
-                                <td>
-                                    {{ $classroom->courseDetails->courseNumber ?? 'Unknown' }}
-                                </td>
+                            <tbody>
+                                @foreach ($classrooms as $classroom)
+                                    <tr>
+                                        <td>
+                                            {{ $classroom->courseDetails->courseNumber ?? 'Unknown' }}
+                                        </td>
 
-                                <td>
-                                    {{ $classroom->courseDetails->name ?? 'Unknown' }}
-                                </td>
+                                        <td>
+                                            {{ $classroom->courseDetails->name ?? 'Unknown' }}
+                                        </td>
 
-                                <td>
-                                    {{ $classroom->teacher ?? 'Not Assigned' }}
-                                </td>
+                                        <td>
+                                            {{ $classroom->teacher ?? 'Not Assigned' }}
+                                        </td>
 
-                                <td>{{ $classroom->seats }}</td>
+                                        <td>{{ $classroom->seats }}</td>
 
-                                <td>{{ $classroom->seatsOpen }}</td>
+                                        <td>{{ $classroom->seatsOpen }}</td>
 
-                                <td>
-                                    @php
-                                        $terms = [];
+                                        <td>
+                                            @php
+                $terms = [];
 
-                                        if ($classroom->fall)
-                                            $terms[] = 'Fall';
-                                        if ($classroom->winter)
-                                            $terms[] = 'Winter';
-                                        if ($classroom->spring)
-                                            $terms[] = 'Spring';
-                                        if ($classroom->summer)
-                                            $terms[] = 'Summer';
-                                    @endphp
+                if ($classroom->fall)
+                    $terms[] = 'Fall';
+                if ($classroom->winter)
+                    $terms[] = 'Winter';
+                if ($classroom->spring)
+                    $terms[] = 'Spring';
+                if ($classroom->summer)
+                    $terms[] = 'Summer';
+                                            @endphp
 
-                                    {{ count($terms) ? implode(', ', $terms) : 'None' }}
-                                </td>
+                                            {{ count($terms) ? implode(', ', $terms) : 'None' }}
+                                        </td>
 
-                                <td>
-                                    @if ($classroom->timeStart && $classroom->timeEnd)
-                                        {{ \App\Support\ClassTime::range((int) $classroom->timeStart, (int) $classroom->timeEnd) }}
-                                    @else
-                                        Not Scheduled
-                                    @endif
-                                </td>
+                                        <td>
+                                            @if ($classroom->timeStart && $classroom->timeEnd)
+                                                {{ \App\Support\ClassTime::range((int) $classroom->timeStart, (int) $classroom->timeEnd) }}
+                                            @else
+                                                Not Scheduled
+                                            @endif
+                                        </td>
 
-                                <td>
-                                    <a href="{{ route('admin.classrooms.edit', $classroom) }}" class="button-links">
-                                        Edit
-                                    </a>
+                                        <td>
+                                            <a href="{{ route('admin.classrooms.edit', $classroom) }}" class="button-links">
+                                                Edit
+                                            </a>
 
-                                    <x-delete-form :action="route('admin.classrooms.destroy', $classroom)"
-                                        message="Are you sure you want to delete this classroom?" title="Delete Classroom" />
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                            <x-delete-form :action="route('admin.classrooms.destroy', $classroom)"
+                                                message="Are you sure you want to delete this classroom?" title="Delete Classroom" />
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
 
-                <div class="pagination">
-                    {{ $classrooms->links() }}
-                </div>
+                        <x-pagination :items="$classrooms" />
             @endif
         </main>
     </div>

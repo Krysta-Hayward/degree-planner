@@ -15,10 +15,6 @@
                 <strong>Available advisors:</strong> {{ $advisors->count() }}
             </p>
 
-            <div class="pagination">
-                {{ $students->links() }}
-            </div>
-
             <table>
                 <thead>
                     <tr>
@@ -67,9 +63,7 @@
                     @endforeach
                 </tbody>
             </table>
-            <div class="pagination">
-                {{ $students->links() }}
-            </div>
+            <x-pagination :items="$students" />
         </main>
     </div>
 @endsection

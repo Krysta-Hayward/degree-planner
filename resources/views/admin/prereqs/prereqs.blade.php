@@ -26,10 +26,6 @@
             @if ($prereqs->isEmpty())
                 <p>No prerequisites found.</p>
             @else
-                <div class="pagination">
-                    {{ $prereqs->links() }}
-                </div>
-
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -62,9 +58,7 @@
                     </table>
                 </div>
 
-                <div class="pagination">
-                    {{ $prereqs->links() }}
-                </div>
+                <x-pagination :items="$prereqs" />
             @endif
         </main>
     </div>

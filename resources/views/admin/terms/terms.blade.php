@@ -25,9 +25,6 @@
             @if ($terms->isEmpty())
                 <p>No terms found.</p>
             @else
-                <div class="pagination">
-                    {{ $terms->links() }}
-                </div>
 
                 <table>
                     <thead>
@@ -62,9 +59,7 @@
                     </tbody>
                 </table>
 
-                <div class="pagination">
-                    {{ $terms->links() }}
-                </div>
+                <x-pagination :items="$terms" />
             @endif
         </main>
     </div>

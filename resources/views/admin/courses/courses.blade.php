@@ -22,9 +22,6 @@
             @if ($courses->isEmpty())
                 <p>No courses found.</p>
             @else
-                <div class="pagination">
-                    {{ $courses->links() }}
-                </div>
                 <table>
                     <thead>
                         <tr>
@@ -58,9 +55,7 @@
                     </tbody>
                 </table>
             @endif
-            <div class="pagination">
-                {{ $courses->links() }}
-            </div>
+            <x-pagination :items="$courses" />
         </main>
     </div>
 @endsection

@@ -8,7 +8,6 @@ use App\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminTermController extends Controller
@@ -19,11 +18,12 @@ class AdminTermController extends Controller
     {
         $this->authorize('viewAny', Term::class);
 
-        // Include each term's course number, and sort by it
-        $terms = Term::join('courses', 'terms.course', '=', 'courses.id')
-            ->select('terms.*', 'courses.courseNumber')
-            ->orderBy('courses.courseNumber')
-            ->orderBy('terms.quarterYear')
+        $terms = Term::with('courseDetails')
+            ->orderBy(
+                Course::select('courseNumber')
+                    ->whereColumn('courses.id', 'terms.course')
+            )
+            ->orderBy('quarterYear')
             ->paginate(25);
 
         return view('admin.terms.terms', compact('terms'));
@@ -93,10 +93,7 @@ class AdminTermController extends Controller
     {
         $this->authorize('delete', $term);
 
-        // A term students have planned can't be deleted
-        $isPlanned = DB::table('plans')
-            ->where('class', $term->id)
-            ->exists();
+        $isPlanned = $term->plans()->exists();
 
         if ($isPlanned) {
             return redirect()

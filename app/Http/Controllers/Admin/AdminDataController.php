@@ -22,7 +22,6 @@ class AdminDataController extends Controller
             'students',
             'terms',
             'users',
-            'classrooms',
         ];
 
         $data = [];
@@ -54,7 +53,7 @@ class AdminDataController extends Controller
             // Display student and advisor names alongside their IDs.
             if ($table === 'students') {
                 // Get user names indexed by their IDs.
-                $users = DB::table('users')->pluck('name', 'id');
+                $users = \App\Models\User::pluck('name', 'id');
 
                 $records->getCollection()->transform(function ($record) use ($users) {
                     // Preserve the original IDs.

@@ -56,8 +56,8 @@
     padding: 10px;
     margin: 15px auto;
     max-width: 80%;
-    background: var(--alert-succes-bg, #e6f4ea);
-    border: 1px solid var(--alert-succes-border, #b7dfc2);
+    background: var(--alert-success-bg, #e6f4ea);
+    border: 1px solid var(--alert-success-border, #b7dfc2);
     border-radius: 5px;
 }
 

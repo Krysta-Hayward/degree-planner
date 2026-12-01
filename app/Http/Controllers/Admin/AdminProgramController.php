@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Program;
 use App\Models\ProgramDetail;
+use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,14 +31,19 @@ class AdminProgramController extends Controller
     {
         $this->authorize('viewAny', Program::class);
 
+        $courseCounts = Program::select('name')
+            ->selectRaw('COUNT(*) as course_count')
+            ->groupBy('name')
+            ->pluck('course_count', 'name');
+
         $descriptions = ProgramDetail::pluck('description', 'name');
 
         $programs = Program::select('name')
             ->groupBy('name')
             ->orderBy('name')
             ->paginate(25)
-            ->through(function ($program) use ($descriptions) {
-                $program->course_count = Program::where('name', $program->name)->count();
+            ->through(function ($program) use ($descriptions, $courseCounts) {
+                $program->course_count = $courseCounts[$program->name] ?? 0;
                 $program->description = $descriptions[$program->name] ?? null;
 
                 return $program;
@@ -184,8 +190,7 @@ class AdminProgramController extends Controller
                 Program::where('name', $programName)
                     ->update(['name' => $newName]);
 
-                DB::table('users')
-                    ->where('program', $programName)
+                User::where('program', $programName)
                     ->update(['program' => $newName]);
             }
 
@@ -211,6 +216,30 @@ class AdminProgramController extends Controller
                 'programName' => $newName,
             ])
             ->with('success', 'Program updated successfully.');
+    }
+
+    /**
+     * Delete a program.
+     */
+    public function destroy(string $programName): RedirectResponse
+    {
+        abort_unless(
+            Program::where('name', $programName)->exists(),
+            404
+        );
+
+        DB::transaction(function () use ($programName) {
+            User::where('program', $programName)
+                ->update(['program' => null]);
+
+            Program::where('name', $programName)->delete();
+
+            ProgramDetail::where('name', $programName)->delete();
+        });
+
+        return redirect()
+            ->route('admin.programs.index')
+            ->with('success', 'Program deleted successfully.');
     }
 
     /**

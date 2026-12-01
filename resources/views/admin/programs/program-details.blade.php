@@ -7,11 +7,16 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <a href="{{ route('admin.programs.index') }}" class="button-links">← Back to Programs</a>
+            <a href="{{ route('admin.programs.index') }}" class="button-links">Back to Programs</a>
 
             @if (session('success'))
                 <div class="alert-success">
                     {{ session('success') }}
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="alert-error">
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -20,6 +25,16 @@
 
             <a href="{{ route('admin.programs.edit', ['programName' => $programName]) }}" class="button-links">Edit
                 Program</a>
+
+                <form action="{{ route('admin.programs.destroy', ['programName' => $programName]) }}" method="POST" style="display: inline;"
+                    data-confirm="Are you sure you want to delete this program? This will remove its required courses and clear the program assignment from associated users."
+                    data-confirm-title="Delete Program"
+                    data-confirm-button="Delete"
+                    >
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="button-links-danger">Delete Program</button>
+                </form>
 
             <section>
                 <h2>Program Overview</h2>

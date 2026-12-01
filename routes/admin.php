@@ -86,6 +86,8 @@ Route::middleware(['auth', AdminMiddleware::class])->group(function () {
         ->name('admin.programs.edit');
     Route::put('/admin/programs/{programName}', [AdminProgramController::class, 'update'])
         ->name('admin.programs.update');
+    Route::delete('/admin/programs/{programName}', [AdminProgramController::class, 'destroy'])
+        ->name('admin.programs.destroy');
     Route::get('/admin/programs/{programName}', [AdminProgramController::class, 'show'])
         ->name('admin.programs.details');
 

@@ -17,6 +17,7 @@
                     <th>Course Name</th>
                     <th>Credits</th>
                     <th>Terms Offered</th>
+                    <th>Details</th>
                 </tr>
             </thead>
 
@@ -24,9 +25,7 @@
                 @forelse ($programRows as $row)
                     @if ($row->courseDetails)
                         <tr>
-                            <td><a href="{{ route('public.courses.show', $row->courseDetails->id) }}">
-                                    {{ $row->courseDetails->courseNumber }}
-                                </a></td>
+                            <td>{{ $row->courseDetails->courseNumber }}</td>
                             <td>{{ $row->courseDetails->name }}</td>
                             <td>{{ $row->courseDetails->credits }}</td>
                             <td>
@@ -36,6 +35,8 @@
                                     Not scheduled
                                 @endforelse
                             </td>
+                            <td><a href="{{ route('public.courses.show', $row->courseDetails->id) }}" class="button-links">View
+                                    Course Details</a></td>
                         </tr>
                     @endif
                 @empty

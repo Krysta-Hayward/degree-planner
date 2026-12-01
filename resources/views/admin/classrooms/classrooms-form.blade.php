@@ -22,10 +22,6 @@ $endTime = isset($classroom) && $classroom->timeEnd !== null
                 </option>
             @endforeach
         </select>
-
-        @error('course')
-            <div class="alert-error">{{ $message }}</div>
-        @enderror
     </x-form-field>
 
     <x-form-field name="teacher" label="Teacher">
@@ -38,28 +34,16 @@ $endTime = isset($classroom) && $classroom->timeEnd !== null
                 </option>
             @endforeach
         </select>
-
-        @error('teacher')
-            <div class="alert-error">{{ $message }}</div>
-        @enderror
     </x-form-field>
 
     <x-form-field name="seats" label="Total Seats">
         <input type="number" name="seats" id="seats" min="0" value="{{ old('seats', $classroom->seats ?? 0) }}"
             required>
-
-        @error('seats')
-            <div class="alert-error">{{ $message }}</div>
-        @enderror
     </x-form-field>
 
     <x-form-field name="seatsOpen" label="Open Seats">
         <input type="number" name="seatsOpen" id="seatsOpen" min="0"
             value="{{ old('seatsOpen', $classroom->seatsOpen ?? 0) }}" required>
-
-        @error('seatsOpen')
-            <div class="alert-error">{{ $message }}</div>
-        @enderror
     </x-form-field>
 
     <div class="classroom-options">
@@ -86,19 +70,11 @@ $endTime = isset($classroom) && $classroom->timeEnd !== null
             <x-form-field name="timeStart" label="Start Time">
                 <input type="time" name="timeStart" id="timeStart"
                     value="{{ old('timeStart', $startTime) }}" required>
-
-                @error('timeStart')
-                    <div class="alert-error">{{ $message }}</div>
-                @enderror
             </x-form-field>
 
             <x-form-field name="timeEnd" label="End Time">
                 <input type="time" name="timeEnd" id="timeEnd"
                     value="{{ old('timeEnd', $endTime) }}" required>
-
-                @error('timeEnd')
-                    <div class="alert-error">{{ $message }}</div>
-                @enderror
             </x-form-field>
         </fieldset>
 

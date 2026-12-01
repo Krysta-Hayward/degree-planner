@@ -2,17 +2,9 @@
         <input type="text" name="name" id="name" value="{{ old('name', $user->name ?? '') }}" required>
     </x-form-field>
 
-    @error('name')
-        <p class="alert-error">{{ $message }}</p>
-    @enderror
-
     <x-form-field name="email" label="Email">
         <input type="email" name="email" id="email" value="{{ old('email', $user->email ?? '') }}" required>
     </x-form-field>
-
-    @error('email')
-        <p class="alert-error">{{ $message }}</p>
-    @enderror
 
     <x-form-field name="role" label="Role">
         <select name="role" id="role" required>
@@ -25,10 +17,6 @@
             @endforeach
         </select>
     </x-form-field>
-
-    @error('role')
-        <p class="alert-error">{{ $message }}</p>
-    @enderror
 
 <div class="form-group">
     <label for="password">

@@ -24,9 +24,7 @@ class AdvisorDashboardController extends Controller
     public function index()
     {
         // Students assigned to this advisor
-        $studentIds = DB::table('students')
-            ->where('advisor', auth()->id())
-            ->pluck('student');
+        $studentIds = auth()->user()->students()->pluck('users.id');
 
         return view('advisor.dashboard', [
             'studentCount' => $studentIds->count(),

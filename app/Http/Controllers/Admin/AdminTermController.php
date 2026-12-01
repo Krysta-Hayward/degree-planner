@@ -24,9 +24,31 @@ class AdminTermController extends Controller
                     ->whereColumn('courses.id', 'terms.course')
             )
             ->orderBy('quarterYear')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.terms.terms', compact('terms'));
+    }
+
+    public function show(Term $term): View
+    {
+        $this->authorize('view', $term);
+
+        $courses = Term::join('courses', 'terms.course', '=', 'courses.id')
+            ->where('terms.quarterYear', $term->quarterYear)
+            ->select('courses.*')
+            ->orderBy('courses.courseNumber')
+            ->paginate(10);
+
+        $isPlanned = DB::table('plans')
+            ->join('terms', 'plans.class', '=', 'terms.id')
+            ->where('terms.quarterYear', $term->quarterYear)
+            ->exists();
+
+        return view('admin.terms.term-details', compact(
+            'term',
+            'courses',
+            'isPlanned'
+        ));
     }
 
     public function create(): View
@@ -45,14 +67,25 @@ class AdminTermController extends Controller
         $validated = $request->validate(
             [
                 'quarterYear' => ['required', 'string', 'regex:/^(Winter|Spring|Summer|Fall) [0-9]{4}$/'],
-                'course' => ['required', 'integer', 'exists:courses,id'],
+                'courses' => ['required', 'array', 'min:1'],
+                'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
             ],
             [
                 'quarterYear.regex' => 'Term must be in the format: Season YYYY (e.g., Winter 2026).',
+                'courses.required' => 'Please select at least one course.',
+                'courses.min' => 'Please select at least one course.',
+                'courses.*.distinct' => 'A course cannot be selected more than once.',
             ]
         );
 
-        Term::create($validated);
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['courses'] as $courseId) {
+                Term::firstOrCreate([
+                    'quarterYear' => $validated['quarterYear'],
+                    'course' => $courseId,
+                ]);
+            }
+        });
 
         return redirect()
             ->route('admin.terms.index')
@@ -65,7 +98,16 @@ class AdminTermController extends Controller
 
         $courses = Course::orderBy('courseNumber')->get();
 
-        return view('admin.terms.terms-edit', compact('term', 'courses'));
+        $selectedCourses = Term::where('quarterYear', $term->quarterYear)
+            ->pluck('course')
+            ->map(fn($id) => (string) $id)
+            ->toArray();
+
+        return view('admin.terms.terms-edit', compact(
+            'term',
+            'courses',
+            'selectedCourses'
+        ));
     }
 
     public function update(Request $request, Term $term): RedirectResponse
@@ -75,14 +117,24 @@ class AdminTermController extends Controller
         $validated = $request->validate(
             [
                 'quarterYear' => ['required', 'string', 'regex:/^(Winter|Spring|Summer|Fall) [0-9]{4}$/'],
-                'course' => ['required', 'integer', 'exists:courses,id'],
+                'courses' => ['required', 'array', 'min:1'],
+                'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
             ],
             [
                 'quarterYear.regex' => 'Term must be in the format: Season YYYY (e.g., Winter 2026).',
             ]
         );
 
-        $term->update($validated);
+        DB::transaction(function () use ($validated, $term) {
+            Term::where('quarterYear', $term->quarterYear)->delete();
+
+            foreach ($validated['courses'] as $courseId) {
+                Term::firstOrCreate([
+                    'quarterYear' => $validated['quarterYear'],
+                    'course' => $courseId,
+                ]);
+            }
+        });
 
         return redirect()
             ->route('admin.terms.index')

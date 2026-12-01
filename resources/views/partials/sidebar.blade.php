@@ -3,13 +3,13 @@
     <p>{{ ucfirst(auth()->user()->role) }} Panel</p>
 
     <div class="admin-nav-menu">
-        <input type="checkbox" id="admin-nav-toggle">
+        <input type="checkbox" id="admin-nav-toggle" aria-controls="admin-navigation">
 
         <label for="admin-nav-toggle" class="admin-nav-toggle">
-            ☰ Menu
+            <span aria-hidden="true">☰</span> Menu
         </label>
 
-        <nav>
+        <nav id="admin-navigation" aria-label="Admin Navigation">
             @if (auth()->user()->role === 'admin')
                 <a href="{{ route('admin.dashboard') }}"
                     class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">

@@ -21,7 +21,7 @@ class AdminCourseController extends Controller
 
         $courses = Course::with('terms')
             ->orderBy('courseNumber')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.courses.courses', compact('courses'));
     }
@@ -166,7 +166,7 @@ class AdminCourseController extends Controller
             $redirect->with(
                 'error',
                 'Some terms could not be removed because students have them in their degree plans: '
-                . implode(', ', array_unique($preservedTerms))
+                .  implode(', ', array_unique($preservedTerms))
             );
         }
 

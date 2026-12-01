@@ -14,7 +14,7 @@
                 <p>
                     <strong>Total courses:</strong> {{ $courses->total() }}
                 </p>
-                <a href="{{ route('admin.courses.create') }}" class="button-links">Create Course</a>
+                <a href="{{ route('admin.courses.create') }}" class="button-links-primary">Create Course</a>
             </div>
 
             @if (session('success'))

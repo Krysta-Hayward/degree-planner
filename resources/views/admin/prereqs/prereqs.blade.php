@@ -16,7 +16,7 @@
                     {{ $prereqs->total() }}
                 </p>
 
-                <a href="{{ route('admin.prereqs.create') }}" class="button-links">
+                <a href="{{ route('admin.prereqs.create') }}" class="button-links-primary">
                     Create Prerequisite
                 </a>
             </div>

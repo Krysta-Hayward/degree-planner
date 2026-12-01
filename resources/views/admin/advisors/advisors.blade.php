@@ -11,7 +11,7 @@
             <p>View advisor accounts and their assigned students.</p>
 
             <p>
-                <strong>Total advisors:</strong> {{ $advisors->count() }}
+                <strong>Total advisors:</strong> {{ $advisors->total() }}
             </p>
 
             @if ($advisors->isEmpty())

@@ -20,7 +20,7 @@
                 <p>
                     <strong>Total programs:</strong> {{ $programs->total() }}
                 </p>
-                <a href="{{ route('admin.programs.create') }}" class="button-links">Create Program</a>
+                <a href="{{ route('admin.programs.create') }}" class="button-links-primary">Create Program</a>
             </div>
 
             @if ($programs->isEmpty())

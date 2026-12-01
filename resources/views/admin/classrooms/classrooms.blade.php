@@ -15,7 +15,7 @@
                     <strong>Total classrooms:</strong> {{ $classrooms->total() }}
                 </p>
 
-                <a href="{{ route('admin.classrooms.create') }}" class="button-links">
+                <a href="{{ route('admin.classrooms.create') }}" class="button-links-primary">
                     Create Classroom
                 </a>
             </div>

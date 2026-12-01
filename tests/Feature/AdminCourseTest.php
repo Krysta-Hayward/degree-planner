@@ -3,7 +3,6 @@
 use App\Models\User;
 use App\Models\Course;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 uses(DatabaseTransactions::class);

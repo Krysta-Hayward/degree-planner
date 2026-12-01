@@ -1,8 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Models\Course;
+use App\Models\Term;
+use App\Models\Program;
+use App\Models\Course_Prerequisite;
+use App\Models\Plan;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 // tests use the real sqlite file, so every test rolls back
@@ -10,7 +14,7 @@ uses(DatabaseTransactions::class);
 
 function makeUser(string $role, string $email, ?string $program = null): User
 {
-    $id = DB::table('users')->insertGetId([
+    $user = new User([
         'name' => ucfirst($role).' Test',
         'email' => $email,
         'password' => Hash::make('password'),
@@ -20,33 +24,35 @@ function makeUser(string $role, string $email, ?string $program = null): User
         'updated_at' => now(),
     ]);
 
-    return User::findOrFail($id);
+    $user->save();
+
+    return $user;
 }
 
 function makeCourse(string $number, string $name = 'Test Course'): int
 {
-    return DB::table('courses')->insertGetId([
+    return Course::create([
         'courseNumber' => $number,
         'name' => $name,
         'credits' => 5,
         'created_at' => now(),
         'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 function makeTerm(int $course, string $quarter = 'Fall 2026'): int
 {
-    return DB::table('terms')->insertGetId([
+    return Term::create([
         'quarterYear' => $quarter,
         'course' => $course,
         'created_at' => now(),
         'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 function makeProgram(string $name, int $course): void
 {
-    DB::table('programs')->insert([
+    Program::create([
         'name' => $name,
         'course' => $course,
         'created_at' => now(),
@@ -102,7 +108,7 @@ test('the dashboard shows required courses and prerequisites', function () {
     makeTerm($next);
     makeProgram('Test Program', $intro);
     makeProgram('Test Program', $next);
-    DB::table('course_prerequisites')->insert([
+    Course_Prerequisite::create([
         'course' => $next,
         'prereq' => $intro,
         'created_at' => now(),
@@ -127,7 +133,7 @@ test('a student can add a class to their program map', function () {
     // adding twice must not duplicate
     $this->actingAs($student)->post('/student/plan', ['term' => $term])->assertRedirect();
 
-    expect(DB::table('plans')->where('student', $student->id)->where('class', $term)->count())->toBe(1);
+    expect(Plan::where('student', $student->id)->where('class', $term)->count())->toBe(1);
 });
 
 test('a class outside the student program cannot be added', function () {
@@ -139,7 +145,7 @@ test('a class outside the student program cannot be added', function () {
 
     $this->actingAs($student)->post('/student/plan', ['term' => $term])->assertSessionHasErrors('term');
 
-    expect(DB::table('plans')->where('student', $student->id)->count())->toBe(0);
+    expect(Plan::where('student', $student->id)->count())->toBe(0);
 });
 
 test('a student can remove a class from their program map', function () {
@@ -147,16 +153,16 @@ test('a student can remove a class from their program map', function () {
     $term = makeTerm($course);
     makeProgram('Test Program', $course);
     $student = makeUser('student', 'student-test@example.com', 'Test Program');
-    $plan = DB::table('plans')->insertGetId([
+    $plan = Plan::create([
         'student' => $student->id,
         'class' => $term,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
-    $this->actingAs($student)->delete("/student/plan/{$plan}")->assertRedirect();
+    $this->actingAs($student)->delete("/student/plan/{$plan->id}")->assertRedirect();
 
-    expect(DB::table('plans')->where('id', $plan)->exists())->toBeFalse();
+    expect(Plan::where('id', $plan->id)->exists())->toBeFalse();
 });
 
 test('a student cannot remove another student plan', function () {
@@ -164,16 +170,16 @@ test('a student cannot remove another student plan', function () {
     $term = makeTerm($course);
     $owner = makeUser('student', 'owner-test@example.com', 'Test Program');
     $intruder = makeUser('student', 'intruder-test@example.com', 'Test Program');
-    $plan = DB::table('plans')->insertGetId([
+    $plan = Plan::create([
         'student' => $owner->id,
         'class' => $term,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
-    $this->actingAs($intruder)->delete("/student/plan/{$plan}")->assertForbidden();
+    $this->actingAs($intruder)->delete("/student/plan/{$plan->id}")->assertForbidden();
 
-    expect(DB::table('plans')->where('id', $plan)->exists())->toBeTrue();
+    expect(Plan::where('id', $plan->id)->exists())->toBeTrue();
 });
 
 test('a student with no program still sees the course catalog', function () {
@@ -190,7 +196,7 @@ test('a student cannot see another student program map', function () {
     $term = makeTerm($course, 'Winter 2099');
     $owner = makeUser('student', 'owner-test@example.com', 'Test Program');
     $viewer = makeUser('student', 'viewer-test@example.com', 'Test Program');
-    DB::table('plans')->insert([
+    Plan::create([
         'student' => $owner->id,
         'class' => $term,
         'created_at' => now(),
@@ -208,7 +214,7 @@ test('a student can clear their program and program map', function () {
     $course = makeCourse('TEST 101');
     $term = makeTerm($course);
     $student = makeUser('student', 'student-test@example.com', 'Test Program');
-    DB::table('plans')->insert([
+    Plan::create([
         'student' => $student->id,
         'class' => $term,
         'created_at' => now(),
@@ -220,7 +226,7 @@ test('a student can clear their program and program map', function () {
         ->assertRedirect(route('student.dashboard').'#student-top');
 
     expect($student->fresh()->program)->toBeNull();
-    expect(DB::table('plans')->where('student', $student->id)->count())->toBe(0);
+    expect(Plan::where('student', $student->id)->count())->toBe(0);
 });
 
 test('a class cannot be added until its prerequisite is on the program map', function () {
@@ -230,7 +236,7 @@ test('a class cannot be added until its prerequisite is on the program map', fun
     $nextTerm = makeTerm($next, 'Winter 2027');
     makeProgram('Test Program', $intro);
     makeProgram('Test Program', $next);
-    DB::table('course_prerequisites')->insert([
+    Course_Prerequisite::create([
         'course' => $next,
         'prereq' => $intro,
         'created_at' => now(),
@@ -240,12 +246,12 @@ test('a class cannot be added until its prerequisite is on the program map', fun
 
     // blocked while the prerequisite is missing
     $this->actingAs($student)->post('/student/plan', ['term' => $nextTerm])->assertSessionHasErrors('term');
-    expect(DB::table('plans')->where('student', $student->id)->count())->toBe(0);
+    expect(Plan::where('student', $student->id)->count())->toBe(0);
 
     // allowed once the prerequisite is planned
     $this->actingAs($student)->post('/student/plan', ['term' => $introTerm]);
     $this->actingAs($student)->post('/student/plan', ['term' => $nextTerm])->assertSessionHasNoErrors();
-    expect(DB::table('plans')->where('student', $student->id)->count())->toBe(2);
+    expect(Plan::where('student', $student->id)->count())->toBe(2);
 });
 
 test('a prerequisite cannot be removed while a class that needs it is planned', function () {
@@ -255,29 +261,29 @@ test('a prerequisite cannot be removed while a class that needs it is planned', 
     $nextTerm = makeTerm($next);
     makeProgram('Test Program', $intro);
     makeProgram('Test Program', $next);
-    DB::table('course_prerequisites')->insert([
+    Course_Prerequisite::create([
         'course' => $next,
         'prereq' => $intro,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
     $student = makeUser('student', 'student-test@example.com', 'Test Program');
-    $introPlan = DB::table('plans')->insertGetId([
+    $introPlan = Plan::create([
         'student' => $student->id,
         'class' => $introTerm,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    DB::table('plans')->insert([
+    Plan::create([
         'student' => $student->id,
         'class' => $nextTerm,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
-    $this->actingAs($student)->delete("/student/plan/{$introPlan}")->assertSessionHasErrors('plan');
+    $this->actingAs($student)->delete("/student/plan/{$introPlan->id}")->assertSessionHasErrors('plan');
 
-    expect(DB::table('plans')->where('id', $introPlan)->exists())->toBeTrue();
+    expect(Plan::where('id', $introPlan->id)->exists())->toBeTrue();
 });
 
 test('choosing a different program clears the program map but the same program keeps it', function () {
@@ -287,7 +293,7 @@ test('choosing a different program clears the program map but the same program k
     makeProgram('Test Program', $course);
     makeProgram('Other Program', $other);
     $student = makeUser('student', 'student-test@example.com', 'Test Program');
-    DB::table('plans')->insert([
+    Plan::create([
         'student' => $student->id,
         'class' => $term,
         'created_at' => now(),
@@ -296,9 +302,9 @@ test('choosing a different program clears the program map but the same program k
 
     // saving the same program again keeps the map
     $this->actingAs($student)->post('/student/program', ['program' => 'Test Program']);
-    expect(DB::table('plans')->where('student', $student->id)->count())->toBe(1);
+    expect(Plan::where('student', $student->id)->count())->toBe(1);
 
     // switching programs starts the map over
     $this->actingAs($student)->post('/student/program', ['program' => 'Other Program']);
-    expect(DB::table('plans')->where('student', $student->id)->count())->toBe(0);
+    expect(Plan::where('student', $student->id)->count())->toBe(0);
 });

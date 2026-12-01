@@ -1,8 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Models\Course;
+use App\Models\Course_Prerequisite;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -11,41 +12,37 @@ uses(DatabaseTransactions::class);
 // Create a test user with the specified role.
 function prereqTestUser(string $role): User
 {
-    $id = DB::table('users')->insertGetId([
-        'name' => ucfirst($role).' Prerequisite Test',
-        'email' => $role.'-'.Str::random(10).'@example.com',
+    $user = new User([
+        'name' => ucfirst($role) . ' Prerequisite Test',
+        'email' => $role . '-' . Str::random(10) . '@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
-        'created_at' => now(),
-        'updated_at' => now(),
     ]);
 
-    return User::findOrFail($id);
+    $user->save();
+
+    return $user;
 }
 
 // Create a test course.
 function prereqTestCourse(string $name = 'Prerequisite Test Course'): int
 {
-    $number = 'PRQ'.strtoupper(Str::random(6));
+    $number = 'PRQ' . strtoupper(Str::random(6));
 
-    return DB::table('courses')->insertGetId([
+    return Course::create([
         'courseNumber' => $number,
         'name' => $name,
         'credits' => 5,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 // Create a prerequisite relationship directly in the database.
 function prereqTestCreateRelationship(int $course, int $prereq): int
 {
-    return DB::table('course_prerequisites')->insertGetId([
+    return Course_Prerequisite::create([
         'course' => $course,
         'prereq' => $prereq,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 // AUTHORIZATION TESTS
@@ -67,10 +64,7 @@ test('only admins can create prerequisites', function (string $role) {
         ])
         ->assertForbidden();
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->where('prereq', $prereq)
-        ->exists())->toBeFalse();
+    expect(Course_Prerequisite::where('course', $course)->where('prereq', $prereq)->exists())->toBeFalse();
 })->with(['student', 'advisor']);
 
 test('only admins can edit prerequisite relationships', function (string $role) {
@@ -86,8 +80,7 @@ test('only admins can edit prerequisite relationships', function (string $role) 
         ])
         ->assertForbidden();
 
-    expect(DB::table('course_prerequisites')
-        ->where('id', $relationship)
+    expect(Course_Prerequisite::where('id', $relationship)
         ->value('prereq'))->toBe($prereq);
 })->with(['student', 'advisor']);
 
@@ -101,9 +94,7 @@ test('only admins can delete prerequisite relationships', function (string $role
         ->delete("/admin/prereqs/{$relationship}")
         ->assertForbidden();
 
-    expect(DB::table('course_prerequisites')
-        ->where('id', $relationship)
-        ->exists())->toBeTrue();
+    expect(Course_Prerequisite::where('id', $relationship)->exists())->toBeTrue();
 })->with(['student', 'advisor']);
 
 test('guests are sent to login from prerequisite pages', function () {
@@ -153,10 +144,7 @@ test('an admin can create a prerequisite relationship', function () {
         ->assertRedirect('/admin/prereqs')
         ->assertSessionHas('success');
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->where('prereq', $prereq)
-        ->exists())->toBeTrue();
+    expect(Course_Prerequisite::where('course', $course)->where('prereq', $prereq)->exists())->toBeTrue();
 });
 
 test('an admin can assign multiple prerequisites to a course', function () {
@@ -172,17 +160,14 @@ test('an admin can assign multiple prerequisites to a course', function () {
         ->assertRedirect('/admin/prereqs')
         ->assertSessionHas('success');
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
+    expect(Course_Prerequisite::where('course', $course)
         ->count())->toBe(2);
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
+    expect(Course_Prerequisite::where('course', $course)
         ->where('prereq', $prereq1)
         ->exists())->toBeTrue();
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
+    expect(Course_Prerequisite::where('course', $course)
         ->where('prereq', $prereq2)
         ->exists())->toBeTrue();
 });
@@ -215,10 +200,7 @@ test('a course cannot be its own prerequisite', function () {
         ])
         ->assertSessionHasErrors('prereqs.0');
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->where('prereq', $course)
-        ->exists())->toBeFalse();
+    expect(Course_Prerequisite::where('course', $course)->where('prereq', $course)->exists())->toBeFalse();
 });
 
 test('a prerequisite cannot be selected more than once', function () {
@@ -232,9 +214,7 @@ test('a prerequisite cannot be selected more than once', function () {
         ])
         ->assertSessionHasErrors('prereqs.1');
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->count())->toBe(0);
+    expect(Course_Prerequisite::where('course', $course)->count())->toBe(0);
 });
 
 // EDIT TESTS
@@ -257,12 +237,9 @@ test('an admin can edit a course prerequisite list', function () {
         ->assertRedirect('/admin/prereqs')
         ->assertSessionHas('success');
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->where('prereq', $prereq)
-        ->exists())->toBeFalse();
+    expect(Course_Prerequisite::where('course', $course)->where('prereq', $prereq)->exists())->toBeFalse();
 
-    expect(DB::table('course_prerequisites')
+    expect(Course_Prerequisite::where('course', $course)
         ->where('course', $course)
         ->where('prereq', $newPrereq)
         ->exists())->toBeTrue();
@@ -284,14 +261,9 @@ test('an admin can replace multiple prerequisites when editing a course', functi
         ->assertRedirect('/admin/prereqs')
         ->assertSessionHas('success');
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->count())->toBe(1);
+    expect(Course_Prerequisite::where('course', $course)->count())->toBe(1);
 
-    expect(DB::table('course_prerequisites')
-        ->where('course', $course)
-        ->where('prereq', $newPrereq)
-        ->exists())->toBeTrue();
+    expect(Course_Prerequisite::where('course', $course)->where('prereq', $newPrereq)->exists())->toBeTrue();
 });
 
 // DELETE TESTS
@@ -307,7 +279,5 @@ test('an admin can delete a prerequisite relationship', function () {
         ->assertRedirect('/admin/prereqs')
         ->assertSessionHas('success');
 
-    expect(DB::table('course_prerequisites')
-        ->where('id', $relationship)
-        ->exists())->toBeFalse();
+    expect(Course_Prerequisite::where('id', $relationship)->exists())->toBeFalse();
 });

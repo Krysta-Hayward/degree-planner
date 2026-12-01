@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 // tests use the real sqlite file, so every test rolls back
@@ -10,16 +9,16 @@ uses(DatabaseTransactions::class);
 
 function makeNavUser(string $role): User
 {
-    $id = DB::table('users')->insertGetId([
-        'name' => ucfirst($role).' Nav',
-        'email' => $role.'-nav-test@example.com',
+    $user = new User([
+        'name' => ucfirst($role) . ' Nav',
+        'email' => $role . '-nav-test@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
-        'created_at' => now(),
-        'updated_at' => now(),
     ]);
 
-    return User::findOrFail($id);
+    $user->save();
+
+    return $user;
 }
 
 function navLink(string $routeName): string

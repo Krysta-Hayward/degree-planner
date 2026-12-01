@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -11,16 +10,16 @@ uses(DatabaseTransactions::class);
 // Create a test user with the specified role.
 function adminUserTestUser(string $role): User
 {
-    $id = DB::table('users')->insertGetId([
-        'name' => ucfirst($role).' Test User',
-        'email' => $role.'-'.Str::random(10).'@example.com',
+    $user = new User([
+        'name' => ucfirst($role) . ' Test User',
+        'email' => $role . '-' . Str::random(10) . '@example.com',
         'password' => Hash::make('password'),
         'role' => $role,
-        'created_at' => now(),
-        'updated_at' => now(),
     ]);
 
-    return User::findOrFail($id);
+    $user->save();
+
+    return $user;
 }
 
 // AUTHORIZATION TESTS

@@ -14,6 +14,7 @@
                     <th>Course Number</th>
                     <th>Course Name</th>
                     <th>Credits</th>
+                    <th>Details</th>
                 </tr>
             </thead>
 
@@ -23,6 +24,11 @@
                         <td>{{ $course->courseNumber }}</td>
                         <td>{{ $course->name }}</td>
                         <td>{{ $course->credits }}</td>
+                        <td>
+                            <a href="{{ route('public.courses.show', $course->id) }}" class="button-links">
+                                View Course Details
+                            </a>
+                        </td>
                     </tr>
                 @empty
                     <tr>

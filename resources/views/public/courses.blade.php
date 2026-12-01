@@ -28,8 +28,8 @@
                             <td>{{ $course->name }}</td>
                             <td>{{ $course->credits }}</td>
                             <td>
-                                <a href="{{ route('public.courses.show', $course->id) }}">
-                                    View Details
+                                <a href="{{ route('public.courses.show', $course->id) }}" class="button-links">
+                                    View Course Details
                                 </a>
                             </td>
                         </tr>
@@ -39,7 +39,7 @@
 
             {{ $courses->links() }}
         @else
-        <p>No courses are currently available.</p>
+            <p>No courses are currently available.</p>
         @endif
     </div>
 @endsection

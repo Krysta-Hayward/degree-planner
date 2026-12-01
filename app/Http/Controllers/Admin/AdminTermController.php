@@ -33,15 +33,14 @@ class AdminTermController extends Controller
     {
         $this->authorize('view', $term);
 
-        $courses = Term::join('courses', 'terms.course', '=', 'courses.id')
-            ->where('terms.quarterYear', $term->quarterYear)
-            ->select('courses.*')
-            ->orderBy('courses.courseNumber')
+        $courses = Course::whereHas('terms', function ($query) use ($term) {
+            $query->where('quarterYear', $term->quarterYear);
+        })
+            ->orderBy('courseNumber')
             ->paginate(10);
 
-        $isPlanned = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->where('terms.quarterYear', $term->quarterYear)
+        $isPlanned = Term::where('quarterYear', $term->quarterYear)
+            ->whereHas('plans')
             ->exists();
 
         return view('admin.terms.term-details', compact(
@@ -78,7 +77,7 @@ class AdminTermController extends Controller
             ]
         );
 
-        DB::transaction(function () use ($validated) {
+        (new Term())->getConnection()->transaction(function () use ($validated) {
             foreach ($validated['courses'] as $courseId) {
                 Term::firstOrCreate([
                     'quarterYear' => $validated['quarterYear'],
@@ -125,7 +124,7 @@ class AdminTermController extends Controller
             ]
         );
 
-        DB::transaction(function () use ($validated, $term) {
+        (new Term())->getConnection()->transaction(function () use ($validated, $term) {
             Term::where('quarterYear', $term->quarterYear)->delete();
 
             foreach ($validated['courses'] as $courseId) {

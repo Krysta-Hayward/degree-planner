@@ -9,7 +9,7 @@
         <main class="admin-content">
             
             <x-page-header title="Manage Prerequisites" description="View and manage prerequisite requirements for courses in the Degree Planner." :count="$prereqs->total()"
-                count-label="Total prerequisites" :create-url="route('admin.prereqs.create')" create-label="Create Prerequisite" />
+                count-label="Total prerequisite relationships" :create-url="route('admin.prereqs.create')" create-label="Create Prerequisite" />
 
             <x-alert-messages />
 

@@ -34,17 +34,13 @@ class UserFactory extends Factory
         ];
     }
 
-    /**
-     * Give the user the admin role.
-     */
+        /** Make this user an admin. */
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => ['role' => 'admin']);
     }
 
-    /**
-     * Give the user the advisor role.
-     */
+       /** Make this user an advisor. */
     public function advisor(): static
     {
         return $this->state(fn (array $attributes) => ['role' => 'advisor']);

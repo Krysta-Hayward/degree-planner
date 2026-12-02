@@ -7,12 +7,9 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Advisors</h1>
-            <p>View advisor accounts and their assigned students.</p>
 
-            <p>
-                <strong>Total advisors:</strong> {{ $advisors->total() }}
-            </p>
+        <x-page-header title="Manage Advisors" description="View advisor accounts and their assigned students." :count="$advisors->total()"
+            count-label="Total advisors"/>
 
             @if ($advisors->isEmpty())
                 <p>No advisor accounts found.</p>

@@ -7,15 +7,9 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Courses</h1>
-            <p>View courses available in the Degree Planner.</p>
-
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <p>
-                    <strong>Total courses:</strong> {{ $courses->total() }}
-                </p>
-                <a href="{{ route('admin.courses.create') }}" class="button-links-primary">Create Course</a>
-            </div>
+            
+            <x-page-header title="Manage Courses" description="View and manage courses in the Degree Planner." :count="$courses->total()"
+                count-label="Total courses" :create-url="route('admin.courses.create')" create-label="Create Course" />
 
             <x-alert-messages />
 

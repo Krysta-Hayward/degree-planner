@@ -7,13 +7,12 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Students</h1>
-            <p>Assign advisors to student accounts.</p>
 
-            <p>
-                <strong>Total students:</strong> {{ $students->total() }}
-                <strong>Available advisors:</strong> {{ $advisors->count() }}
-            </p>
+        <x-page-header title="Manage Students" description="Assign advisors to student accounts." 
+            :counts="[
+                ['label' => 'Total students', 'value' => $students->total()],
+                ['label' => 'Available advisors', 'value' => $advisors->count()]
+            ]"/>
 
             <x-table :headers="['Student', 'Email', 'Current Advisor', 'Assign Advisor', '']">
                     @foreach ($students as $student)
@@ -34,9 +33,9 @@
 
                                         @foreach ($advisors as $advisor)
                                             <option value="{{ $advisor->id }}" @selected(
-                                                old('advisor_id', $student->advisor->first()?->id)
-                                                == $advisor->id
-                                            )>
+            old('advisor_id', $student->advisor->first()?->id)
+            == $advisor->id
+        )>
                                                 {{ $advisor->name }}
                                             </option>
                                         @endforeach

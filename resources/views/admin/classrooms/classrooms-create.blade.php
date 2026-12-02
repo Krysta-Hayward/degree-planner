@@ -7,8 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Create Classroom</h1>
-            <p>Add a new classroom section to a course.</p>
+
+            <x-page-header title="Create Classroom" description="Add a new classroom section to a course." />
 
             <form action="{{ route('admin.classrooms.store') }}" method="POST">
                 @csrf

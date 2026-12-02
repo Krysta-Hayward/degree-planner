@@ -7,8 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Edit {{ $term->quarterYear }} Term</h1>
-            <p>Update the term information below.</p>
+
+            <x-page-header title="Edit {{ $term->quarterYear }} Term" description="Update the term information below."/>
 
             <form method="POST" action="{{ route('admin.terms.update', $term) }}">
                 @csrf

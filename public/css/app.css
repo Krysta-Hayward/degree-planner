@@ -167,6 +167,18 @@ section {
     border-bottom: 2px solid #3d5842;
 }
 
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.page-header-actions p {
+    margin: 0;
+}
+
 .logo-text {
     font-size: 40px;
     font-weight: bold;

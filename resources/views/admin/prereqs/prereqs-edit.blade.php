@@ -7,13 +7,11 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Edit Prerequisites for: {{ $prereq->courseDetails->courseNumber }}
-            - {{ $prereq->courseDetails->name }}</h1>
 
-            <p>Update the prerequisite requirement for this course.</p>
+        <x-page-header title="Edit Prerequisites for: {{ $prereq->courseDetails->courseNumber }}
+            - {{ $prereq->courseDetails->name }}" description="Update the prerequisite requirement for this course." />
 
             <form action="{{ route('admin.prereqs.update', $prereq) }}" method="POST">
-
                 @csrf
                 @method('PUT')
 

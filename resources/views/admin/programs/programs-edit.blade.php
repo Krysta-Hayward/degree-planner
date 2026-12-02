@@ -7,7 +7,7 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Edit {{ $programName }}</h1>
+            <x-page-header title="Edit {{ $programName }}" description="Update the program information below." />
 
             <form method="POST" action="{{ route('admin.programs.update', $programName) }}" class="program-form">
                 @csrf

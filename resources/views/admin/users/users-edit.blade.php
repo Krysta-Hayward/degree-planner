@@ -7,9 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Edit User: {{ $user->name }}</h1>
-
-            <p>Update the user's account information.</p>
+            
+            <x-page-header title="Edit User: {{ $user->name }}" description="Update the user's account information."/>
 
             <form action="{{ route('admin.users.update', $user) }}" method="POST">
                 @csrf

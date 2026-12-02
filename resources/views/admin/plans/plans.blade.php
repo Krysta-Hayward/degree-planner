@@ -7,12 +7,12 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Student Degree Plans</h1>
-            <p>View each student's planned courses and degree progress.</p>
+
+        <x-page-header title="Student Degree Plans" description="View each student's planned courses." :count="$students->total()"
+            count-label="Students with plans" />
 
             <section>
                 <h2>Overview</h2>
-                <p><strong>Students with plans:</strong> {{ $students->total() }}</p>
 
                 @if ($students->isEmpty())
                     <p>No student plans have been created yet.</p>

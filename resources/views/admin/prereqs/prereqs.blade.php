@@ -7,19 +7,9 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Prerequisites</h1>
-            <p>View and manage prerequisite requirements for courses in the Degree Planner.</p>
-
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <p>
-                    <strong>Total prerequisite relationships:</strong>
-                    {{ $prereqs->total() }}
-                </p>
-
-                <a href="{{ route('admin.prereqs.create') }}" class="button-links-primary">
-                    Create Prerequisite
-                </a>
-            </div>
+            
+            <x-page-header title="Manage Prerequisites" description="View and manage prerequisite requirements for courses in the Degree Planner." :count="$prereqs->total()"
+                count-label="Total prerequisites" :create-url="route('admin.prereqs.create')" create-label="Create Prerequisite" />
 
             <x-alert-messages />
 

@@ -7,18 +7,9 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Classrooms</h1>
-            <p>View and manage classroom sections available in Degree Planner.</p>
 
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <p>
-                    <strong>Total classrooms:</strong> {{ $classrooms->total() }}
-                </p>
-
-                <a href="{{ route('admin.classrooms.create') }}" class="button-links-primary">
-                    Create Classroom
-                </a>
-            </div>
+        <x-page-header title="Manage Classrooms" description="View and manage classroom sections available in Degree Planner." :count="$classrooms->total()"
+            count-label="Total classrooms" :create-url="route('admin.classrooms.create')" create-label="Create Classroom" />
 
             <x-alert-messages />
 
@@ -46,16 +37,16 @@
 
                                         <td>
                                             @php
-                $terms = [];
+        $terms = [];
 
-                if ($classroom->fall)
-                    $terms[] = 'Fall';
-                if ($classroom->winter)
-                    $terms[] = 'Winter';
-                if ($classroom->spring)
-                    $terms[] = 'Spring';
-                if ($classroom->summer)
-                    $terms[] = 'Summer';
+        if ($classroom->fall)
+            $terms[] = 'Fall';
+        if ($classroom->winter)
+            $terms[] = 'Winter';
+        if ($classroom->spring)
+            $terms[] = 'Spring';
+        if ($classroom->summer)
+            $terms[] = 'Summer';
                                             @endphp
 
                                             {{ count($terms) ? implode(', ', $terms) : 'None' }}

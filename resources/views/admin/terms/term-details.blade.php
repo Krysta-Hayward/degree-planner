@@ -7,9 +7,9 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Term Details</h1>
-            <p>View information about this term and its associated course.</p>
 
+            <x-page-header title="Term Details" description="View information about this term and its associated course." />
+            
             <div>
                 <a href="{{ route('admin.terms.index') }}" class="button-links">Back to Terms</a>
             </div>

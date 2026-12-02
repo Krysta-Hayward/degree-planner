@@ -18,12 +18,21 @@ class AdminTermController extends Controller
     {
         $this->authorize('viewAny', Term::class);
 
-        $terms = Term::with('courseDetails')
-            ->orderBy(
-                Course::select('courseNumber')
-                    ->whereColumn('courses.id', 'terms.course')
-            )
-            ->orderBy('quarterYear')
+        $terms = Term::selectRaw("
+        MIN(id) as id,
+        quarterYear,
+        COUNT(*) as course_count,
+        CAST(SUBSTR(quarterYear, -4) AS INTEGER) as term_year,
+        CASE SUBSTR(quarterYear, 1, INSTR(quarterYear, ' ') - 1)
+            WHEN 'Fall' THEN 1
+            WHEN 'Winter' THEN 2
+            WHEN 'Spring' THEN 3
+            ELSE 4
+        END as season_order
+    ")
+            ->groupBy('quarterYear')
+            ->orderBy('term_year')
+            ->orderBy('season_order')
             ->paginate(10);
 
         return view('admin.terms.terms', compact('terms'));
@@ -76,6 +85,23 @@ class AdminTermController extends Controller
                 'courses.*.distinct' => 'A course cannot be selected more than once.',
             ]
         );
+
+        $existingTerm = Term::where('quarterYear', $validated['quarterYear'])->first();
+
+        if ($existingTerm) {
+            (new Term)->getConnection()->transaction(function () use ($validated) {
+                foreach ($validated['courses'] as $courseId) {
+                    Term::firstOrCreate([
+                        'quarterYear' => $validated['quarterYear'],
+                        'course' => $courseId,
+                    ]);
+                }
+            });
+
+            return redirect()
+                ->route('admin.terms.index')
+                ->with('success', 'This term already existed. The selected courses have been added.');
+        }
 
         (new Term)->getConnection()->transaction(function () use ($validated) {
             foreach ($validated['courses'] as $courseId) {

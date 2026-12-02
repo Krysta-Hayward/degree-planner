@@ -119,7 +119,6 @@
             }
 
             // Handle form submissions.
-            // Handle form submissions.
             document.addEventListener('submit', function (event) {
                 const form = event.target;
                 const button = event.submitter;
@@ -205,7 +204,6 @@
             </div>
         </div>
     </dialog>
-
 
 </body>
 

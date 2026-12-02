@@ -15,18 +15,7 @@
                 <strong>Available advisors:</strong> {{ $advisors->count() }}
             </p>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Student</th>
-                        <th>Email</th>
-                        <th>Current Advisor</th>
-                        <th>Assign Advisor</th>
-                        <th></th>
-                    </tr>
-                </thead>
-
-                <tbody>
+            <x-table :headers="['Student', 'Email', 'Current Advisor', 'Assign Advisor', '']">
                     @foreach ($students as $student)
                         <tr>
                             <td>{{ $student->name }}</td>
@@ -61,8 +50,7 @@
                             </td>
                         </tr>
                     @endforeach
-                </tbody>
-            </table>
+            </x-table>
             <x-pagination :items="$students" />
         </main>
     </div>

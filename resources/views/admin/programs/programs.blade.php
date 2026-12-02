@@ -22,18 +22,7 @@
             @if ($programs->isEmpty())
                 <p>No programs found.</p>
             @else
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Program Name</th>
-                                <th>Description</th>
-                                <th>Required Courses</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
+                    <x-table :headers="['Program Name', 'Description', 'Required Courses', 'Actions']">
                             @foreach ($programs as $program)
                                 <tr>
                                     <td>
@@ -57,9 +46,7 @@
                                     </td>
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                    </x-table>
             @endif
             <x-pagination :items="$programs" />
         </main>

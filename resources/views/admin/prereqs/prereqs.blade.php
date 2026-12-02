@@ -27,18 +27,7 @@
                 <p>No prerequisites found.</p>
             @else
                 <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Course Number</th>
-                                <th>Course Name</th>
-                                <th>Prerequisite Number</th>
-                                <th>Prerequisite Name</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
+                    <x-table :headers="['Course Number', 'Course Name', 'Prerequisite Number', 'Prerequisite Name', 'Actions']">
                             @foreach ($prereqs as $prereq)
                                 <tr>
                                     <td>{{ $prereq->courseDetails?->courseNumber ?? 'Unknown course' }}</td>
@@ -54,8 +43,7 @@
                                     </td>
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
+                    </x-table>
                 </div>
 
                 <x-pagination :items="$prereqs" />

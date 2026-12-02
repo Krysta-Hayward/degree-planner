@@ -12,17 +12,7 @@
             Required {{ $course->prerequisites->count() > 1 ? 'Prerequisites' : 'Prerequisite' }}
         </h3>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Details']">
                 @foreach ($course->prerequisites as $prereq)
                     <tr>
                         <td>
@@ -37,8 +27,7 @@
                         </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
+        </x-table>
 
         <a href="{{ route('public.prereqs') }}" class="button-links">
             Back to Prerequisites

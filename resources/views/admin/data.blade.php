@@ -11,15 +11,7 @@
     <section>
         <h2>Database Tables</h2>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Table Name</th>
-                    <th>Records</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
+        <x-table :headers="['Table Name', 'Records', 'Actions']">
                 @foreach ($tables as $name => $count)
                     <tr>
                         <td>{{ ucwords(str_replace('_', ' ', $name)) }}</td>
@@ -31,8 +23,7 @@
                         </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
+        </x-table>
     </section>
 
     @if ($selectedTable)
@@ -46,26 +37,15 @@
             @if ($records->isEmpty())
                 <p>No records found in this table.</p>
             @else
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
+                    <x-table :headers="array_map(fn($column) => ucwords(str_replace('_', ' ', $column)), $columns)">
+                        @foreach ($records as $record)
                             <tr>
-                                @foreach ($columns as $column)
-                                    <th>{{ ucwords(str_replace('_', ' ', $column)) }}</th>
-                                @endforeach
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($records as $record)
-                                <tr>
                                     @foreach ($columns as $column)
                                         <td>{{ $record->$column ?? '' }}</td>
                                     @endforeach
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                    </x-table>
             @endif
         </section>
     @endif

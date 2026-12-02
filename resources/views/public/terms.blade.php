@@ -11,15 +11,7 @@
         </p>
 
         @if ($terms->count())
-            <table>
-                <thead>
-                    <tr>
-                        <th>Quarter / Year</th>
-                        <th>Details</th>
-                    </tr>
-                </thead>
-
-                <tbody>
+            <x-table :headers="['Quarter / Year', 'Details']">
                     @foreach ($terms as $term)
                         <tr>
                             <td>{{ $term->quarterYear }}</td>
@@ -30,8 +22,7 @@
                             </td>
                         </tr>
                     @endforeach
-                </tbody>
-            </table>
+            </x-table>
 
             <x-pagination :items="$terms" />
         @else

@@ -26,17 +26,7 @@
                 <p>No terms found.</p>
             @else
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Term ID</th>
-                            <th>Quarter / Year</th>
-                            <th>Number of Courses</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+                <x-table :headers="['Term ID', 'Quarter / Year', 'Number of Courses', 'Actions']">
                         @foreach ($terms as $term)
                             <tr>
                                 <td>{{ $term->id }}</td>
@@ -56,8 +46,7 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                </x-table>
 
                 <x-pagination :items="$terms" />
             @endif

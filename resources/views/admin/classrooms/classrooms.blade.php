@@ -25,21 +25,7 @@
             @if ($classrooms->isEmpty())
                 <p>No classrooms found.</p>
             @else
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Course Number</th>
-                                    <th>Course Name</th>
-                                    <th>Teacher</th>
-                                    <th>Total Seats</th>
-                                    <th>Open Seats</th>
-                                    <th>Terms Available</th>
-                                    <th>Time Start - Time End</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
+                        <x-table :headers="['Course Number', 'Course Name', 'Teacher', 'Total Seats', 'Open Seats', 'Terms Available', 'Time Start - Time End', 'Actions']">
                                 @foreach ($classrooms as $classroom)
                                     <tr>
                                         <td>
@@ -93,8 +79,7 @@
                                         </td>
                                     </tr>
                                 @endforeach
-                            </tbody>
-                        </table>
+                        </x-table>
 
                         <x-pagination :items="$classrooms" />
             @endif

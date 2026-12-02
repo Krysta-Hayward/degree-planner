@@ -10,15 +10,7 @@
             Browse the degree programs available through Degree Planner.
         </p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Program Name</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Program Name', 'Details']">
                 @forelse ($programGroups as $programName => $programRows)
                     <tr>
                         <td>{{ $programName }}</td>
@@ -33,7 +25,6 @@
                         <td colspan="2">No programs are currently available.</td>
                     </tr>
                 @endforelse
-            </tbody>
-        </table>
+        </x-table>
     </div>
 @endsection

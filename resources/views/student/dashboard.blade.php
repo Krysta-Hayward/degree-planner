@@ -84,20 +84,11 @@
                     {{ $progress->where('status', 'not_started')->count() }} not started
                 </p>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Title</th>
-                            <th>Credits</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <x-table :headers="['Course', 'Course Name', 'Credits', 'Status']">
                         @foreach ($progress as $course)
                             <tr>
                                 <td data-label="Course">{{ $course->courseNumber }}</td>
-                                <td data-label="Title">{{ $course->name }}</td>
+                                <td data-label="Course Name">{{ $course->name }}</td>
                                 <td data-label="Credits">{{ $course->credits }}</td>
                                 <td data-label="Status">
                                     @if ($course->status === 'met')
@@ -110,8 +101,7 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                </x-table>
                 <hr class="divider" />
             </section>
         @endif
@@ -162,18 +152,7 @@
                 </form>
 
                 <!-- What the student has recorded -->
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Title</th>
-                            <th>Credits</th>
-                            <th>Grade</th>
-                            <th>Completed</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <x-table :headers="['Course', 'Course Name', 'Credits', 'Grade', 'Completed', 'Action']">
                         @forelse ($history as $row)
                             <tr>
                                 <td data-label="Course">{{ $row->courseNumber }}</td>
@@ -201,8 +180,7 @@
                                 <td colspan="6">No completed courses recorded yet.</td>
                             </tr>
                         @endforelse
-                    </tbody>
-                </table>
+                </x-table>
                 <hr class="divider" />
             </section>
         @endif
@@ -222,21 +200,11 @@
                     {{ $requirements->count() }} required courses planned
                 </p>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Title</th>
-                            <th>Credits</th>
-                            <th>Prerequisites</th>
-                            <th>Offered</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <x-table :headers="['Course', 'Course Name', 'Credits', 'Prerequisites', 'Offered']">
                         @forelse ($remaining as $course)
                             <tr>
                                 <td data-label="Course">{{ $course->courseNumber }}</td>
-                                <td data-label="Title">{{ $course->name }}</td>
+                                <td data-label="Course Name">{{ $course->name }}</td>
                                 <td data-label="Credits">{{ $course->credits }}</td>
                                 <td data-label="Prerequisites">
                                     @forelse ($prerequisites->get($course->id, collect()) as $prereq)
@@ -286,8 +254,7 @@
                                 </td>
                             </tr>
                         @endforelse
-                    </tbody>
-                </table>
+                </x-table>
                 <hr class="divider" />
             </section>
         @endif
@@ -309,21 +276,11 @@
                 @endforeach
 
                 <x-pagination :items="$catalog" />
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Title</th>
-                            <th>Credits</th>
-                            <th>Prerequisites</th>
-                            <th>Offered</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <x-table :headers="['Course', 'Course Name', 'Credits', 'Prerequisites', 'Offered']">
                         @forelse ($catalog as $course)
                             <tr>
                                 <td data-label="Course">{{ $course->courseNumber }}</td>
-                                <td data-label="Title">{{ $course->name }}</td>
+                                <td data-label="Course Name">{{ $course->name }}</td>
                                 <td data-label="Credits">{{ $course->credits }}</td>
                                 <td data-label="Prerequisites">
                                     @forelse ($prerequisites->get($course->id, collect()) as $prereq)
@@ -345,8 +302,7 @@
                                 <td colspan="5">No courses have been added yet.</td>
                             </tr>
                         @endforelse
-                    </tbody>
-                </table>
+                </x-table>
                 <hr class="divider" />
             </section>
         @endunless
@@ -372,19 +328,7 @@
                 <div class="quarter-block">
                     <h3>{{ $quarter }} · {{ $courses->sum('credits') }} credits</h3>
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Course</th>
-                                <th>Title</th>
-                                <th>Credits</th>
-                                <th>Current Selected Term</th>
-                                @unless ($locked)
-                                    <th></th>
-                                @endunless
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <x-table :header="$locked ? ['Course', 'Title', 'Credits', 'Current Selected Term'] : ['Course', 'Title', 'Credits', 'Current Selected Term', 'Action']">
                             @foreach ($courses as $item)
                                 <tr>
                                     <td data-label="Course">{{ $item->courseNumber }}</td>
@@ -423,8 +367,7 @@
                                     @endunless
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
+                    </x-table>
 
                     <!-- Advisor Comments -->
                     @if ($programMap)
@@ -498,19 +441,7 @@
         <section>
             <h2 id="my-enrolled-courses">My Enrolled Courses</h2>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Title</th>
-                        <th>Credits</th>
-                        <th>Prerequisites</th>
-                        <th>Term</th>
-                        <th>Class Times</th>
-                    </tr>
-                </thead>
-
-                <tbody>
+            <x-table :headers="['Course', 'Course Name', 'Credits', 'Prerequisites', 'Term', 'Class Times']">
                     @forelse ($enrolled as $enrollment)
                         @php
                             $course = $enrollment->courseDetails;
@@ -550,8 +481,7 @@
                             <td colspan="6">You are not enrolled in any courses.</td>
                         </tr>
                     @endforelse
-                </tbody>
-            </table>
+            </x-table>
         </section>
 
         <script>

@@ -10,18 +10,7 @@
             Required courses for this degree program.
         </p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Terms Offered</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Terms Offered']">
                 @forelse ($programRows as $row)
                     @if ($row->courseDetails)
                         <tr>
@@ -42,8 +31,7 @@
                         <td colspan="4">No required courses found.</td>
                     </tr>
                 @endforelse
-            </tbody>
-        </table>
+        </x-table>
 
         <a href="{{ route('public.programs') }}" class="button-links">Back to Programs</a>
     </div>

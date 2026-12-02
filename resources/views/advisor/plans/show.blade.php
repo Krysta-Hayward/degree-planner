@@ -25,15 +25,7 @@
                         @endif
                     </summary>
 
-                    <table class="student-table">
-                        <thead>
-                            <tr>
-                                <th>Course</th>
-                                <th>Name</th>
-                                <th>Credits</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <x-table :headers="['Course', 'Name', 'Credits']">
                             @foreach ($courses as $course)
                                 <tr>
                                     <td>{{ $course->courseNumber }}</td>
@@ -41,8 +33,7 @@
                                     <td>{{ $course->credits }}</td>
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
+                    </x-table>
 
                     <!-- Comments about this quarter -->
                     @foreach ($quarterComments as $comment)
@@ -79,16 +70,7 @@
             @else
                 <p>{{ $requirements->whereNotNull('plannedIn')->count() }} of {{ $requirements->count() }} required courses planned</p>
 
-                <table class="student-table">
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Name</th>
-                            <th>Credits</th>
-                            <th>Planned</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <x-table :headers="['Course', 'Name', 'Credits', 'Planned']">
                         @foreach ($requirements as $course)
                             <tr>
                                 <td>{{ $course->courseNumber }}</td>
@@ -103,8 +85,7 @@
                                 </td>
                             </tr>
                          @endforeach
-                    </tbody>
-                </table>
+                </x-table>
             @endif
         </details>
 
@@ -115,15 +96,7 @@
             @if ($prerequisites->isEmpty())
                 <p>None of the planned courses have prerequisites.</p>
             @else
-                <table class="student-table">
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Requires</th>
-                            <th>Prerequisite</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <x-table :headers="['Course', 'Requires', 'Prerequisite']">
                         @foreach ($prerequisites as $row)
                             <tr>
                                 <td>{{ $row->course_number }}</td>
@@ -137,8 +110,7 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                    </x-table>
             @endif
         </details>
 

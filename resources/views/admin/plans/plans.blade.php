@@ -18,16 +18,7 @@
                     <p>No student plans have been created yet.</p>
                 @else
                     <div style="overflow-x: auto;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Student</th>
-                                    <th>Planned Courses</th>
-                                    <th>Planned Credits</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                        <x-table :headers="['Student', 'Planned Courses', 'Planned Credits', 'Actions']">
                                 @foreach ($students as $student)
                                     <tr>
                                         <td>
@@ -42,8 +33,7 @@
                                         </td>
                                     </tr>
                                 @endforeach
-                            </tbody>
-                        </table>
+                        </x-table>
                     </div>
                 @endif
             </section>

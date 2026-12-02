@@ -38,17 +38,7 @@
                 @if ($courses->isEmpty())
                     <p>No courses are currently associated with this term.</p>
                 @else
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Course Number</th>
-                                <th>Course Name</th>
-                                <th>Credits</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
+                    <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Actions']">
                             @foreach ($courses as $course)
                                 <tr>
                                     <td>{{ $course->courseNumber }}</td>
@@ -59,8 +49,7 @@
                                         </a></td>
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
+                    </x-table>
                 @endif
                 <x-pagination :items="$courses" />
             </section>

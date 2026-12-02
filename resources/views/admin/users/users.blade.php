@@ -23,17 +23,7 @@
 
             <x-alert-messages />
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Role</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
+            <x-table :headers="['Role', 'Name', 'Email', 'Actions']">
                     @forelse ($users as $user)
                         <tr>
                             <td>{{ ucfirst($user->role) }}</td>
@@ -57,8 +47,7 @@
                             <td colspan="4">No user accounts found.</td>
                         </tr>
                     @endforelse
-                </tbody>
-            </table>
+                </x-table>
 
             <x-pagination :items="$users" />
         </main>

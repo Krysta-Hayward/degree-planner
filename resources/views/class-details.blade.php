@@ -25,66 +25,29 @@
 
                         <h3>Course Information</h3>
 
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <th>Course Number</th>
+                        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Description']">
                                     <td>{{ $course->courseNumber }}</td>
-                                </tr>
-
-                                <tr>
-                                    <th>Course Name</th>
                                     <td>{{ $course->name }}</td>
-                                </tr>
-
-                                <tr>
-                                    <th>Credits</th>
                                     <td>{{ $course->credits }}</td>
-                                </tr>
-
-                                <tr>
-                                    <th>Description</th>
                                     <td>
                                         {{ $course->description ?: 'No description available.' }}
                                     </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        </x-table>
 
                         <h3>Class Availability</h3>
 
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <th>Terms Available</th>
+                        <x-table :headers="['Terms Available', 'Total Seats', 'Open Seats', 'Teacher']">
                                     <td>
                                         {{ count($terms) ? implode(', ', $terms) : 'Not Available' }}
                                     </td>
-                                </tr>
-
-                                <tr>
-                                    <th>Total Seats</th>
                                     <td>{{ $classroom->seats }}</td>
-                                </tr>
-
-                                <tr>
-                                    <th>Open Seats</th>
                                     <td>{{ $classroom->seatsOpen }}</td>
-                                </tr>
-
-                                <tr>
-                                    <th>Teacher</th>
                                     <td>{{ $classroom->teacher ?? 'Not Assigned' }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        </x-table>
 
                         <h3>Class Schedule</h3>
 
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <th>Class Time</th>
+                        <x-table :headers="['Class Time']">
                                     <td>
                                         @if ($classroom->timeStart && $classroom->timeEnd)
                                             {{ \App\Support\ClassTime::range($classroom->timeStart, $classroom->timeEnd) }}
@@ -92,9 +55,7 @@
                                             Not Scheduled
                                         @endif
                                     </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        </x-table>
 
                         @auth
                             @if (auth()->user()->role === 'student')

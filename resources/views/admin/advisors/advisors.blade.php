@@ -17,17 +17,7 @@
             @if ($advisors->isEmpty())
                 <p>No advisor accounts found.</p>
             @else
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Assigned Students</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+                <x-table :headers="['Name', 'Email', 'Assigned Students', 'Actions']">
                         @foreach ($advisors as $advisor)
                             <tr>
                                 <td>{{ $advisor->name }}</td>
@@ -40,8 +30,7 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                </x-table>
             @endif
             <x-pagination :items="$advisors" />
         </main>

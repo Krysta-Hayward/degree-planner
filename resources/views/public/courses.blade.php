@@ -11,17 +11,7 @@
         </p>
 
         @if ($courses->count())
-            <table>
-                <thead>
-                    <tr>
-                        <th>Course Number</th>
-                        <th>Course Name</th>
-                        <th>Credits</th>
-                        <th>Details</th>
-                    </tr>
-                </thead>
-
-                <tbody>
+            <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Details']">
                     @foreach ($courses as $course)
                         <tr>
                             <td>{{ $course->courseNumber }}</td>
@@ -34,8 +24,7 @@
                             </td>
                         </tr>
                     @endforeach
-                </tbody>
-            </table>
+            </x-table>
 
             <x-pagination :items="$courses" />
         @else

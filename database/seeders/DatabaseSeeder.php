@@ -47,8 +47,10 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        // A bunch of fake users as test data.
+        // A bunch of fake users as test data. Factory users are students
+        // unless a role state is used, so admins are never created by accident.
         User::factory(100)->create();
+        User::factory(5)->advisor()->create();
 
         // Link some students to the example advisor
         $this->call(AdvisorSeeder::class);

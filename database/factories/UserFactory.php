@@ -29,9 +29,25 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'role' => fake()->randomElement(['admin', 'advisor', 'student']),
+            'role' => 'student',
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Give the user the admin role.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'admin']);
+    }
+
+    /**
+     * Give the user the advisor role.
+     */
+    public function advisor(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'advisor']);
     }
 
     /**

@@ -6,7 +6,7 @@
     <div>
         <h1>{{ $term->quarterYear }}</h1>
 
-        <h2>Associated Course</h2>
+        <h2>Associated Courses</h2>
 
         <table>
             <thead>

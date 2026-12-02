@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $classroom->courseDetails->courseNumber . ' | Degree Planner')
+@section('title', $classroom->courseDetails->courseNumber . ' Class Details - Degree Planner')
 
 @section('content')
                     @php

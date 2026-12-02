@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Terms | Degree Planner')
+@section('title', 'Terms - Degree Planner')
 
 @section('content')
     <div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $student->name . "'s Degree Plan")
+@section('title', $student->name . "'s Degree Plan - Degree Planner")
 
 @section('content')
     <div class="admin-layout">

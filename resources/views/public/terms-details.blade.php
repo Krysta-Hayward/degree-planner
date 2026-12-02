@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Term Details | Degree Planner')
+@section('title', $term->quarterYear . ' Details - Degree Planner')
 
 @section('content')
     <div>

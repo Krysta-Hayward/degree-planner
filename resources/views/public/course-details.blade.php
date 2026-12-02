@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $course->courseNumber . ' | Degree Planner')
+@section('title', $course->courseNumber . ' Details - Degree Planner')
 
 @section('content')
     <div class="public-catalog">

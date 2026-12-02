@@ -15,12 +15,7 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->string('quarterYear');
-            $table->integer('course');
-
-            $table->foreign('course')
-                ->references('id')
-                ->on('courses')
-                ->onUpdate('cascade');
+            $table->foreignId('course')->constrained('courses')->cascadeOnUpdate();
         });
     }
 

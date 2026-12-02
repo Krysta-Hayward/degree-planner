@@ -16,14 +16,11 @@ return new class extends Migration
         Schema::create('histories', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->integer('course'); // The course taken
-            $table->string('student'); // Student who took the course
+            $table->foreignId('course')->constrained('courses')->cascadeOnUpdate(); // The course taken
+            $table->foreignId('student')->constrained('users')->cascadeOnUpdate(); // Student who took the course
             $table->string('letterGrade'); // Letter grade, needed in case of Z or W etc.
             $table->float('gpa'); // Grade as number
             $table->string('completed'); // QuarterYear format plz
-
-            $table->foreign('course')->references('id')->on('courses')->onUpdate('cascade');
-            $table->foreign('student')->references('id')->on('users')->onUpdate('cascade');
         });
     }
 

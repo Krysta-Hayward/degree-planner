@@ -14,17 +14,8 @@ return new class extends Migration
         Schema::create('students', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->integer('advisor');
-            $table->integer('student');
-
-            $table->foreign('advisor')
-                ->references('id')
-                ->on('users')
-                ->onUpdate('cascade');
-            $table->foreign('student')
-                ->references('id')
-                ->on('users')
-                ->onUpdate('cascade');
+            $table->foreignId('advisor')->constrained('users')->cascadeOnUpdate();
+            $table->foreignId('student')->constrained('users')->cascadeOnUpdate();
         });
     }
 

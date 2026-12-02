@@ -13,9 +13,7 @@ $selectedCourses = array_map('strval', $selectedCourses);
         placeholder="Example: Fall 2026" required>
 </x-form-field>
 
-    @error('quarterYear')
-        <p class="error-message">{{ $message }}</p>
-    @enderror
+    <x-alert-messages field="quarterYear" />
 
 <div class="prereq-selector">
     <div class="prereq-list">
@@ -39,13 +37,9 @@ $selectedCourses = array_map('strval', $selectedCourses);
     </div>
 </div>
 
-@error('courses')
-    <p class="error-message">{{ $message }}</p>
-@enderror
+<x-alert-messages field="courses" />
 
-@error('courses.*')
-    <p class="error-message">{{ $message }}</p>
-@enderror
+<x-alert-messages field="courses.*" />
 
 <script>
     const allCourses = @json($courses->map(fn($course) => [

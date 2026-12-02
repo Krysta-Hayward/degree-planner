@@ -5,13 +5,7 @@ $credits = old('credits', $course->credits ?? '');
 $description = old('description', $course->description ?? '');
 @endphp
 
-@if ($errors->any())
-    <div class="alert-error">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
+<x-alert-messages />
 
     <x-form-field name="courseNumber" label="Course Number">
         <input type="text" id="courseNumber" name="courseNumber" value="{{ $courseNumber }}" placeholder="CIS 272">

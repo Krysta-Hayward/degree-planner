@@ -20,9 +20,7 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
         </select>
     @endif
 
-    @error('course')
-        <p class="alert-error">{{ $message }}</p>
-    @enderror
+    <x-alert-messages field="course" />
 </div>
 
 <div class="prereq-selector">
@@ -45,13 +43,9 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
     </div>
 </div>
 
-@error('prereqs')
-    <p class="alert-error">{{ $message }}</p>
-@enderror
+<x-alert-messages field="prereqs" />
 
-@error('prereqs.*')
-    <p class="alert-error">{{ $message }}</p>
-@enderror
+<x-alert-messages field="prereqs.*" />
 
 <x-form-actions :item="$prereq ?? null" :index-route="route('admin.prereqs.index')"
     create-label="Create Prerequisites" update-label="Update Prerequisites" />

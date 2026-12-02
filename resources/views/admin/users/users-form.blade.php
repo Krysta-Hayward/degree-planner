@@ -29,9 +29,7 @@
     <input type="password" name="password" id="password" {{ isset($user) ? '' : 'required' }}
         autocomplete="new-password">
 
-    @error('password')
-        <p class="alert-error">{{ $message }}</p>
-    @enderror
+    <x-alert-messages field="password" />
 </div>
 
 <div class="form-group">

@@ -136,9 +136,7 @@
                     <br>
                     <textarea name="body" id="body" rows="3" class="form-group">{{ old('body') }}</textarea>
 
-                    @error('body')
-                        <x-plan-status type="missing" as="p">{{ $message }}</x-plan-status>
-                    @enderror
+                    <x-alert-messages field="body" />
 
                     <button type="submit" class="button-links">Post Comment</button>
                 </form>

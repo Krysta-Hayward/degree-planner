@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\StudentMiddleware;
 use App\Http\Controllers\Student\StudentDashboardController;
 use App\Http\Controllers\Student\StudentEnrollController;
 use App\Http\Controllers\Student\StudentHistoryController;

@@ -26,13 +26,19 @@ class GradeScale
     public const PASSING = 2.0;
 
     // Letter grades validated for dropdown
-    public function points(string $letter): float
+    public static function letters(): array
+    {
+        return array_keys(self::POINTS);
+    }
+
+    // Point grades validated for dropdown
+    public static function points(string $letter): float
     {
         return self::POINTS[$letter];
     }
 
     // Turn a percent to a letter
-    public function percentToLetter(float $percentage): string
+    public static function letterFromPercentage(float $percentage): string
     {
         foreach (self::PERCENT_TO_LETTER as $minimum => $letter) {
             if($percentage >= $minimum){

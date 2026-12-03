@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Http\Controllers\Controller;
+use App\Support\GradeScale;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class StudentHistoryController extends Controller
+{
+    use RedirectsToDashboard;
+
+    // Record a course the student completed, with a letter grade or a percentage.
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'course' => ['required', 'integer', 'exists:courses,id'],
+            'letterGrade' => ['nullable', 'required_without:percentage', 'in:'.implode(',', GradeScale::letters())],
+            'percentage' => ['nullable', 'required_without:letterGrade', 'numeric', 'min:0', 'max:100'],
+            'season' => ['required', 'in:Fall,Winter,Spring,Summer'],
+            'year' => ['required', 'integer', 'min:2000', 'max:'.now()->year],
+        ], [
+            'letterGrade.required_without' => 'Enter a letter grade or a percentage.',
+            'percentage.required_without' => 'Enter a letter grade or a percentage.',
+        ]);
+
+        // A percentage is turned into a letter; otherwise use the letter picked
+        $letter = isset($data['percentage'])
+            ? GradeScale::letterFromPercentage((float) $data['percentage'])
+            : $data['letterGrade'];
+
+        // Same format as terms, e.g. "Fall 2025"
+        $completed = $data['season'].' '.$data['year'];
+
+        // The same course can't be recorded twice for the same quarter
+        $alreadyRecorded = DB::table('histories')
+            ->where('student', $user->id)
+            ->where('course', $data['course'])
+            ->where('completed', $completed)
+            ->exists();
+
+        if ($alreadyRecorded) {
+            return $this->toTop()
+                ->withErrors(['course' => 'That course is already recorded for '.$completed.'.']);
+        }
+
+        DB::table('histories')->insert([
+            'student' => $user->id,
+            'course' => $data['course'],
+            'letterGrade' => $letter,
+            'gpa' => GradeScale::points($letter),
+            'completed' => $completed,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $this->toTop()->with('status', 'Completed course recorded.');
+    }
+
+    // Remove a completed course the student recorded 
+    public function destroy(Request $request, int $history): RedirectResponse
+    {
+        $deleted = DB::table('histories')
+            ->where('id', $history)
+            ->where('student', $request->user()->id)
+            ->delete();
+
+        abort_if($deleted === 0, 404);
+
+        return $this->toTop()->with('status', 'Completed course removed.');
+    }
+}

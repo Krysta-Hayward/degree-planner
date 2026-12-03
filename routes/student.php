@@ -35,10 +35,9 @@ Route::middleware(['auth', StudentMiddleware::class])
 
         // Completed Courses
         // Record a completed course with its grade
-        Route::post('/history', [StudentController::class, 'storeHistory'])->name('history.store');
+        Route::post('/history', [StudentHistoryController::class, 'store'])->name('history.store');
         // Remove a completed course the student recorded
-        Route::delete('/history/{history}', [StudentController::class, 'destroyHistory'])->name('history.destroy');
-
+        Route::delete('/history/{history}', [StudentHistoryController::class, 'destroy'])->name('history.destroy');
         // Student enrollment
         Route::post('/enroll/{classroom}', [StudentEnrollController::class, 'store'])->name('enroll');
     });

@@ -14,9 +14,8 @@ return new class extends Migration
         Schema::create('programs', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->string('name');
-            $table->foreignId('course')->constrained('courses')->cascadeOnUpdate();
-            $table->string('requirement_group')->default('Core');
+            $table->string('name')->unique();
+            $table->string('description')->nullable();
         });
     }
 

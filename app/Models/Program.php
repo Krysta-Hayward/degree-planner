@@ -9,10 +9,10 @@ class Program extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'course', 'requirement_group'];
+    protected $fillable = ['name', 'description'];
 
-    public function courseDetails()
+    public function courses()
     {
-        return $this->belongsTo(Course::class, 'course');
+        return $this->hasMany(Program::class, 'name', 'name');
     }
 }

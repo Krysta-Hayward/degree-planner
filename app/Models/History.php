@@ -9,5 +9,5 @@ class History extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['course', 'student', 'letterGrade', 'gpa'];
+    protected $fillable = ['course', 'student', 'term', 'letterGrade', 'gpa'];
 }

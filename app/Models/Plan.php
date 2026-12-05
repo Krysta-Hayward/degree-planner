@@ -19,7 +19,7 @@ class Plan extends Model
     // The term (a course offered in a quarter) this plan row is for
     public function term()
     {
-        return $this->belongsTo(Term::class, 'class');
+        return $this->belongsTo(Term_Course::class, 'class');
     }
 
     // The course this plan row is for, reached through its term (terms id, courses id, match plans.class, match terms.course)
@@ -27,7 +27,7 @@ class Plan extends Model
     {
         return $this->hasOneThrough(
             Course::class,
-            Term::class,
+            Term_Course::class,
             'id',
             'id',
             'class',

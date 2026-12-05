@@ -47,8 +47,10 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        // A bunch of fake users as test data.
+                // extra fake users so the lists have enough rows to page through
+        // factory users are students unless you pick a role
         User::factory(100)->create();
+        User::factory(5)->advisor()->create();
 
         // Link some students to the example advisor
         $this->call(AdvisorSeeder::class);

@@ -1,117 +1,49 @@
 # Degree Planner
+
 [![CI](https://github.com/Krysta-Hayward/degree-planner/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/Krysta-Hayward/degree-planner/actions/workflows/ci.yaml?query=branch%3Amain)
 
-A web application designed to help college students plan and track their degree progress.
+Degree Planner is a web app that helps college students plan their degree and see how far along they are.
 
-## Problem
+Live site: https://degreeplanner.dedsectionslair.net
 
-Many students, especially freshmen, have difficulty figuring out which courses they need to take and when they should take them. Missing prerequisites or taking courses in the wrong order can delay graduation and create additional costs and stress.
+## Why we built it
 
-The Degree Planner helps students understand their degree requirements, plan future courses, and keep track of their progress.
+A lot of students, especially freshmen, don't know which classes they need or what order to take them in. If you miss a prerequisite, it can push back graduation and cost more money. Degree Planner shows a student what their program needs, makes them take prerequisites first, and keeps track of their credits.
 
-## Users
+## Who uses it
 
-### Students
+- **Students** pick a program, record the classes they've finished, plan the ones they still need, and watch their progress.
+- **Advisors** look over student plans and leave comments.
+- **Administrators** manage courses, prerequisites, programs, terms and users, and see which students are assigned to which advisor.
 
-Students can:
+The [user guide](docs/user-guide.md) walks through each one.
 
-* Select and plan their degree program
-* Add completed courses
-* Plan courses for future terms
-* See prerequisites and course availability
-* Track their degree progress
+## What it does
 
-### Advisors
+- Three kinds of accounts: student, advisor and administrator
+- A catalog of courses and programs
+- Prerequisites. You can't add a class until its prerequisites are on your plan, and you can't remove a prerequisite while a class that needs it is still planned.
+- Students can record completed courses and grades, and those count toward their degree progress
+- Degree progress: credits finished out of the total, plus how many requirements are met, in progress and not started
+- Advisor review and comments on student plans
+- Admin pages for courses, prerequisites, programs, terms, users and advisors (with their assigned students). The last admin can't be deleted or demoted.
+- Light and dark mode
+- Login rate limit of 5 tries a minute, and a `/health` page
 
-Advisors can:
+## What it's built with
 
-* View student degree plans
-* Help students plan their courses
-* Comment on student plans
-* Review and approve submitted plans
+- PHP 8.3 and Laravel
+- SQLite
+- Blade templates, with shared pieces in `resources/views/components`
+- Pest for tests and Pint for code style
+- Docker for running it locally
+- GitHub Actions to test and deploy to DreamHost
 
-### Administrators
+## Running it locally
 
-Administrators can:
+You need Git, plus either Docker Desktop or PHP 8.3 and Composer.
 
-* Add and edit courses
-* Manage degree programs and requirements
-* Assign students to advisors
-
-## Features
-
-* Student, advisor, and administrator accounts
-* Role-based access
-* Course and degree catalog
-* Course prerequisites
-* Term-by-term course planning
-* Course availability
-* Schedule conflict warnings
-* Credit tracking
-* Degree progress tracking
-* Advisor plan review and comments
-
-## Project Scope
-
-The project will be developed across five main areas:
-
-1. **Accounts and Access**
-2. **Course and Program Catalog**
-3. **Term Planning**
-4. **Degree Progress Tracking**
-5. **Advisor Review**
-
-## Out of Scope
-
-The following features are not planned for this project:
-
-* Google/Facebook login
-* Two-factor authentication
-* Password recovery
-* Direct messaging
-* Push notifications
-* Mobile application
-* Dark mode
-* Multiple languages
-* Advanced search filters
-
-## Technology
-
-* PHP
-* Laravel
-* MongoDB
-
-## Project Status
-
-This project is currently under development as a team school project.
-
-## Definition of Done
-* Acceptance criteria met
-* Tests written and passing (php artisan test, vendor/bin/pint --test)
-* Pull request reviewed and approved by at least one teammate
-* CI passing
-* Merged to main and deployed
-* Any documentation the change requires is updated
-
-## How To Run
-* Clone the GitHub repo (SSH) ```git clone git@github.com:Krysta-Hayward/degree-planner.git```
-* cd into the degree planner ```cd degree-planner```
-* Start Docker ```docker compose up -d --build```
-* Building Docker runs these commands:
-  - Copy environment file ```cp .env.example .env```
-  - Copy testing environment file ```cp .env.testing.example .env.testing```
-  - Install dependencies. Make sure you have PHP, Composer, and Docker Desktop installed locally, then run ```composer install```
-  - Generate application key ```php artisan key:generate```
-  - Generate testing key ```php artisan key:generate --env=testing```
-  - Create the SQLite database ```New-Item database/database.sqlite -ItemType File```
-  - Run database migrations ```php artisan migrate```
-* Visit the application ```http://localhost```
-* Visit the health check page ```http://localhost/health```
-* Run tests ```docker compose exec tests php artisan test```
-* Check Pint ```docker compose exec test vendor/bin/pint --test```
-
-## Easy copy and paste commands
-```
+```bash
 git clone git@github.com:Krysta-Hayward/degree-planner.git
 cd degree-planner
 cp .env.example .env
@@ -119,57 +51,113 @@ cp .env.testing.example .env.testing
 composer install
 php artisan key:generate
 php artisan key:generate --env=testing
-POWERSHELL: New-Item database/database.sqlite -ItemType File
-BASH: touch database/database.sqlite
+touch database/database.sqlite
 php artisan migrate
-//DATABASE TESTING ONLY
-   php artisan db:seed
-//END TEST ONLY
-docker compose up -d --build
-docker compose exec test php artisan test
-docker compose exec test vendor/bin/pint --test
-LINUX W/ APACHE: sudo systemctl stop apache2 <- free default localhost
+php artisan db:seed
 ```
 
-## Stop Docker
-* ```docker compose down```
+On Windows PowerShell, use `New-Item database/database.sqlite -ItemType File` instead of `touch`. The `db:seed` step is optional. It adds demo accounts and sample data.
 
-## 🚀 Deployment & CI/CD (DreamHost Platform)
+To run with Docker:
 
-The Degree Planner skeleton application is deployed to our team production hosting environment on DreamHost.
+```bash
+docker compose up -d --build
+```
 
-### 🌐 Live Public URL
-- **Application Link:** [degreeplanner.dedsectionslair.net]
-- *Note: This deployment link is pinned in our team **Slack** channel for continuous grading and validation.*
+Then go to http://localhost. The health check is at http://localhost/health. Stop it with `docker compose down`.
 
-### 🛠️ Deployment Steps & Automation
+To run without Docker, use `php artisan serve` and go to http://localhost:8000.
 
-#### Option A: Automated Rollout Profile (On Merge to Main)
-Our workflow leverages GitHub Actions pipelines to fully automate code promotion directly to our DreamHost infrastructure:
-1. When a Pull Request (PR) is approved and merged into the `main` branch, a GitHub Action automatically triggers.
-2. The pipeline executes test suites (`php artisan test`), validates code styling via Pint, and securely syncs the production state to the DreamHost live environment.
+If Apache is already using port 80 on Linux, stop it first with `sudo systemctl stop apache2`.
 
-#### Option B: Manual Production Deployment Steps
-If a manual code refresh or database synchronization is required directly on the host server:
-1. Connect to the DreamHost production server via secure terminal shell:
-   ```bash
-   ssh your_dreamhost_user@your-server-ip
-   ```
-2. Navigate into your live application deployment root folder and execute the optimization hooks:
-   ```bash
-   cd ~/your-domain-folder.com
-   
-   # Pull down the latest approved codebase
-   git pull origin main
-   
-   # Sync production dependency frameworks
-   composer install --no-dev --optimize-autoloader
-   
-   # Apply final database structural updates
-   php artisan migrate --force
-   
-   # Build optimized framework cache matrices
-   php artisan config:cache
-   php artisan route:cache
-   php artisan view:cache
-   ```
+### Demo accounts
+
+After `php artisan db:seed` you can log in with these. They're for local use only.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@example.com | Password123! |
+| Advisor | advisor@example.com | Password123! |
+| Student | student@example.com | Password123! |
+
+The seeder also makes a bunch of extra students and advisors. The live site has the same student account. Admin and advisor logins for the live site go to the instructor separately.
+
+## Tests
+
+```bash
+php artisan test
+./vendor/bin/pint --test
+```
+
+With Docker, put `docker compose exec test` in front of either command.
+
+One thing to know: the tests use `database/database.sqlite`. If you've already seeded it with more than 10 courses, the test "a student with no program still sees the course catalog" fails. The catalog shows 10 courses per page, so the new test course ends up on a page the test never opens. It passes on a fresh database, and CI uses one. To run everything cleanly, back up your data and run `php artisan migrate:fresh` first.
+
+## Where things are
+
+```
+app/Http/Controllers/   student, advisor and admin controllers
+app/Models/             models
+app/Policies/           who is allowed to do what
+database/migrations/    the schema
+database/seeders/       demo data
+resources/views/        Blade views (shared pieces in components/)
+routes/web.php          all the routes
+tests/Feature/          Pest tests
+docs/                   documentation
+```
+
+More in [docs/architecture.md](docs/architecture.md).
+
+## Deployment
+
+The live site runs on DreamHost. When a pull request is merged into `main`, GitHub Actions (`.github/workflows/ci.yaml`) runs the tests and Pint, then copies the app to the server over SSH with rsync. Nobody has to pull code on the server by hand.
+
+The server has its own `.env` file that isn't in the repo. In production it needs:
+
+```
+APP_ENV=production
+APP_DEBUG=false
+LOG_LEVEL=error
+SESSION_SECURE_COOKIE=true
+```
+
+After you change `.env` on the server, run `php artisan config:clear && php artisan config:cache`.
+
+The site's web directory has to point at the `public` folder. If it doesn't, files like `.env` and the database could be downloaded. We checked on December 2, 2026, and `/.env`, `/composer.json` and `/database/database.sqlite` all return 404.
+
+## Docs
+
+- [User guide](docs/user-guide.md)
+- [Architecture](docs/architecture.md)
+- [Release notes](docs/release-notes.md)
+- [AI usage](docs/ai-usage.md)
+- [Statement of work](docs/statement-of-work.md)
+- [Team charter](docs/team-charter.md)
+- [Decision records](docs/adr)
+
+## Not included
+
+We decided not to build these:
+
+- Google or Facebook login
+- Two-factor authentication
+- Password recovery
+- Direct messaging
+- Push notifications
+- A mobile app
+- Multiple languages
+- Advanced search filters
+
+## Definition of done
+
+A change is done when:
+
+- It meets its acceptance criteria
+- Tests pass (`php artisan test`, `vendor/bin/pint --test`)
+- A teammate has reviewed and approved the pull request
+- CI is passing
+- It's merged and deployed
+- Any docs it affects are updated
+
+Built by the CIS 272 team at Spokane Community College, Fall 2026.

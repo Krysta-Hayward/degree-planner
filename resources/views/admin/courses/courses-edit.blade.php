@@ -7,9 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Edit {{ $course->courseNumber }}</h1>
 
-            <p>Update the course information below.</p>
+            <x-page-header title="Edit {{ $course->courseNumber }}" description="Update the course information below." />
 
             <form action="{{ route('admin.courses.update', $course) }}" method="POST">
 

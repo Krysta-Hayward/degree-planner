@@ -8,7 +8,5 @@
 
     {{ $slot }}
 
-    @error($name)
-        <p class="alert-error">{{ $message }}</p>
-    @enderror
+    <x-alert-messages field="{{ $name }}" />
 </div>

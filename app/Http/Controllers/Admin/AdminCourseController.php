@@ -142,7 +142,6 @@ class AdminCourseController extends Controller
                 }
             }
 
-            // Remove terms that were unchecked, unless students have plans using them.
             foreach ($existingTerms as $term) {
                 if (in_array($term->quarterYear, $selectedTerms)) {
                     continue;
@@ -190,18 +189,21 @@ class AdminCourseController extends Controller
         $hasPrerequisites = $course->prerequisites()->exists()
             || $course->requiredBy()->exists();
 
+        $isInProgram = $course->programs()->exists();
+
         if (
             $isPlanned ||
             $isEnrolled ||
             $isInHistory ||
             $hasClassrooms ||
-            $hasPrerequisites
+            $hasPrerequisites ||
+            $isInProgram
         ) {
             return redirect()
                 ->route('admin.courses.index')
                 ->with(
                     'error',
-                    'This course cannot be deleted because it is being used in student plans, enrollments, histories, classrooms, or prerequisites.'
+                    'This course cannot be deleted because it is being used in student plans, enrollments, histories, classrooms, prerequisites, or programs.'
                 );
         }
 

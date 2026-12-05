@@ -4,12 +4,9 @@
 
 @section('content')
 <section>
-    <h1>Plan Your Degree</h1>
 
-    <p>
-        Organize your courses, track your progress, and plan
-        future terms.
-    </p>
+    <x-page-header title="Plan Your Degree" description="Organize your courses, track your progress, and plan
+        future terms." />
 
     <div>
         @auth
@@ -29,28 +26,15 @@
 </section>
 
 <section>
-    <div>
-        <h2>Plan Your Courses</h2>
-        <p>
-            Build a course plan for upcoming terms and keep
-            track of the classes you need to complete.
-        </p>
-    </div>
 
-    <div>
-        <h2>Track Prerequisites</h2>
-        <p>
-            See which courses are required before you can
-            enroll in future classes.
-        </p>
-    </div>
+        <x-page-header title="Plan Your Courses" description="Build a course plan for upcoming terms and keep
+            track of the classes you need to complete." />
 
-    <div>
-        <h2>Stay on Track</h2>
-        <p>
-            Keep your degree progress organized and make
-            planning your education easier.
-        </p>
-    </div>
+        <x-page-header title="Track Prerequisites" description="See which courses are required before you can
+            enroll in future classes." />
+
+            <x-page-header title="Stay on Track" description="Keep your degree progress organized and make
+            planning your education easier." />
+
 </section>
 @endsection

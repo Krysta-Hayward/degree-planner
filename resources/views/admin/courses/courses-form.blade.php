@@ -5,13 +5,7 @@ $credits = old('credits', $course->credits ?? '');
 $description = old('description', $course->description ?? '');
 @endphp
 
-@if ($errors->any())
-    <div class="alert-error">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
+<x-alert-messages />
 
     <x-form-field name="courseNumber" label="Course Number">
         <input type="text" id="courseNumber" name="courseNumber" value="{{ $courseNumber }}" placeholder="CIS 272">
@@ -58,12 +52,5 @@ $termsByYear = collect($availableQuarterYears)->groupBy(function ($term) {
     </div>
 </div>
 
-<div class="form-actions">
-    <button type="submit" class="button-links-primary">
-        {{ isset($course) ? 'Update Course' : 'Create Course' }}
-    </button>
-
-    <a href="{{ route('admin.courses.index') }}" class="button-links-danger">
-        Cancel
-    </a>
-</div>
+<x-form-actions :item="$course ?? null" :index-route="route('admin.courses.index')"
+    create-label="Create Course" update-label="Update Course" />

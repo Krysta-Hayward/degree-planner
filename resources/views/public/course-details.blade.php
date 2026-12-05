@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $course->courseNumber . ' | Degree Planner')
+@section('title', $course->courseNumber . ' Details - Degree Planner')
 
 @section('content')
     <div class="public-catalog">
@@ -8,25 +8,10 @@
 
         <h2>{{ $course->name }}</h2>
 
-        <table>
-            <tbody>
-                <tr>
-                    <th>Course Number</th>
+        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Prerequisites', 'Terms Offered']">
                     <td>{{ $course->courseNumber }}</td>
-                </tr>
-
-                <tr>
-                    <th>Course Name</th>
                     <td>{{ $course->name }}</td>
-                </tr>
-
-                <tr>
-                    <th>Credits</th>
                     <td>{{ $course->credits }}</td>
-                </tr>
-
-                <tr>
-                    <th>Prerequisites</th>
                     <td>
                         @forelse ($course->prerequisiteCourses as $prerequisite)
                             {{ $prerequisite->courseNumber }} - {{ $prerequisite->name }}<br>
@@ -34,29 +19,16 @@
                             None
                         @endforelse
                     </td>
-                </tr>
-                <tr>
-                    <th>Terms Offered</th>
                     <td>
                         @forelse ($course->terms as $term)
                             {{ $term->quarterYear }}@if (!$loop->last), @endif
                         @empty
                             Not scheduled
                         @endforelse
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-        <table>
-            <tbody>
-                <tr>
-                    <th>Course Description</th>
-                </tr>
-                <tr>
+        </x-table>
+        <x-table :headers="['Course Description']">
                     <td>{{ $course->description ?: 'No description available.' }}</td>
-                </tr>
-            </tbody>
-        </table>
+        </x-table>
 
         <a href="{{ route('public.courses') }}" class="button-links">Back to Courses</a>
     </div>

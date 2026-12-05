@@ -25,27 +25,16 @@
             @if ($students->isEmpty())
                 <p>No students are currently assigned to this advisor.</p>
             @else
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+                    <x-table :headers="['Name', 'Email']">
                         @foreach ($students as $student)
                             <tr>
                                 <td>{{ $student->name }}</td>
                                 <td>{{ $student->email }}</td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                    </x-table>
 
-                <div class="pagination">
-                    {{ $students->links() }}
-                </div>
+                <x-pagination :items="$students" />
             @endif
         </main>
     </div>

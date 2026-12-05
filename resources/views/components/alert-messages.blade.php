@@ -1,3 +1,7 @@
+@props([
+    'field' => null,
+])
+
 @if (session('success') || session('status'))
     <div class="{{ session('success') ? 'alert-success' : 'notice' }}" role="status">
         {{ session('success') ?? session('status') }}
@@ -10,7 +14,11 @@
     </div>
 @endif
 
-@if ($errors->any())
+@if ($field && $errors->has($field))
+    <p class="alert-error" role="alert">
+        {{ $errors->first($field) }}
+    </p>
+@elseif (!$field && $errors->any())
     <p class="error" role="alert">
         {{ $errors->first() }}
     </p>

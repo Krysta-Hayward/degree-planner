@@ -7,30 +7,14 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Advisors</h1>
-            <p>View advisor accounts and their assigned students.</p>
 
-            <p>
-                <strong>Total advisors:</strong> {{ $advisors->total() }}
-            </p>
+        <x-page-header title="Manage Advisors" description="View advisor accounts and their assigned students." :count="$advisors->total()"
+            count-label="Total advisors"/>
 
             @if ($advisors->isEmpty())
                 <p>No advisor accounts found.</p>
             @else
-                <div class="pagination">
-                    {{ $advisors->links() }}
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Assigned Students</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+                <x-table :headers="['Name', 'Email', 'Assigned Students', 'Actions']">
                         @foreach ($advisors as $advisor)
                             <tr>
                                 <td>{{ $advisor->name }}</td>
@@ -43,12 +27,9 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                </x-table>
             @endif
-            <div class="pagination">
-                {{ $advisors->links() }}
-            </div>
+            <x-pagination :items="$advisors" />
         </main>
     </div>
 @endsection

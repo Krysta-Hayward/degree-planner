@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $student->name . "'s Degree Plan")
+@section('title', $student->name . "'s Degree Plan - Degree Planner")
 
 @section('content')
     <div class="admin-layout">
@@ -27,15 +27,7 @@
                     <p>This student has no courses in their plan yet.</p>
                 @else
                     <div style="overflow-x: auto;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Course Number</th>
-                                    <th>Course Name</th>
-                                    <th>Credits</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                        <x-table :headers="['Course Number', 'Course Name', 'Credits']">
                                 @foreach ($plans as $plan)
                                     <tr>
                                         <td>{{ $plan->course?->courseNumber ?? 'Unknown course' }}</td>
@@ -43,8 +35,7 @@
                                         <td>{{ $plan->course?->credits ?? 0 }}</td>
                                     </tr>
                                 @endforeach
-                            </tbody>
-                        </table>
+                        </x-table>
                     </div>
                 @endif
             </section>

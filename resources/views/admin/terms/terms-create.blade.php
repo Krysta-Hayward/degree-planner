@@ -7,22 +7,13 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Create Term</h1>
-            <p>Add a new term to the Degree Planner.</p>
+            
+            <x-page-header title="Create Term" description="Add a new term to the Degree Planner." />
 
             <form method="POST" action="{{ route('admin.terms.store') }}">
                 @csrf
 
                 @include('admin.terms.terms-form')
-
-                <div class="form-buttons">
-                    <button type="submit" class="button-links-primary">
-                        Create Term
-                    </button>
-
-                    <a href="{{ route('admin.terms.index') }}" class="button-links-danger">
-                        Cancel
-                    </a>
                 </div>
             </form>
         </main>

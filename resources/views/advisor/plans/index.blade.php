@@ -8,15 +8,7 @@
     @if ($maps->isEmpty())
         <p>No plans waiting for review.</p>
     @else
-        <table class="student-table">
-            <thead>
-                <tr>
-                    <th>Student</th>
-                    <th>Submitted</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
+        <x-table :headers="['Student', 'Submitted', '']">
                 @foreach ($maps as $map)
                     <tr>
                         <td>{{ $map->owner->name }}</td>
@@ -24,7 +16,6 @@
                         <td><a href="{{ route('advisor.plans.show', $map) }}" class="button-links">Review</a></td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
+        </x-table>
     @endif
 @endsection

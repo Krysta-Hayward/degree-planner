@@ -167,6 +167,18 @@ section {
     border-bottom: 2px solid #3d5842;
 }
 
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.page-header-actions p {
+    margin: 0;
+}
+
 .logo-text {
     font-size: 40px;
     font-weight: bold;
@@ -714,46 +726,6 @@ div table {
 /* =========================================
    ADMIN FORMS
 ========================================= */
-.program-form {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    align-items: stretch;
-    width: 100%;
-}
-
-.program-group {
-    display: table;
-    width: 70%;
-    box-sizing: border-box;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 5px;
-    margin: 20px 0;
-}
-
-.program-group table {
-    width: 100%;
-    margin: 0;
-}
-
-table.programs-form-top-table,
-table.programs-form-bottom-table {
-    border-collapse: collapse;
-    border-spacing: 0;
-    margin-top: -20px;
-    margin-bottom: -20px;
-}
-
-table.programs-form-top-table,
-table.programs-form-top-table tr,
-table.programs-form-top-table td {
-    background-color: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    border: none !important;
-}
-
 .course-filter {
     max-width: fit-content;
 }

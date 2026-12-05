@@ -1,24 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Term Details | Degree Planner')
+@section('title', $term->quarterYear . ' Details - Degree Planner')
 
 @section('content')
     <div>
         <h1>{{ $term->quarterYear }}</h1>
 
-        <h2>Associated Course</h2>
+        <h2>Associated Courses</h2>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Details']">
                 @forelse ($courses as $course)
                     <tr>
                         <td>{{ $course->courseNumber }}</td>
@@ -35,8 +25,7 @@
                         <td colspane="3">No courses are available for this term.</td>
                     </tr>
                 @endforelse
-            </tbody>
-        </table>
+        </x-table>
 
         <a href="{{ route('public.terms.index') }}" class="button-links">Back to Terms</a>
     </div>

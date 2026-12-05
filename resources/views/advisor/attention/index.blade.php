@@ -6,16 +6,7 @@
     @if ($flaggedStudents->isEmpty())
         <p>All your students are on track.</p>
     @else
-        <table class="student-table">
-            <thead>
-                <tr>
-                    <th>Student</th>
-                    <th>Email</th>
-                    <th>Reason</th>
-                    <th>Plan</th>
-                </tr>
-            </thead>
-            <tbody>
+        <x-table :headers="['Student', 'Email', 'Reason', 'Plan']">
                 @foreach ($flaggedStudents as $student)
                     <tr>
                         <td>{{ $student->name }}</td>
@@ -36,7 +27,6 @@
                         </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
+        </x-table>
     @endif
 @endsection

@@ -7,9 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Create Course</h1>
 
-            <p>Enter the course number, name, and credits.</p>
+            <x-page-header title="Create Course" description="Enter the course number, name, and credits." />
 
             <form action="{{ route('admin.courses.store') }}" method="POST">
 

@@ -7,36 +7,16 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Programs</h1>
-            <p>View, create, and edit degree programs and their required courses.</p>
+
+            <x-page-header title="Manage Programs" description="View and manage programs in the Degree Planner." 
+            :count="$programs->total()" count-label="Total programs" :create-url="route('admin.programs.create')" create-label="Create Program" />
 
             <x-alert-messages />
-
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <p>
-                    <strong>Total programs:</strong> {{ $programs->total() }}
-                </p>
-                <a href="{{ route('admin.programs.create') }}" class="button-links-primary">Create Program</a>
-            </div>
 
             @if ($programs->isEmpty())
                 <p>No programs found.</p>
             @else
-                <div class="pagination">
-                    {{ $programs->links() }}
-                </div>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Program Name</th>
-                                <th>Description</th>
-                                <th>Required Courses</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
+                    <x-table :headers="['Program Name', 'Description', 'Required Courses', 'Actions']">
                             @foreach ($programs as $program)
                                 <tr>
                                     <td>
@@ -60,13 +40,9 @@
                                     </td>
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                    </x-table>
             @endif
-            <div class="pagination">
-                {{ $programs->links() }}
-            </div>
+            <x-pagination :items="$programs" />
         </main>
     </div>
 @endsection

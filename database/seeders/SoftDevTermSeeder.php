@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Course;
+use App\Models\Term;
 use Illuminate\Database\Seeder;
 
 class SoftDevTermSeeder extends Seeder
@@ -49,9 +50,15 @@ class SoftDevTermSeeder extends Seeder
 
             foreach ($this->quarters() as [$season, $year]) {
                 if ($this->isOffered($rule, $season, $year)) {
+                    $term = Term::firstOrCreate([
+                        'quarter' => $season,
+                        'year' => $year,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
                     $course->terms()->firstOrCreate([
                         // Same format as the admin Terms form, e.g. "Fall 2026"
-                        'quarterYear' => ucfirst($season).' '.$year,
+                        'term' => $term->id,
                         'course' => $course->id,
                         'created_at' => now(),
                         'updated_at' => now(),

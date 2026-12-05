@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Program;
+use App\Models\Program_Course;
 use App\Models\ProgramMap;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -19,16 +20,16 @@ class ProgramMapSeeder extends Seeder
         }
 
         // A program that has terms, so its courses can be planned
-        $programName = Program::with('courseDetails.terms')
-            ->value('name');
+        $programName = Program_Course::with('courseDetails.terms')
+            ->value('id');
 
         if (! $programName) {
             return;
         }
 
         // Retrieve all courses belonging to the program
-        $courses = Program::with('courseDetails.terms')
-            ->where('name', $programName)
+        $courses = Program_Course::with('courseDetails.terms')
+            ->where('id', $programName)
             ->get();
 
         // Retrieve terms belonging to those courses

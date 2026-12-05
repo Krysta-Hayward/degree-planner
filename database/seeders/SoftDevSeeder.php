@@ -65,7 +65,7 @@ class SoftDevSeeder extends Seeder
             'name' => $progName,
             'description' => 'The software development course!',
         ]);
-        
+
         // Add courses to program
         foreach ($courses2->sortBy('id') as $course) {
             Program_Course::updateOrCreate(

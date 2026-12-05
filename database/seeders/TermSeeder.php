@@ -16,15 +16,15 @@ class TermSeeder extends Seeder
         // Courses to assign to the Terms later
         $courses = Course::inRandomOrder()->take(12)->get();
 
-        //for use in the for loop
+        // for use in the for loop
         $counter = 0;
 
-        foreach($quarters as $quarter) {
+        foreach ($quarters as $quarter) {
             Term::updateOrCreate([
-                'quarter'=>$quarter,
-                'year'=>2027,
+                'quarter' => $quarter,
+                'year' => 2027,
                 'created_at' => now(),
-                'updated_at'=> now(),
+                'updated_at' => now(),
             ]);
         }
 
@@ -33,7 +33,7 @@ class TermSeeder extends Seeder
         foreach ($quarters as $quarter) {
             for ($i = 0; $i < 3; $i++) {
                 $courses[$counter + $i]->terms()->firstOrCreate([
-                    'term'=> $quarter->id,
+                    'term' => $quarter->id,
                     'course' => $courses[$counter + $i]->id,
                     'created_at' => now(),
                     'updated_at' => now(),

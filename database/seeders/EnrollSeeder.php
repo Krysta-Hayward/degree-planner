@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Course;
+use App\Models\Term;
 use App\Models\Term_Course;
 use App\Models\User;
-use App\Models\Term;
 use Illuminate\Database\Seeder;
 
 class EnrollSeeder extends Seeder
@@ -22,8 +21,8 @@ class EnrollSeeder extends Seeder
         $counter = 0;
 
         foreach ($students as $student) {
-            //The courses to be enrolled in
-            $courses = Term_Course::where('term',$terms[$counter]->id)->get();
+            // The courses to be enrolled in
+            $courses = Term_Course::where('term', $terms[$counter]->id)->get();
             for ($i = 0; $i < 3; $i++) {
                 $student->enrollments()->create([
                     'course' => $courses[$i]->course,
@@ -32,7 +31,7 @@ class EnrollSeeder extends Seeder
                     'updated_at' => now(),
                 ]);
             }
-            $counter ++;
+            $counter++;
         }
     }
 }

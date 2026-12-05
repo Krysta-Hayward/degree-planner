@@ -9,7 +9,7 @@ class Term_Course extends Model
 {
     use HasFactory;
 
-    protected $table = "term_courses";
+    protected $table = 'term_courses';
 
     protected $fillable = ['term', 'course'];
 

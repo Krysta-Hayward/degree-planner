@@ -16,12 +16,12 @@ return new class extends Migration
         Schema::create('histories', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            
+
             // The course taken
             $table->foreignId('course')->constrained('courses')->cascadeOnUpdate();
 
             // Student who took the course
-            $table->foreignId('student')->constrained('users')->cascadeOnUpdate(); 
+            $table->foreignId('student')->constrained('users')->cascadeOnUpdate();
 
             // When the course was taken
             $table->foreignId('term')->constrained('terms')->cascadeOnUpdate();

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Course;
 use App\Models\Program;
+use App\Models\Program_Course;
 use Illuminate\Database\Seeder;
 
 class SoftDevSeeder extends Seeder
@@ -59,10 +60,15 @@ class SoftDevSeeder extends Seeder
         // Retrieve seeded courses
         $courses2 = Course::orderBy('id', 'desc')->take(19)->get();
 
-        // Seed course
+        // Seed program
+        $progSet = Program::updateOrCreate([
+            'name' => $progName,
+            'description' => 'The software development course!',
+        ]);
+        // Add courses to program
         foreach ($courses2->sortBy('id') as $course) {
-            Program::updateOrCreate(
-                ['name' => $progName, 'course' => $course->id],
+            Program_Course::updateOrCreate(
+                ['program' => $progSet->id, 'course' => $course->id],
             );
         }
     }

@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Program_Course extends Model
 {
-    protected $table = "program_courses";
-    
-    protected $fillable = ['program', 'course','requirement_group'];
+    protected $table = 'program_courses';
+
+    protected $fillable = ['program', 'course', 'requirement_group'];
 
     public function courseDetails()
     {

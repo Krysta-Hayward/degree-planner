@@ -13,6 +13,6 @@ class Program extends Model
 
     public function courses()
     {
-        return $this->hasMany(Program::class, 'name', 'name');
+        return $this->belongsToMany(Course::class, 'program_courses', 'program', 'course');
     }
 }

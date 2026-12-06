@@ -177,9 +177,7 @@ class AdminCourseController extends Controller
     {
         $this->authorize('delete', $course);
 
-        $isPlanned = $course->terms()
-            ->whereHas('plans')
-            ->exists();
+        $isPlanned = $course->terms()->whereHas('plans')->exists();
 
         $isEnrolled = $course->enrollments()->exists();
 
@@ -190,12 +188,15 @@ class AdminCourseController extends Controller
         $hasPrerequisites = $course->prerequisites()->exists()
             || $course->requiredBy()->exists();
 
+        $isInProgram = $course->programs()->exists();
+
         if (
             $isPlanned ||
             $isEnrolled ||
             $isInHistory ||
             $hasClassrooms ||
-            $hasPrerequisites
+            $hasPrerequisites ||
+            $isInProgram
         ) {
             return redirect()
                 ->route('admin.courses.index')

@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Course;
+use App\Models\Program;
+use App\Models\ProgramDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 // tests use the real sqlite file, so every test rolls back
@@ -10,7 +12,7 @@ uses(DatabaseTransactions::class);
 
 function programTestUser(string $role, ?string $program = null): User
 {
-    $id = DB::table('users')->insertGetId([
+    $user = new User([
         'name' => ucfirst($role).' Program Test',
         'email' => $role.'-program-test@example.com',
         'password' => Hash::make('password'),
@@ -20,18 +22,18 @@ function programTestUser(string $role, ?string $program = null): User
         'updated_at' => now(),
     ]);
 
-    return User::findOrFail($id);
+    $user->save();
+
+    return $user;
 }
 
 function programTestCourse(string $number): int
 {
-    return DB::table('courses')->insertGetId([
+    return Course::create([
         'courseNumber' => $number,
         'name' => $number.' Course',
         'credits' => 5,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    ])->id;
 }
 
 test('only admins can open the program forms', function (string $role) {
@@ -42,7 +44,7 @@ test('only admins can open the program forms', function (string $role) {
     $this->post('/admin/programs', ['name' => 'Sneaky Program'])
         ->assertForbidden();
 
-    expect(DB::table('program_details')->where('name', 'Sneaky Program')->exists())->toBeFalse();
+    expect(ProgramDetail::where('name', 'Sneaky Program')->exists())->toBeFalse();
 })->with(['student', 'advisor']);
 
 test('guests are sent to login from the program forms', function () {
@@ -64,10 +66,10 @@ test('an admin can create a program with a description and requirement groups', 
         ->assertRedirect('/admin/programs/Test%20Program%20AAS')
         ->assertSessionHas('success');
 
-    expect(DB::table('program_details')->where('name', 'Test Program AAS')->value('description'))
+    expect(ProgramDetail::where('name', 'Test Program AAS')->value('description'))
         ->toBe('A two year test program.');
 
-    $rows = DB::table('programs')->where('name', 'Test Program AAS')->pluck('requirement_group', 'course');
+    $rows = Program::where('name', 'Test Program AAS')->pluck('requirement_group', 'course');
 
     expect($rows->all())->toBe([$core => 'Core', $elective => 'Electives']);
 });
@@ -82,7 +84,7 @@ test('a program name cannot be reused', function () {
     $course = programTestCourse('PGM 101');
 
     // a program that only exists as course rows, like the seeded ones
-    DB::table('programs')->insert(['name' => 'Seeded Program', 'course' => $course]);
+    Program::create(['name' => 'Seeded Program', 'course' => $course]);
 
     $this->actingAs(programTestUser('admin'))
         ->post('/admin/programs', ['name' => 'Seeded Program', 'courses' => [$course]])
@@ -134,10 +136,10 @@ test('an admin can edit a program and its requirements', function () {
         'groups' => [$keep => 'Electives', $add => 'Core'],
     ])->assertRedirect('/admin/programs/Edit%20Program');
 
-    expect(DB::table('program_details')->where('name', 'Edit Program')->value('description'))
+    expect(ProgramDetail::where('name', 'Edit Program')->value('description'))
         ->toBe('New description.');
 
-    $rows = DB::table('programs')->where('name', 'Edit Program')->orderBy('course')->pluck('requirement_group', 'course');
+    $rows = Program::where('name', 'Edit Program')->orderBy('course')->pluck('requirement_group', 'course');
 
     expect($rows->all())->toBe([$keep => 'Electives', $add => 'Core']);
 });
@@ -147,7 +149,7 @@ test('renaming a program keeps students on it', function () {
     $admin = programTestUser('admin');
     $student = programTestUser('student', 'Old Name');
 
-    DB::table('programs')->insert(['name' => 'Old Name', 'course' => $course]);
+    Program::create(['name' => 'Old Name', 'course' => $course]);
 
     // a program from before descriptions existed can still be edited
     $this->actingAs($admin)->put('/admin/programs/Old Name', [
@@ -157,19 +159,19 @@ test('renaming a program keeps students on it', function () {
     ])->assertRedirect('/admin/programs/New%20Name');
 
     expect($student->fresh()->program)->toBe('New Name');
-    expect(DB::table('programs')->where('name', 'Old Name')->exists())->toBeFalse();
-    expect(DB::table('program_details')->where('name', 'New Name')->value('description'))->toBe('Renamed.');
+    expect(Program::where('name', 'Old Name')->exists())->toBeFalse();
+    expect(ProgramDetail::where('name', 'New Name')->value('description'))->toBe('Renamed.');
 });
 
 test('only admins can edit a program', function () {
     $course = programTestCourse('PGM 101');
-    DB::table('programs')->insert(['name' => 'Locked Program', 'course' => $course]);
+    Program::create(['name' => 'Locked Program', 'course' => $course]);
 
     $this->actingAs(programTestUser('advisor'))
         ->put('/admin/programs/Locked Program', ['name' => 'Hacked', 'courses' => [$course]])
         ->assertForbidden();
 
-    expect(DB::table('programs')->where('name', 'Locked Program')->exists())->toBeTrue();
+    expect(Program::where('name', 'Locked Program')->exists())->toBeTrue();
 });
 
 test('a program an admin creates shows up for students', function () {
@@ -190,12 +192,12 @@ test('the program list counts programs, not course rows', function () {
     $first = programTestCourse('PGM 101');
     $second = programTestCourse('PGM 102');
 
-    DB::table('programs')->insert([
+    Program::insert([
         ['name' => 'Count Program', 'course' => $first],
         ['name' => 'Count Program', 'course' => $second],
     ]);
 
-    $expected = DB::table('programs')->distinct()->count('name');
+    $expected = Program::distinct()->count('name');
 
     $this->actingAs(programTestUser('admin'))
         ->get('/admin/programs')

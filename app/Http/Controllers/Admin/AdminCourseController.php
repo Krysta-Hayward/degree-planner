@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
-use App\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +21,7 @@ class AdminCourseController extends Controller
 
         $courses = Course::with('terms')
             ->orderBy('courseNumber')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.courses.courses', compact('courses'));
     }
@@ -71,10 +70,9 @@ class AdminCourseController extends Controller
             $course = Course::create($validated);
 
             foreach ($selectedTerms as $quarterYear) {
-                $term = new Term;
-                $term->course = $course->id;
-                $term->quarterYear = $quarterYear;
-                $term->save();
+                $course->terms()->create([
+                    'quarterYear' => $quarterYear,
+                ]);
             }
         });
 
@@ -90,7 +88,7 @@ class AdminCourseController extends Controller
         return view('admin.courses.courses-edit', [
             'course' => $course,
             'availableQuarterYears' => $this->availableQuarterYears(),
-            'selectedQuarterYears' => Term::where('course', $course->id)
+            'selectedQuarterYears' => $course->terms()
                 ->pluck('quarterYear')
                 ->unique()
                 ->values()
@@ -133,27 +131,23 @@ class AdminCourseController extends Controller
         DB::transaction(function () use ($course, $validated, $selectedTerms, &$preservedTerms) {
             $course->update($validated);
 
-            $existingTerms = Term::where('course', $course->id)->get();
+            $existingTerms = $course->terms()->get();
 
             // Create newly selected terms that do not already exist.
             foreach ($selectedTerms as $quarterYear) {
                 if (! $existingTerms->contains('quarterYear', $quarterYear)) {
-                    $term = new Term;
-                    $term->course = $course->id;
-                    $term->quarterYear = $quarterYear;
-                    $term->save();
+                    $course->terms()->create([
+                        'quarterYear' => $quarterYear,
+                    ]);
                 }
             }
 
-            // Remove terms that were unchecked, unless students have plans using them.
             foreach ($existingTerms as $term) {
                 if (in_array($term->quarterYear, $selectedTerms)) {
                     continue;
                 }
 
-                $isUsed = DB::table('plans')
-                    ->where('class', $term->id)
-                    ->exists();
+                $isUsed = $term->plans()->exists();
 
                 if ($isUsed) {
                     $preservedTerms[] = $term->quarterYear;
@@ -182,20 +176,38 @@ class AdminCourseController extends Controller
     {
         $this->authorize('delete', $course);
 
-        // Plans store a term, so check every term of this course
-        $isPlanned = DB::table('plans')
-            ->whereIn('class', DB::table('terms')->where('course', $course->id)->pluck('id'))
+        $isPlanned = $course->terms()
+            ->whereHas('plans')
             ->exists();
 
-        $isEnrolled = DB::table('enrolls')
-            ->where('course', $course->id)
-            ->exists();
+        $isEnrolled = $course->enrollments()->exists();
 
-        if ($isPlanned || $isEnrolled) {
+        $isInHistory = $course->histories()->exists();
+
+        $hasClassrooms = $course->classrooms()->exists();
+
+        $hasPrerequisites = $course->prerequisites()->exists()
+            || $course->requiredBy()->exists();
+
+        $isInProgram = $course->programs()->exists();
+
+        if (
+            $isPlanned ||
+            $isEnrolled ||
+            $isInHistory ||
+            $hasClassrooms ||
+            $hasPrerequisites ||
+            $isInProgram
+        ) {
             return redirect()
                 ->route('admin.courses.index')
-                ->with('error', 'This course cannot be deleted because it is being used in student plans or enrollments.');
+                ->with(
+                    'error',
+                    'This course cannot be deleted because it is being used in student plans, enrollments, histories, classrooms, prerequisites, or programs.'
+                );
         }
+
+        $course->terms()->delete();
 
         $course->delete();
 

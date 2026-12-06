@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class AdvisorSeeder extends Seeder
 {
@@ -17,9 +16,7 @@ class AdvisorSeeder extends Seeder
         $students = User::where('role', 'student')->take(20)->get();
 
         foreach ($students as $student) {
-            DB::table('students')->insert([
-                'advisor' => $advisor->id,
-                'student' => $student->id,
+            $advisor->students()->attach($student->id, [
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

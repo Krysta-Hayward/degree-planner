@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Course;
+use App\Models\Program;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class SoftDevSeeder extends Seeder
 {
@@ -40,15 +40,14 @@ class SoftDevSeeder extends Seeder
         ];
 
         // Program Name
-        $ProgName = 'Software Development';
+        $progName = 'Software Development';
 
         // Seed courses
         foreach ($courses as $course) {
-            DB::table('courses')->updateOrInsert(
+            Course::updateOrCreate(
                 ['name' => $course[1]],
                 [
                     'courseNumber' => $course[0],
-                    'name' => $course[1],
                     'credits' => $course[2],
                     'description' => $course[3],
                     'created_at' => now(),
@@ -62,14 +61,8 @@ class SoftDevSeeder extends Seeder
 
         // Seed course
         foreach ($courses2->sortBy('id') as $course) {
-            DB::table('programs')->updateOrInsert(
-                ['name' => 'Software Development', 'course' => $course->id],
-                [
-                    'name' => 'Software Development',
-                    'course' => $course->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]
+            Program::updateOrCreate(
+                ['name' => $progName, 'course' => $course->id],
             );
         }
     }

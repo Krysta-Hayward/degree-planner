@@ -59,8 +59,30 @@ class User extends Authenticatable
         );
     }
 
+    // Get plans belonging to student
     public function plans()
     {
         return $this->hasMany(Plan::class, 'student');
+    }
+
+    // Get terms planned by this student
+    public function plannedTerms(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Term::class,
+            'plans',
+            'student',
+            'class'
+        );
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enroll::class, 'student');
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(History::class, 'student');
     }
 }

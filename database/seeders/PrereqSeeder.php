@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Course;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class PrereqSeeder extends Seeder
 {
@@ -20,7 +19,7 @@ class PrereqSeeder extends Seeder
         $counter = 0;
 
         foreach ($courses as $course) {
-            DB::table('course_prerequisites')->insert([
+            $course->prerequisites()->create([
                 'course' => $course->id,
                 'prereq' => $prereqs[$counter]->id,
                 'created_at' => now(),

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', $classroom->courseDetails->courseNumber . ' | Degree Planner')
+@section('title', $classroom->courseDetails->courseNumber . ' Class Details - Degree Planner')
 
 @section('content')
-                @php
+                    @php
     $course = $classroom->courseDetails;
 
     $terms = [];
@@ -16,129 +16,80 @@
         $terms[] = 'Spring';
     if ($classroom->summer)
         $terms[] = 'Summer';
-                @endphp
+                    @endphp
 
-                <div class="class-details-container">
+                    <div class="class-details-container">
 
-                    <h1>{{ $course->courseNumber }}</h1>
-                    <h2>{{ $course->name }}</h2>
+                        <h1>{{ $course->courseNumber }}</h1>
+                        <h2>{{ $course->name }}</h2>
 
-                    <h3>Course Information</h3>
+                        <h3>Course Information</h3>
 
-                    <table>
-                        <tbody>
-                            <tr>
-                                <th>Course Number</th>
-                                <td>{{ $course->courseNumber }}</td>
-                            </tr>
+                        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Description']">
+                                    <td>{{ $course->courseNumber }}</td>
+                                    <td>{{ $course->name }}</td>
+                                    <td>{{ $course->credits }}</td>
+                                    <td>
+                                        {{ $course->description ?: 'No description available.' }}
+                                    </td>
+                        </x-table>
 
-                            <tr>
-                                <th>Course Name</th>
-                                <td>{{ $course->name }}</td>
-                            </tr>
+                        <h3>Class Availability</h3>
 
-                            <tr>
-                                <th>Credits</th>
-                                <td>{{ $course->credits }}</td>
-                            </tr>
+                        <x-table :headers="['Terms Available', 'Total Seats', 'Open Seats', 'Teacher']">
+                                    <td>
+                                        {{ count($terms) ? implode(', ', $terms) : 'Not Available' }}
+                                    </td>
+                                    <td>{{ $classroom->seats }}</td>
+                                    <td>{{ $classroom->seatsOpen }}</td>
+                                    <td>{{ $classroom->teacher ?? 'Not Assigned' }}</td>
+                        </x-table>
 
-                            <tr>
-                                <th>Description</th>
-                                <td>
-                                    {{ $course->description ?: 'No description available.' }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        <h3>Class Schedule</h3>
 
-                    <h3>Class Availability</h3>
+                        <x-table :headers="['Class Time']">
+                                    <td>
+                                        @if ($classroom->timeStart && $classroom->timeEnd)
+                                            {{ \App\Support\ClassTime::range($classroom->timeStart, $classroom->timeEnd) }}
+                                        @else
+                                            Not Scheduled
+                                        @endif
+                                    </td>
+                        </x-table>
 
-                    <table>
-                        <tbody>
-                            <tr>
-                                <th>Terms Available</th>
-                                <td>
-                                    {{ count($terms) ? implode(', ', $terms) : 'Not Available' }}
-                                </td>
-                            </tr>
+                        @auth
+                            @if (auth()->user()->role === 'student')
+                                <div class="enroll-container">
 
-                            <tr>
-                                <th>Total Seats</th>
-                                <td>{{ $classroom->seats }}</td>
-                            </tr>
+                                    <form action="{{ route('student.enroll', ['classroom' => $classroom->id]) }}" method="POST">
+                                        @csrf
 
-                            <tr>
-                                <th>Open Seats</th>
-                                <td>{{ $classroom->seatsOpen }}</td>
-                            </tr>
+                                        <label for="term">Choose Term:</label>
 
-                            <tr>
-                                <th>Teacher</th>
-                                <td>{{ $classroom->teacher ?? 'Not Assigned' }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                        <select name="term" id="term" required>
+                                            <option value="">Select a term</option>
 
-                    <h3>Class Schedule</h3>
+                                            @foreach ($availableTerms as $term)
+                                                <option value="{{ $term->id }}">
+                                                    {{ $term->quarterYear }}
+                                                </option>
+                                            @endforeach
+                                        </select>
 
-                    <table>
-                        <tbody>
-                            <tr>
-                                <th>Class Time</th>
-                                <td>
-                                    @if ($classroom->timeStart && $classroom->timeEnd)
-                                        {{ \App\Support\ClassTime::range($classroom->timeStart, $classroom->timeEnd) }}
-                                    @else
-                                        Not Scheduled
-                                    @endif
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                        <button type="submit" class="button-links-primary">
+                                            Enroll
+                                        </button>
+                                    </form>
 
-                    @auth
-                        @if (auth()->user()->role === 'student')
-                            <div class="enroll-container">
+                                    <x-alert-messages />
 
-                                <form action="{{ route('student.enroll', ['classroom' => $classroom->id]) }}" method="POST">
-                                    @csrf
+                                </div>
+                            @endif
+                        @endauth
 
-                                    <label for="term">Choose Term:</label>
+                        <a href="{{ route('classes') }}" class="button-links">
+                            Back to Classes
+                        </a>
 
-                                    <select name="term" id="term" required>
-                                        <option value="">Select a term</option>
-
-                                        @foreach ($availableTerms as $term)
-                                            <option value="{{ $term->id }}">
-                                                {{ $term->quarterYear }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-
-                                    <button type="submit" class="button-links-primary">
-                                        Enroll
-                                    </button>
-                                </form>
-
-                                @if (session('success'))
-                                    <div class="alert-success">
-                                        {{ session('success') }}
-                                    </div>
-                                @endif
-
-                                @if (session('error'))
-                                    <div class="alert-error">
-                                        {{ session('error') }}
-                                    </div>
-                                @endif
-
-                            </div>
-                        @endif
-                    @endauth
-
-                    <a href="{{ route('classes') }}" class="button-links">
-                        Back to Classes
-                    </a>
-
-                </div>
+                    </div>
 @endsection

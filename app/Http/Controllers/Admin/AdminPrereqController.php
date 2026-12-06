@@ -20,7 +20,7 @@ class AdminPrereqController extends Controller
             'prerequisiteDetails',
         ])
             ->orderBy('course')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.prereqs.prereqs', compact('prereqs'));
     }

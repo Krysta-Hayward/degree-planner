@@ -20,9 +20,7 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
         </select>
     @endif
 
-    @error('course')
-        <p class="error-message">{{ $message }}</p>
-    @enderror
+    <x-alert-messages field="course" />
 </div>
 
 <div class="prereq-selector">
@@ -45,21 +43,12 @@ $selectedPrereqs = array_map('strval', $selectedPrereqs);
     </div>
 </div>
 
-@error('prereqs')
-    <p class="error-message">{{ $message }}</p>
-@enderror
+<x-alert-messages field="prereqs" />
 
-@error('prereqs.*')
-    <p class="error-message">{{ $message }}</p>
-@enderror
+<x-alert-messages field="prereqs.*" />
 
-<div class="form-actions">
-    <button type="submit" class="button-links-primary">
-        {{ isset($prereq) ? 'Update Prerequisites' : 'Create Prerequisites' }}
-    </button>
-
-    <a href="{{ route('admin.prereqs.index') }}" class="button-links-danger">Cancel</a>
-</div>
+<x-form-actions :item="$prereq ?? null" :index-route="route('admin.prereqs.index')"
+    create-label="Create Prerequisites" update-label="Update Prerequisites" />
 
 <script>
     const allCourses = @json($courses->map(fn($course) => [

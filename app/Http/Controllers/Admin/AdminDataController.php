@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,7 +23,6 @@ class AdminDataController extends Controller
             'students',
             'terms',
             'users',
-            'classrooms',
         ];
 
         $data = [];
@@ -49,12 +49,12 @@ class AdminDataController extends Controller
 
             $records = DB::table($table)
                 ->select($columns)
-                ->paginate(25);
+                ->paginate(10);
 
             // Display student and advisor names alongside their IDs.
             if ($table === 'students') {
                 // Get user names indexed by their IDs.
-                $users = DB::table('users')->pluck('name', 'id');
+                $users = User::pluck('name', 'id');
 
                 $records->getCollection()->transform(function ($record) use ($users) {
                     // Preserve the original IDs.

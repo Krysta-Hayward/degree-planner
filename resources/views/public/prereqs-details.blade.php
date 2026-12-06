@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Prerequisite Details | Degree Planner')
+@section('title', 'Prerequisite Details - Degree Planner')
 
 @section('content')
     <div>
@@ -12,35 +12,22 @@
             Required {{ $course->prerequisites->count() > 1 ? 'Prerequisites' : 'Prerequisite' }}
         </h3>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Details']">
                 @foreach ($course->prerequisites as $prereq)
                     <tr>
                         <td>
-                            <a href="{{ route('public.courses.show', $prereq->prerequisiteDetails->id) }}">
-                                {{ $prereq->prerequisiteDetails->courseNumber }}
-                            </a>
+                            {{ $prereq->prerequisiteDetails->courseNumber }}
                         </td>
                         <td>{{ $prereq->prerequisiteDetails->name }}</td>
                         <td>{{ $prereq->prerequisiteDetails->credits }}</td>
                         <td>
-                            <a href="{{ route('public.courses.show', $course->id) }}">
-                                View Details
+                            <a href="{{ route('public.courses.show', $course->id) }} " class="button-links">
+                                View Course Details
                             </a>
                         </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
+        </x-table>
 
         <a href="{{ route('public.prereqs') }}" class="button-links">
             Back to Prerequisites

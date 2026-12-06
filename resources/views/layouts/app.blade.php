@@ -7,6 +7,7 @@
     <title>@yield('title', 'Degree Planner')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/student.css') }}">
     <script src="{{ asset('js/theme.js') }}"></script>
 </head>
 
@@ -118,7 +119,6 @@
             }
 
             // Handle form submissions.
-            // Handle form submissions.
             document.addEventListener('submit', function (event) {
                 const form = event.target;
                 const button = event.submitter;
@@ -204,7 +204,6 @@
             </div>
         </div>
     </dialog>
-
 
 </body>
 

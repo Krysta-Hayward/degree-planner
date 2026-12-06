@@ -11,7 +11,7 @@ class PublicPrereqController extends Controller
         $courses = Course::whereHas('prerequisites')
             ->withCount('prerequisites')
             ->orderBy('courseNumber')
-            ->paginate(50);
+            ->paginate(10);
 
         return view('public.prereqs', compact('courses'));
     }

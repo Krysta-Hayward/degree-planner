@@ -19,7 +19,7 @@
 
                 <x-delete-form :action="route('admin.programs.destroy', ['programName' => $programName])"
                     message="Are you sure you want to delete this program?" title="Delete Program" />
-                    
+
             <section>
                 <h2>Program Overview</h2>
 
@@ -37,7 +37,7 @@
                     <h2>{{ $group }}</h2>
                     <p>
                         {{ $groupCourses->count() }} {{ \Illuminate\Support\Str::plural('course', $groupCourses->count()) }},
-                        {{ $groupCourses->sum(fn($program) => $program->courseDetails?->credits ?? 0) }} credits
+                        {{ $groupCourses->sum('credits') }} credits
                     </p>
 
                     <div class="program-group-table">
@@ -51,11 +51,11 @@
                             </thead>
 
                             <tbody>
-                                @foreach ($groupCourses as $program)
+                                @foreach ($groupCourses as $course)
                                     <tr>
-                                        <td>{{ $program->courseDetails?->courseNumber ?? 'Unknown course' }}</td>
-                                        <td>{{ $program->courseDetails?->name ?? 'Unknown course' }}</td>
-                                        <td>{{ $program->courseDetails?->credits ?? 0 }}</td>
+                                        <td>{{ $course->courseNumber ?? 'Unknown course' }}</td>
+                                        <td>{{ $course->name ?? 'Unknown course' }}</td>
+                                        <td>{{ $course->credits ?? 0 }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

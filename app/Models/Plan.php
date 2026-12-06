@@ -40,4 +40,9 @@ class Plan extends Model
     {
         return $this->belongsTo(ProgramMap::class, 'student', 'student');
     }
+
+    public function studentDetails()
+    {
+        return $this->belongsTo(User::class, 'student');
+    }
 }

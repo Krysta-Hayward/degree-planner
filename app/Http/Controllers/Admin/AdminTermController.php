@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Term;
+use App\Models\Term_Course;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,12 +19,9 @@ class AdminTermController extends Controller
     {
         $this->authorize('viewAny', Term::class);
 
-        $terms = Term::with('courseDetails')
-            ->orderBy(
-                Course::select('courseNumber')
-                    ->whereColumn('courses.id', 'terms.course')
-            )
-            ->orderBy('quarterYear')
+        $terms = Term::withCount('courses as course_count')
+            ->orderBy('year')
+            ->orderBy('quarter')
             ->paginate(10);
 
         return view('admin.terms.terms', compact('terms'));
@@ -34,12 +32,12 @@ class AdminTermController extends Controller
         $this->authorize('view', $term);
 
         $courses = Course::whereHas('terms', function ($query) use ($term) {
-            $query->where('quarterYear', $term->quarterYear);
+            $query->where('term', $term->id);
         })
             ->orderBy('courseNumber')
             ->paginate(10);
 
-        $isPlanned = Term::where('quarterYear', $term->quarterYear)
+        $isPlanned = $term->courses()
             ->whereHas('plans')
             ->exists();
 
@@ -68,23 +66,22 @@ class AdminTermController extends Controller
                 'quarterYear' => ['required', 'string', 'regex:/^(Winter|Spring|Summer|Fall) [0-9]{4}$/'],
                 'courses' => ['required', 'array', 'min:1'],
                 'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
-            ],
-            [
-                'quarterYear.regex' => 'Term must be in the format: Season YYYY (e.g., Winter 2026).',
-                'courses.required' => 'Please select at least one course.',
-                'courses.min' => 'Please select at least one course.',
-                'courses.*.distinct' => 'A course cannot be selected more than once.',
             ]
         );
 
-        (new Term)->getConnection()->transaction(function () use ($validated) {
-            foreach ($validated['courses'] as $courseId) {
-                Term::firstOrCreate([
-                    'quarterYear' => $validated['quarterYear'],
-                    'course' => $courseId,
-                ]);
-            }
-        });
+        [$quarter, $year] = explode(' ', $validated['quarterYear']);
+
+        $term = Term::create([
+            'quarter' => $quarter,
+            'year' => (int) $year,
+        ]);
+
+        foreach ($validated['courses'] as $courseId) {
+            Term_Course::create([
+                'term' => $term->id,
+                'course' => $courseId,
+            ]);
+        }
 
         return redirect()
             ->route('admin.terms.index')
@@ -97,9 +94,9 @@ class AdminTermController extends Controller
 
         $courses = Course::orderBy('courseNumber')->get();
 
-        $selectedCourses = Term::where('quarterYear', $term->quarterYear)
+        $selectedCourses = $term->courses()
             ->pluck('course')
-            ->map(fn ($id) => (string) $id)
+            ->map(fn($id) => (string) $id)
             ->toArray();
 
         return view('admin.terms.terms-edit', compact(
@@ -118,22 +115,40 @@ class AdminTermController extends Controller
                 'quarterYear' => ['required', 'string', 'regex:/^(Winter|Spring|Summer|Fall) [0-9]{4}$/'],
                 'courses' => ['required', 'array', 'min:1'],
                 'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
-            ],
-            [
-                'quarterYear.regex' => 'Term must be in the format: Season YYYY (e.g., Winter 2026).',
             ]
         );
 
-        (new Term)->getConnection()->transaction(function () use ($validated, $term) {
-            Term::where('quarterYear', $term->quarterYear)->delete();
+        [$quarter, $year] = explode(' ', $validated['quarterYear']);
 
-            foreach ($validated['courses'] as $courseId) {
-                Term::firstOrCreate([
-                    'quarterYear' => $validated['quarterYear'],
-                    'course' => $courseId,
-                ]);
+        $selectedCourses = collect($validated['courses'])->map(fn($id) => (int) $id);
+
+        $existingAssociations = $term->courses;
+        $removedAssociations = $existingAssociations->whereNotIn('course', $selectedCourses);
+
+        foreach ($removedAssociations as $association) {
+            if ($association->plans()->exists()) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('error', 'A course cannot be removed from this term because it is being used in a student plan.');
             }
-        });
+        }
+
+        $term->update([
+            'quarter' => $quarter,
+            'year' => (int) $year,
+        ]);
+
+        foreach ($removedAssociations as $association) {
+            $association->delete();
+        }
+
+        foreach ($selectedCourses as $courseId) {
+            Term_Course::firstOrCreate([
+                'term' => $term->id,
+                'course' => $courseId,
+            ]);
+        }
 
         return redirect()
             ->route('admin.terms.index')
@@ -144,14 +159,15 @@ class AdminTermController extends Controller
     {
         $this->authorize('delete', $term);
 
-        $isPlanned = $term->plans()->exists();
-
-        if ($isPlanned) {
-            return redirect()
-                ->route('admin.terms.index')
-                ->with('error', 'This term cannot be deleted because it is being used in student plans.');
+        foreach ($term->courses as $association) {
+            if ($association->plans()->exists()) {
+                return redirect()
+                    ->route('admin.terms.index')
+                    ->with('error', 'This term cannot be deleted because it is being used in student plans.');
+            }
         }
 
+        $term->courses()->delete();
         $term->delete();
 
         return redirect()

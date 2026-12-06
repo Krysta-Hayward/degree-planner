@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Program;
+use App\Models\Program_Course;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -160,10 +161,9 @@ class AdminProgramController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        if ($programName !== $validated['name']) {
-            User::where('program', $programName)
-                ->update(['program' => $validated['name']]);
-        }
+        $program->courses()->sync(
+            $this->courseSyncData($selectedCourses)
+        );
 
         return redirect()
             ->route('admin.programs.details', [
@@ -180,7 +180,7 @@ class AdminProgramController extends Controller
 
         $program = Program::where('name', $programName)->firstOrFail();
 
-        User::where('program', $programName)
+        User::where('program', $program->id)
             ->update(['program' => null]);
 
         $program->courses()->detach();
@@ -199,7 +199,7 @@ class AdminProgramController extends Controller
         ?string $currentName = null
     ): array {
         return $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('programs', 'namespace')->ignore($currentName, 'name')],
+            'name' => ['required', 'string', 'max:255', Rule::unique('programs', 'name')->ignore($currentName, 'name')],
             'description' => ['nullable', 'string', 'max:2000'],
             'courses' => ['required', 'array', 'min:1'],
             'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
@@ -255,9 +255,7 @@ class AdminProgramController extends Controller
     {
         return collect(self::SUGGESTED_GROUPS)
             ->merge(
-                Program::query()
-                    ->join('program_details', 'programs.id', '=', 'program_courses.program')
-                    ->distinct()->pluck('program_courses.requirement_group')
+                Program_Course::distinct()->pluck('requirement_group')
             )
             ->filter()
             ->unique()

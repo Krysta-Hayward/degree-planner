@@ -43,7 +43,7 @@
                         @foreach ($terms as $term)
                             <tr>
                                 <td>{{ $term->id }}</td>
-                                <td>{{ $term->quarterYear }}</td>
+                                <td>{{ $term->quarter }} {{ $term->year }}</td>
                                 <td>{{ $term->course_count }}</td>
                                 <td>
                                     <a href="{{ route('admin.terms.edit', $term) }}" class="button-links">

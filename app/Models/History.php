@@ -10,4 +10,14 @@ class History extends Model
     use HasFactory;
 
     protected $fillable = ['course', 'student', 'term', 'letterGrade', 'gpa'];
+
+    public function courseDetails()
+    {
+        return $this->belongsTo(Course::class, 'course');
+    }
+
+    public function studentDetails()
+    {
+        return $this->belongsTo(User::class, 'student');
+    }
 }

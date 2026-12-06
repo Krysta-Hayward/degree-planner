@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->foreignId('student')->constrained('users')->cascadeOnUpdate();
-            $table->foreignId('class')->constrained('courses')->cascadeOnUpdate();
+            $table->foreignId('class')->constrained('term_courses')->cascadeOnUpdate();
         });
     }
 

@@ -17,7 +17,7 @@
             <section>
                 <h2>Term Information</h2>
 
-                <p><strong>Quarter / Year:</strong> {{ $term->quarterYear }}</p>
+                <p><strong>Quarter / Year:</strong> {{ $term->quarter }} {{ $term->year }}</p>
 
                 <p>
                     <strong>Available Courses:</strong>

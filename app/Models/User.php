@@ -42,7 +42,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(
             User::class,
-            'students',
+            'advisor_students',
             'student',
             'advisor'
         );

@@ -2,7 +2,6 @@
 
 use App\Models\Course;
 use App\Models\Program;
-use App\Models\ProgramDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
@@ -10,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 // tests use the real sqlite file, so every test rolls back
 uses(DatabaseTransactions::class);
 
-function programTestUser(string $role, ?string $program = null): User
+function programTestUser(string $role, ?int $program = null): User
 {
     $user = new User([
         'name' => ucfirst($role).' Program Test',
@@ -44,7 +43,7 @@ test('only admins can open the program forms', function (string $role) {
     $this->post('/admin/programs', ['name' => 'Sneaky Program'])
         ->assertForbidden();
 
-    expect(ProgramDetail::where('name', 'Sneaky Program')->exists())->toBeFalse();
+    expect(Program::where('name', 'Sneaky Program')->exists())->toBeFalse();
 })->with(['student', 'advisor']);
 
 test('guests are sent to login from the program forms', function () {
@@ -66,10 +65,13 @@ test('an admin can create a program with a description and requirement groups', 
         ->assertRedirect('/admin/programs/Test%20Program%20AAS')
         ->assertSessionHas('success');
 
-    expect(ProgramDetail::where('name', 'Test Program AAS')->value('description'))
-        ->toBe('A two year test program.');
+    $program = Program::where('name', 'Test Program AAS')->first();
 
-    $rows = Program::where('name', 'Test Program AAS')->pluck('requirement_group', 'course');
+    expect($program->description)->toBe('A two year test program.');
+
+    $rows = $program->courses()
+        ->get()
+        ->pluck('pivot.requirement_group', 'id');
 
     expect($rows->all())->toBe([$core => 'Core', $elective => 'Electives']);
 });
@@ -84,7 +86,7 @@ test('a program name cannot be reused', function () {
     $course = programTestCourse('PGM 101');
 
     // a program that only exists as course rows, like the seeded ones
-    Program::create(['name' => 'Seeded Program', 'course' => $course]);
+    Program::create(['name' => 'Seeded Program']);
 
     $this->actingAs(programTestUser('admin'))
         ->post('/admin/programs', ['name' => 'Seeded Program', 'courses' => [$course]])
@@ -136,10 +138,13 @@ test('an admin can edit a program and its requirements', function () {
         'groups' => [$keep => 'Electives', $add => 'Core'],
     ])->assertRedirect('/admin/programs/Edit%20Program');
 
-    expect(ProgramDetail::where('name', 'Edit Program')->value('description'))
-        ->toBe('New description.');
+    $program = Program::where('name', 'Edit Program')->first();
 
-    $rows = Program::where('name', 'Edit Program')->orderBy('course')->pluck('requirement_group', 'course');
+    expect($program->description)->toBe('New description.');
+
+    $rows = $program->courses()
+        ->get()
+        ->pluck('pivot.requirement_group', 'id');
 
     expect($rows->all())->toBe([$keep => 'Electives', $add => 'Core']);
 });
@@ -147,9 +152,10 @@ test('an admin can edit a program and its requirements', function () {
 test('renaming a program keeps students on it', function () {
     $course = programTestCourse('PGM 101');
     $admin = programTestUser('admin');
-    $student = programTestUser('student', 'Old Name');
 
-    Program::create(['name' => 'Old Name', 'course' => $course]);
+    $program = Program::create(['name' => 'Old Name']);
+
+    $student = programTestUser('student', $program->id);
 
     // a program from before descriptions existed can still be edited
     $this->actingAs($admin)->put('/admin/programs/Old Name', [
@@ -158,14 +164,14 @@ test('renaming a program keeps students on it', function () {
         'courses' => [$course],
     ])->assertRedirect('/admin/programs/New%20Name');
 
-    expect($student->fresh()->program)->toBe('New Name');
+    expect($student->fresh()->program)->toBe($program->id);
     expect(Program::where('name', 'Old Name')->exists())->toBeFalse();
-    expect(ProgramDetail::where('name', 'New Name')->value('description'))->toBe('Renamed.');
+    expect(Program::where('name', 'New Name')->value('description'))->toBe('Renamed.');
 });
 
 test('only admins can edit a program', function () {
     $course = programTestCourse('PGM 101');
-    Program::create(['name' => 'Locked Program', 'course' => $course]);
+    Program::create(['name' => 'Locked Program']);
 
     $this->actingAs(programTestUser('advisor'))
         ->put('/admin/programs/Locked Program', ['name' => 'Hacked', 'courses' => [$course]])
@@ -192,12 +198,11 @@ test('the program list counts programs, not course rows', function () {
     $first = programTestCourse('PGM 101');
     $second = programTestCourse('PGM 102');
 
-    Program::insert([
-        ['name' => 'Count Program', 'course' => $first],
-        ['name' => 'Count Program', 'course' => $second],
-    ]);
+    $program = Program::create(['name' => 'Count Program']);
 
-    $expected = Program::distinct()->count('name');
+    $program->courses()->attach([$first, $second]);
+
+    $expected = Program::count();
 
     $this->actingAs(programTestUser('admin'))
         ->get('/admin/programs')

@@ -2,6 +2,7 @@
 
 use App\Models\Course;
 use App\Models\Term;
+use App\Models\Term_Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
@@ -35,12 +36,19 @@ function termTestCourse(string $number): int
 
 function termTestCreateTerm(int $courseId, string $quarterYear = 'Fall 2026'): int
 {
-    return Term::create([
-        'quarterYear' => $quarterYear,
+    [$quarter, $year] = explode(' ', $quarterYear);
+
+    $term = Term::create([
+        'quarter' => $quarter,
+        'year' => (int) $year,
+    ]);
+
+    Term_Course::create([
+        'term' => $term->id,
         'course' => $courseId,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ])->id;
+    ]);
+
+    return $term->id;
 }
 
 test('only admins can open the term forms', function (string $role) {
@@ -89,8 +97,12 @@ test('an admin can create a term', function () {
         ->assertRedirect('/admin/terms')
         ->assertSessionHas('success');
 
-    expect(Term::where('quarterYear', 'Fall 2026')->where('course', $course)->exists())->toBeTrue();
-});
+    $term = Term::where('quarter', 'Fall')
+        ->where('year', 2026)
+        ->first();
+
+    expect($term)->not->toBeNull()
+        ->and($term->courses()->where('course', $course)->exists())->toBeTrue();});
 
 test('a term requires a quarter year and a course', function () {
     $this->actingAs(termTestUser('admin'))
@@ -128,9 +140,11 @@ test('an admin can edit a term', function () {
         ->assertRedirect('/admin/terms')
         ->assertSessionHas('success');
 
-    expect(Term::where('quarterYear', 'Winter 2027')
-        ->where('course', $newCourse)
-        ->exists())->toBeTrue();
+    $updatedTerm = Term::findOrFail($term);
+
+    expect($updatedTerm->quarter)->toBe('Winter')
+        ->and($updatedTerm->year)->toBe(2027)
+        ->and($updatedTerm->courses()->where('course', $newCourse)->exists())->toBeTrue();
 });
 
 test('only admins can edit a term', function (string $role) {
@@ -144,8 +158,11 @@ test('only admins can edit a term', function (string $role) {
         ])
         ->assertForbidden();
 
-    expect(Term::where('id', $term)->value('quarterYear'))
-        ->toBe('Fall 2026');
+    $unchangedTerm = Term::find($term);
+
+    expect($unchangedTerm->quarter)->toBe('Fall')
+        ->and($unchangedTerm->year)->toBe(2026);
+        
 })->with(['student', 'advisor']);
 
 test('an admin can delete a term', function () {

@@ -22,4 +22,9 @@ class Term_Course extends Model
     {
         return $this->hasMany(Plan::class, 'class');
     }
+
+    public function termDetails()
+    {
+        return $this->belongsTo(Term::class, 'term');
+    }
 }

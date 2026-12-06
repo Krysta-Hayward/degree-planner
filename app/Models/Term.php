@@ -10,4 +10,9 @@ class Term extends Model
     use HasFactory;
 
     protected $fillable = ['quarter', 'year'];
+
+    public function courses()
+    {
+        return $this->hasMany(Term_Course::class, 'term');
+    }
 }

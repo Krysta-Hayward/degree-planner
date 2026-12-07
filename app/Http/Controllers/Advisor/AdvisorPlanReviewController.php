@@ -37,12 +37,22 @@ class AdvisorPlanReviewController extends Controller
         $programMap->load('owner', 'comments.author');
 
         $studentPlans = $student->plans()
-            ->with('term.courseDetails')
+            ->with('term.courseDetails', 'term.termDetails')
             ->get();
 
+        $termIds = $studentPlans
+            ->filter(fn($plan) => $plan->term?->termDetails)
+            ->mapWithKeys(function ($plan) {
+                $term = $plan->term->termDetails;
+
+                return [
+                    ucfirst($term->quarter) . ' ' . $term->year => $term->id,
+                ];
+            });
+
         $courses = $studentPlans
-            ->filter(fn ($plan) => $plan->term && $plan->term->courseDetails)
-            ->groupBy(fn ($plan) => $plan->term->quarterYear)
+            ->filter(fn($plan) => $plan->term?->courseDetails && $plan->term?->termDetails)
+            ->groupBy(fn($plan) => ucfirst($plan->term->termDetails->quarter) . ' ' . $plan->term->termDetails->year)
             ->map(
                 fn ($plans) => $plans
                     ->map(fn ($plan) => $plan->term->courseDetails)
@@ -52,26 +62,19 @@ class AdvisorPlanReviewController extends Controller
             ->sortBy(fn ($quarterCourses, $quarter) => Quarter::order($quarter));
 
         $planned = $studentPlans
-            ->filter(fn ($plan) => $plan->term)
-            ->mapWithKeys(fn ($plan) => [
-                $plan->term->course => $plan->term->quarterYear,
+            ->filter(fn($plan) => $plan->term?->termDetails)
+            ->mapWithKeys(fn($plan) => [
+                $plan->term->course => ucfirst($plan->term->termDetails->quarter) . ' ' . $plan->term->termDetails->year,
             ]);
 
-        $requirements = Program::with('courseDetails')
-            ->where('name', $student->program)
-            ->get()
-            ->map(function ($program) use ($planned) {
-                $course = $program->courseDetails;
+        $program = Program::with('courses')->find($student->program);
 
-                if (! $course) {
-                    return null;
-                }
-
+        $requirements = ($program?->courses ?? collect())
+            ->map(function ($course) use ($planned) {
                 $course->plannedIn = $planned[$course->id] ?? null;
 
                 return $course;
             })
-            ->filter()
             ->sortBy('courseNumber')
             ->values();
 
@@ -94,9 +97,10 @@ class AdvisorPlanReviewController extends Controller
         return view('advisor.plans.show', [
             'programMap' => $programMap,
             'coursesByQuarter' => $courses,
-            'programName' => $student->program,
+            'programName' => $program?->name ?? 'No program selected',
             'requirements' => $requirements,
             'prerequisites' => $prerequisites,
+            'termIds' => $termIds,
         ]);
     }
 
@@ -135,7 +139,7 @@ class AdvisorPlanReviewController extends Controller
 
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:2000'],
-            'quarter' => ['nullable', 'string', 'max:20'],
+            'quarter' => ['nullable', 'integer', 'exists:terms,id'],
         ]);
 
         $programMap->comments()->create([

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Course;
+use App\Models\Term_Course;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -16,7 +16,7 @@ class HistorySeeder extends Seeder
         foreach ($students as $student) {
             // assign a random number of classes...
             $classNum = rand(1, 5);
-            $courses = Course::inRandomOrder()->take($classNum)->get();
+            $courses = Term_Course::inRandomOrder()->take($classNum)->get();
             // and apply them one by one...
             foreach ($courses as $course) {
                 // to the student's history record.
@@ -35,29 +35,14 @@ class HistorySeeder extends Seeder
                         $gradeLetter = 'F';
                         break;
                 }
-                $qnum = rand(1, 4);
-                switch ($qnum) {
-                    case 1:
-                        $quarter = 'Fall 2020';
-                        break;
-                    case 2:
-                        $quarter = 'Winter 2020';
-                        break;
-                    case 3:
-                        $quarter = 'Spring 2020';
-                        break;
-                    case 4:
-                        $quarter = 'Summer 2020';
-                        break;
-                }
                 $student->histories()->create([
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'course' => $course->id,
+                    'course' => $course->course,
+                    'term' => $course->term,
                     'student' => $student->id,
                     'letterGrade' => $gradeLetter,
                     'gpa' => $grade,
-                    'completed' => $quarter,
                 ]);
             }
 

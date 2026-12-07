@@ -9,15 +9,10 @@ class Term extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['quarterYear', 'course'];
+    protected $fillable = ['quarter', 'year'];
 
-    public function courseDetails()
+    public function courses()
     {
-        return $this->belongsTo(Course::class, 'course');
-    }
-
-    public function plans()
-    {
-        return $this->hasMany(Plan::class, 'class');
+        return $this->hasMany(Term_Course::class, 'term');
     }
 }

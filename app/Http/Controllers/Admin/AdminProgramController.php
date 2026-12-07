@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Program;
-use App\Models\ProgramDetail;
+use App\Models\Program_Course;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -31,23 +30,9 @@ class AdminProgramController extends Controller
     {
         $this->authorize('viewAny', Program::class);
 
-        $courseCounts = Program::select('name')
-            ->selectRaw('COUNT(*) as course_count')
-            ->groupBy('name')
-            ->pluck('course_count', 'name');
-
-        $descriptions = ProgramDetail::pluck('description', 'name');
-
-        $programs = Program::select('name')
-            ->groupBy('name')
+        $programs = Program::withCount('courses')
             ->orderBy('name')
-            ->paginate(10)
-            ->through(function ($program) use ($descriptions, $courseCounts) {
-                $program->course_count = $courseCounts[$program->name] ?? 0;
-                $program->description = $descriptions[$program->name] ?? null;
-
-                return $program;
-            });
+            ->paginate(10);
 
         return view('admin.programs.programs', compact('programs'));
     }
@@ -59,22 +44,21 @@ class AdminProgramController extends Controller
     {
         $this->authorize('viewAny', Program::class);
 
-        $courses = Program::with('courseDetails')
+        $program = Program::with('courses')
             ->where('name', $programName)
-            ->get()
-            ->sortBy(fn ($program) => $program->courseDetails?->courseNumber ?? '')
+            ->firstOrFail();
+
+        $courses = $program->courses
+            ->sortBy('courseNumber')
             ->values();
 
-        abort_if($courses->isEmpty(), 404);
+        $groups = $courses->groupBy(
+            fn($course) => $course->pivot->requirement_group
+        )->sortKeys();
 
-        $groups = $courses->groupBy('requirement_group')->sortKeys();
+        $totalCredits = $courses->sum('credits');
 
-        $totalCredits = $courses->sum(
-            fn ($program) => $program->courseDetails?->credits ?? 0
-        );
-
-        $description = ProgramDetail::where('name', $programName)
-            ->value('description');
+        $description = $program->description;
 
         return view('admin.programs.program-details', compact(
             'programName',
@@ -112,24 +96,18 @@ class AdminProgramController extends Controller
         $validated = $this->validateProgram($request);
         $selectedCourses = $this->selectedCourses($validated);
 
-        DB::transaction(function () use ($validated, $selectedCourses) {
-            ProgramDetail::create([
-                'name' => $validated['name'],
-                'description' => $validated['description'] ?? null,
-            ]);
+        $program = Program::create([
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+        ]);
 
-            foreach ($selectedCourses as $courseId => $group) {
-                Program::create([
-                    'name' => $validated['name'],
-                    'course' => $courseId,
-                    'requirement_group' => $group,
-                ]);
-            }
-        });
+        $program->courses()->sync(
+            $this->courseSyncData($selectedCourses)
+        );
 
         return redirect()
             ->route('admin.programs.details', [
-                'programName' => $validated['name'],
+                'programName' => $program->name,
             ])
             ->with('success', 'Program created successfully.');
     }
@@ -141,15 +119,20 @@ class AdminProgramController extends Controller
     {
         $this->authorize('update', Program::class);
 
-        $current = Program::where('name', $programName)
-            ->pluck('requirement_group', 'course');
+        $program = Program::with('courses')
+            ->where('name', $programName)
+            ->firstOrFail();
 
-        abort_if($current->isEmpty(), 404);
+        $current = $program->courses->mapWithKeys(
+            fn($course) => [
+                $course->id => $course->pivot->requirement_group,
+            ]
+        );
+
 
         return view('admin.programs.programs-edit', [
             'programName' => $programName,
-            'description' => ProgramDetail::where('name', $programName)
-                ->value('description'),
+            'description' => $program->description,
             'current' => $current,
             'courses' => $this->availableCourses(),
             'groupOptions' => $this->groupOptions(),
@@ -168,52 +151,23 @@ class AdminProgramController extends Controller
     {
         $this->authorize('update', Program::class);
 
-        abort_unless(
-            Program::where('name', $programName)->exists(),
-            404
-        );
+        $program = Program::where('name', $programName)->firstOrFail();
 
         $validated = $this->validateProgram($request, $programName);
-        $newName = $validated['name'];
         $selectedCourses = $this->selectedCourses($validated);
 
-        DB::transaction(function () use ($programName, $newName, $validated, $selectedCourses) {
-            $detail = ProgramDetail::firstOrNew([
-                'name' => $programName,
-            ]);
+        $program->update([
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+        ]);
 
-            $detail->name = $newName;
-            $detail->description = $validated['description'] ?? null;
-            $detail->save();
-
-            if ($newName !== $programName) {
-                Program::where('name', $programName)
-                    ->update(['name' => $newName]);
-
-                User::where('program', $programName)
-                    ->update(['program' => $newName]);
-            }
-
-            Program::where('name', $newName)
-                ->whereNotIn('course', array_keys($selectedCourses))
-                ->delete();
-
-            foreach ($selectedCourses as $courseId => $group) {
-                Program::updateOrCreate(
-                    [
-                        'name' => $newName,
-                        'course' => $courseId,
-                    ],
-                    [
-                        'requirement_group' => $group,
-                    ]
-                );
-            }
-        });
+        $program->courses()->sync(
+            $this->courseSyncData($selectedCourses)
+        );
 
         return redirect()
             ->route('admin.programs.details', [
-                'programName' => $newName,
+                'programName' => $program->name,
             ])
             ->with('success', 'Program updated successfully.');
     }
@@ -223,19 +177,14 @@ class AdminProgramController extends Controller
      */
     public function destroy(string $programName): RedirectResponse
     {
-        abort_unless(
-            Program::where('name', $programName)->exists(),
-            404
-        );
 
-        DB::transaction(function () use ($programName) {
-            User::where('program', $programName)
-                ->update(['program' => null]);
+        $program = Program::where('name', $programName)->firstOrFail();
 
-            Program::where('name', $programName)->delete();
+        User::where('program', $program->id)
+            ->update(['program' => null]);
 
-            ProgramDetail::where('name', $programName)->delete();
-        });
+        $program->courses()->detach();
+        $program->delete();
 
         return redirect()
             ->route('admin.programs.index')
@@ -249,16 +198,8 @@ class AdminProgramController extends Controller
         Request $request,
         ?string $currentName = null
     ): array {
-        $nameRules = [
-            'required',
-            'string',
-            'max:255',
-            Rule::unique('program_details', 'name')->ignore($currentName, 'name'),
-            Rule::unique('programs', 'name')->ignore($currentName, 'name'),
-        ];
-
         return $request->validate([
-            'name' => $nameRules,
+            'name' => ['required', 'string', 'max:255', Rule::unique('programs', 'name')->ignore($currentName, 'name')],
             'description' => ['nullable', 'string', 'max:2000'],
             'courses' => ['required', 'array', 'min:1'],
             'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
@@ -288,6 +229,18 @@ class AdminProgramController extends Controller
     }
 
     /**
+     * Format courses for the many-to-many relationship.
+     */
+    private function courseSyncData(array $selectedCourses): array
+    {
+        return collect($selectedCourses)
+            ->mapWithKeys(fn($group, $courseId) => [
+                $courseId => ['requirement_group' => $group],
+            ])
+            ->all();
+    }
+
+    /**
      * Get available courses.
      */
     private function availableCourses()
@@ -301,7 +254,9 @@ class AdminProgramController extends Controller
     private function groupOptions(): array
     {
         return collect(self::SUGGESTED_GROUPS)
-            ->merge(Program::distinct()->pluck('requirement_group'))
+            ->merge(
+                Program_Course::distinct()->pluck('requirement_group')
+            )
             ->filter()
             ->unique()
             ->values()

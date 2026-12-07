@@ -23,8 +23,8 @@
                                 <td>{{ $course->name }}</td>
                                 <td>{{ $course->credits }}</td>
                                 <td>
-                                    @forelse ($course->terms as $term)
-                                        <span>{{ $term->quarterYear }}</span>@if (!$loop->last), @endif
+                                    @forelse ($course->terms as $termCourse)
+                                        <span>{{ $termCourse->termDetails->quarter }} {{ $termCourse->termDetails->year }}</span>@if (!$loop->last), @endif
                                     @empty
                                         None
                                     @endforelse

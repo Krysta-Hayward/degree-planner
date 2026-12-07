@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Classroom;
 use App\Models\Course;
+use App\Models\Course_Prerequisite;
 use App\Models\Enroll;
 use App\Models\Plan;
 use App\Models\Program;
 use App\Models\ProgramMap;
 use App\Models\Term;
+use App\Models\Term_Course;
+use App\Models\History;
 use App\Support\Quarter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +48,7 @@ class StudentController extends Controller
         $programs = Program::query()->distinct()->orderBy('name')->pluck('name');
 
         // every course, used for requirements, prerequisites, terms and progress
-        $allCourses = DB::table('courses')
+        $allCourses = Course::query()
             ->orderBy('courseNumber')
             ->select('id', 'courseNumber', 'name', 'credits')
             ->get();
@@ -53,60 +56,83 @@ class StudentController extends Controller
         $courseIds = $allCourses->pluck('id');
 
         // every course in the catalog (the story says students see all available courses)
-        $catalog = DB::table('courses')
+        $catalog = Course::query()
             ->orderBy('courseNumber')
             ->select('id', 'courseNumber', 'name', 'credits')
             ->paginate(10);
 
         // prerequisites of every course, grouped by course (one query, not one per row)
-        $prerequisites = DB::table('course_prerequisites')
-            ->join('courses', 'course_prerequisites.prereq', '=', 'courses.id')
-            ->whereIn('course_prerequisites.course', $courseIds)
-            ->select('course_prerequisites.course as course_id', 'courses.id as prereq_id', 'courses.courseNumber', 'courses.name')
+        $prerequisites = Course::with('prerequisiteCourses')
             ->get()
-            ->groupBy('course_id');
+            ->mapWithKeys(function ($course) {
+                $required = $course->prerequisiteCourses->map(function ($prereq) {
+                    $prereq->setAttribute('prereq_id', $prereq->id);
+
+                    return $prereq;
+                });
+
+                return [$course->id => $required];
+            });
 
         // terms every course is offered, grouped by course
-        $terms = Term::query()
+        $terms = Term_Course::with('termDetails')
             ->whereIn('course', $courseIds)
-            ->orderBy('quarterYear')
             ->get()
+            ->filter(fn($offering) => $offering->termDetails)
+            ->map(function ($offering) {
+                $term = $offering->termDetails;
+
+                $offering->setAttribute(
+                    'quarterYear',
+                    ucfirst($term->quarter) . ' ' . $term->year
+                );
+
+                return $offering;
+            })
             ->groupBy('course');
 
         // required courses of the student's chosen program
         $requirements = collect();
 
         if ($user->program) {
-            $requiredIds = Program::query()->where('name', $user->program)->pluck('course');
-            $requirements = $allCourses->whereIn('id', $requiredIds)->values();
+            $program = Program::with('courses')->find($user->program);
+            $requirements = $program?->courses->sortBy('courseNumber')->values() ?? collect();
         }
 
         // this student's program map (only their own plan rows)
-        $planned = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('courses', 'terms.course', '=', 'courses.id')
-            ->where('plans.student', $user->id)
-            ->orderBy('terms.quarterYear')
-            ->orderBy('courses.courseNumber')
-            ->select(
-                'plans.id as plan_id',
-                'terms.id as term_id',
-                'courses.id as course_id',
-                'terms.quarterYear',
-                'courses.courseNumber',
-                'courses.name',
-                'courses.credits'
-            )
-            ->get();
+        $planned = Plan::with(['term.termDetails', 'term.courseDetails'])
+            ->where('student', $user->id)
+            ->get()
+            ->filter(fn($plan) => $plan->term?->termDetails && $plan->term?->courseDetails)
+            ->map(function ($plan) {
+                $offering = $plan->term;
+                $term = $offering->termDetails;
+                $course = $offering->courseDetails;
 
-        /* Marquis */
+                return (object) [
+                    'plan_id' => $plan->id,
+                    'term_id' => $offering->id,
+                    'course_id' => $course->id,
+                    'quarterYear' => ucfirst($term->quarter) . ' ' . $term->year,
+                    'courseNumber' => $course->courseNumber,
+                    'name' => $course->name,
+                    'credits' => $course->credits,
+                ];
+            });
+
+        // Sort planned courses by year, quarter, then course number
+        $planned = $planned
+            ->sortBy(fn($item) => $item->courseNumber)
+            ->sortBy(fn($item) => Quarter::order($item->quarterYear))
+            ->values();
+
         // Student program map/advisor as reviewer
         $programMap = ProgramMap::where('student', $user->id)
             ->with('reviewer', 'comments.author')
             ->first();
 
         // Class times for every course, grouped by course (used for display and conflicts)
-        $sections = DB::table('classrooms')
+        $sections = Classroom::query()
             ->whereIn('course', $courseIds)
             ->orderBy('timeStart')
             ->get()
@@ -159,21 +185,28 @@ class StudentController extends Controller
         }
 
         // Courses this student completed, newest first
-        $history = DB::table('histories')
-            ->join('courses', 'histories.course', '=', 'courses.id')
-            ->where('histories.student', $user->id)
-            ->orderByDesc('histories.id')
-            ->select(
-                'histories.id as history_id',
-                'histories.course as course_id',
-                'histories.letterGrade',
-                'histories.gpa',
-                'histories.completed',
-                'courses.courseNumber',
-                'courses.name',
-                'courses.credits'
-            )
-            ->get();
+        $history = History::with('courseDetails', 'termDetails')
+            ->where('student', $user->id)
+            ->orderByDesc('id')
+            ->get()
+            ->filter(fn($record) => $record->courseDetails)
+            ->map(function ($record) {
+                $course = $record->courseDetails;
+
+                return (object) [
+                    'history_id' => $record->id,
+                    'course_id' => $course->id,
+                    'letterGrade' => $record->letterGrade,
+                    'gpa' => $record->gpa,
+                    'completed' => $record->termDetails
+                        ? ucfirst($record->termDetails->quarter).' '.$record->termDetails->year
+                        : 'Not specified',
+                    'courseNumber' => $course->courseNumber,
+                    'name' => $course->name,
+                    'credits' => $course->credits,
+                ];
+            })
+            ->values();
 
         // Required courses completed with a passing grade (2.0 or better)
         $passedCourseIds = $history->where('gpa', '>=', 2.0)->pluck('course_id')->unique()->all();
@@ -198,21 +231,28 @@ class StudentController extends Controller
         $completedCredits = $progress->where('status', 'met')->sum('credits');
         $creditPercent = $requiredCredits > 0 ? round($completedCredits / $requiredCredits * 100) : 0;
         // Get this student's enrolled courses.
-        $enrolled = Enroll::with('term')
+        $enrolled = Enroll::with(['term', 'courseDetails'])
             ->where('student', $user->id)
             ->orderBy('id')
             ->get();
 
         // Attach available terms and classroom schedules to each enrolled course.
-        foreach ($enrolled as $course) {
-            $course->setAttribute(
+        foreach ($enrolled as $enrollment) {
+            if ($enrollment->term) {
+                $enrollment->term->setAttribute(
+                    'quarterYear',
+                    ucfirst($enrollment->term->quarter) . ' ' . $enrollment->term->year
+                );
+            }
+
+            $enrollment->setAttribute(
                 'availableTerms',
-                $terms->get($course->id, collect())
+                $terms->get($enrollment->course, collect())
             );
 
-            $course->setAttribute(
+            $enrollment->setAttribute(
                 'classroomSchedules',
-                $sections->get($course->id, collect())
+                $sections->get($enrollment->courseDetails->id, collect())
             );
         }
 
@@ -259,9 +299,11 @@ class StudentController extends Controller
 
         $user = $request->user();
 
+        $selectedProgram = Program::where('name', $data['program'])->firstOrFail();
+
         // a different program means the old plan no longer applies
-        if ($user->program !== null && $user->program !== $data['program']) {
-            DB::table('plans')->where('student', $user->id)->delete();
+        if ($user->program !== null && $user->program !== $selectedProgram->id) {
+            Plan::where('student', $user->id)->delete();
 
             // The plan was cleared
             ProgramMap::where('student', $user->id)->update([
@@ -271,7 +313,7 @@ class StudentController extends Controller
             ]);
         }
 
-        $user->program = $data['program'];
+        $user->program = $selectedProgram->id;
         $user->save();
 
         return $this->toTop()->with('status', 'Degree program saved.');
@@ -312,8 +354,6 @@ class StudentController extends Controller
      */
     public function addToPlan(Request $request): RedirectResponse
     {
-
-        /* Marquis */
         // A submitted or approved program map can't be changed
         $map = ProgramMap::where('student', $request->user()->id)->first();
 
@@ -323,23 +363,27 @@ class StudentController extends Controller
         }
 
         $data = $request->validate([
-            'term' => ['required', 'integer', 'exists:terms,id'],
+            'term' => ['required', 'integer', 'exists:term_courses,id'],
         ]);
 
         $user = $request->user();
 
+        $offering = Term_Course::with('courseDetails', 'termDetails')
+            ->findOrFail($data['term']);
+
+        $courseId = $offering->course;
+
         // only courses from the student's own program can be planned
-        $inProgram = Term::query()
-            ->where('id', $data['term'])
-            ->whereIn('course', Program::query()->where('name', $user->program)->select('course'))
-            ->exists();
+        $inProgram = $user->program 
+            ? Program::find($user->program)?->courses()
+                ->where('courses.id', $courseId)
+                ->exists()
+            : false;
 
         if (! $inProgram) {
             return $this->toTop()
                 ->withErrors(['term' => 'That class is not part of your degree program.']);
         }
-
-        $courseId = Term::query()->whereKey($data['term'])->value('course');
 
         // A course already passed doesn't need planning
         if ($this->passedCourseIds($user->id)->contains($courseId)) {
@@ -348,10 +392,8 @@ class StudentController extends Controller
         }
 
         // A course can only be on the plan once; use Move to change its quarter
-        $alreadyPlanned = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->where('plans.student', $user->id)
-            ->where('terms.course', $courseId)
+        $alreadyPlanned = Plan::where('student', $user->id)
+            ->whereHas('term', fn ($query) => $query->where('course', $courseId))
             ->exists();
 
         if ($alreadyPlanned) {
@@ -368,14 +410,16 @@ class StudentController extends Controller
         }
 
         // Planned prerequisites must be in an earlier quarter
-        $newQuarter = Term::whereKey($data['term'])->value('quarterYear');
+        $newQuarter = strtolower($offering->termDetails->quarter) . $offering->termDetails->year;
 
-        $prereqQuarters = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.prereq', '=', 'terms.course')
-            ->where('plans.student', $user->id)
-            ->where('course_prerequisites.course', $courseId)
-            ->pluck('terms.quarterYear');
+        $prereqQuarters = Plan::where('student', $user->id)
+            ->whereHas('term.courseDetails.requiredBy', fn($query) => $query->where('courses.id', $courseId))
+            ->with('term.termDetails')
+            ->get()
+            ->map(
+                fn($plan) =>
+                    strtolower($plan->term->termDetails->quarter) . $plan->term->termDetails->year
+            );
 
         foreach ($prereqQuarters as $prereqQuarter) {
             if (Quarter::order($prereqQuarter) >= Quarter::order($newQuarter)) {
@@ -386,7 +430,7 @@ class StudentController extends Controller
 
         Plan::firstOrCreate([
             'student' => $user->id,
-            'class' => $data['term'],
+            'class' => $offering->id,
         ]);
 
         return $this->toTop()->with('status', 'Added to your program map.');
@@ -408,20 +452,22 @@ class StudentController extends Controller
         // a student can never change another student's program map
         abort_if((int) $plan->student !== $request->user()->id, 403);
 
-        $courseId = Term::query()->whereKey($plan->class)->value('course');
+        $courseId = Term_Course::whereKey($plan->class)->value('course');
 
         // If the student already passed it, planned courses that need it are still covered
         $alreadyPassed = $this->passedCourseIds($plan->student)->contains($courseId);
 
         if (! $alreadyPassed) {
             // a class that is still on the map may need this one as a prerequisite
-            $dependents = DB::table('plans')
-                ->join('terms', 'plans.class', '=', 'terms.id')
-                ->join('course_prerequisites', 'course_prerequisites.course', '=', 'terms.course')
-                ->join('courses', 'terms.course', '=', 'courses.id')
-                ->where('plans.student', $plan->student)
-                ->where('course_prerequisites.prereq', $courseId)
-                ->pluck('courses.courseNumber');
+            $dependents = Plan::with(['term.courseDetails'])
+                ->where('student', $plan->student)
+                ->get()
+                ->filter(function ($planned) use ($courseId) {
+                    return Course_Prerequisite::where('course', $planned->term->course)
+                        ->where('prereq', $courseId)
+                        ->exists();
+                })
+                ->map(fn($planned) => $planned->term->courseDetails->courseNumber);
 
             if ($dependents->isNotEmpty()) {
                 return $this->toTop()
@@ -451,28 +497,36 @@ class StudentController extends Controller
         abort_if((int) $plan->student !== $request->user()->id, 403);
 
         $data = $request->validate([
-            'term' => ['required', 'integer', 'exists:terms,id'],
+            'term' => ['required', 'integer', 'exists:term_courses,id'],
         ]);
 
         // The new quarter must be an offering of the same course
-        $currentCourse = Term::whereKey($plan->class)->value('course');
-        $newCourse = Term::whereKey($data['term'])->value('course');
+        $currentCourse = Term_Course::whereKey($plan->class)->value('course');
+        $newCourse = Term_Course::whereKey($data['term'])->value('course');
 
         if ($currentCourse !== $newCourse) {
             return $this->toTop()
                 ->withErrors(['term' => 'You can only move a course to another quarter it is offered.']);
         }
 
-        $newQuarter = Term::whereKey($data['term'])->value('quarterYear');
+        $newQuarter = Term_Course::whereKey($data['term'])
+            ->with('termDetails')
+            ->first()
+            ?->termDetails?->quarter . ' ' . Term_Course::whereKey($data['term'])
+                ->with('termDetails')
+                ->first()
+                ?->termDetails?->year;
         $studentId = $request->user()->id;
 
         // This course's planned prerequisites must still come before its new quarter
         $prereqQuarters = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.prereq', '=', 'terms.course')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+            ->join('terms', 'term_courses.term', '=', 'terms.id')
+            ->join('course_prerequisites', 'course_prerequisites.prereq', '=', 'term_courses.course')
             ->where('plans.student', $studentId)
             ->where('course_prerequisites.course', $currentCourse)
-            ->pluck('terms.quarterYear');
+            ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")
+            ->pluck('quarterYear');
 
         foreach ($prereqQuarters as $prereqQuarter) {
             if (Quarter::order($prereqQuarter) >= Quarter::order($newQuarter)) {
@@ -484,11 +538,13 @@ class StudentController extends Controller
         // Courses that need this one must still come after its new quarter, unless it's already passed
         if (! $this->passedCourseIds($studentId)->contains($currentCourse)) {
             $dependentQuarters = DB::table('plans')
-                ->join('terms', 'plans.class', '=', 'terms.id')
-                ->join('course_prerequisites', 'course_prerequisites.course', '=', 'terms.course')
+                ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+                ->join('terms', 'term_courses.term', '=', 'terms.id')
+                ->join('course_prerequisites', 'course_prerequisites.course', '=', 'term_courses.course')
                 ->where('plans.student', $studentId)
                 ->where('course_prerequisites.prereq', $currentCourse)
-                ->pluck('terms.quarterYear');
+                ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")
+                ->pluck('quarterYear');
 
             foreach ($dependentQuarters as $dependentQuarter) {
                 if (Quarter::order($newQuarter) >= Quarter::order($dependentQuarter)) {
@@ -529,11 +585,16 @@ class StudentController extends Controller
         // Same format as terms, e.g. "Fall 2025"
         $completed = $data['season'].' '.$data['year'];
 
+        $term = Term::firstOrCreate([
+            'quarter' => $data['season'],
+            'year' => $data['year']
+        ]);
+
         // The same course can't be recorded twice for the same quarter
         $alreadyRecorded = DB::table('histories')
             ->where('student', $user->id)
             ->where('course', $data['course'])
-            ->where('completed', $completed)
+            ->where('term', $term->id)
             ->exists();
 
         if ($alreadyRecorded) {
@@ -546,7 +607,7 @@ class StudentController extends Controller
             'course' => $data['course'],
             'letterGrade' => $letter,
             'gpa' => self::GRADE_POINTS[$letter],
-            'completed' => $completed,
+            'term' => $term->id,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -600,20 +661,20 @@ class StudentController extends Controller
      */
     private function missingPrerequisites(int $studentId, int $courseId)
     {
-        $plannedCourseIds = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->where('plans.student', $studentId)
-            ->pluck('terms.course');
+        $plannedCourseIds = Plan::where('student', $studentId)
+            ->with('term')
+            ->get()
+            ->pluck('term.course')
+            ->filter();
 
         // Planned or passed both count as covered
-        $coveredCourseIds = $plannedCourseIds->merge($this->passedCourseIds($studentId));
+        $coveredCourseIds = $plannedCourseIds->merge($this->passedCourseIds($studentId))->unique();
 
-        return DB::table('course_prerequisites')
-            ->join('courses', 'course_prerequisites.prereq', '=', 'courses.id')
-            ->where('course_prerequisites.course', $courseId)
-            ->whereNotIn('course_prerequisites.prereq', $coveredCourseIds)
-            ->orderBy('courses.courseNumber')
-            ->pluck('courses.courseNumber');
+        return Course::findOrFail($courseId)
+            ->prerequisiteCourses()
+            ->whereNotIn('courses.id', $coveredCourseIds)
+            ->orderBy('courseNumber')
+            ->pluck('courseNumber');
     }
 
     /**
@@ -660,11 +721,12 @@ class StudentController extends Controller
 
         // Validate the selected term.
         $data = $request->validate([
-            'term' => ['required', 'integer', 'exists:terms,id'],
+            'term' => ['required', 'integer', 'exists:term_courses,id'],
         ]);
 
         // Make sure the selected term belongs to this classroom's course.
-        $term = Term::where('id', $data['term'])
+        $term = Term_Course::with('termDetails')
+            ->where('id', $data['term'])
             ->where('course', $course->id)
             ->first();
 
@@ -691,12 +753,16 @@ class StudentController extends Controller
         $studentId = $request->user()->id;
 
         // Get the quarter/year of the term the student selected.
-        $selectedQuarter = $term->quarterYear;
+        $selectedQuarter = ucfirst($term->termDetails->quarter) . ' ' . $term->termDetails->year;
 
         // Find courses the student is already enrolled in for that same quarter/year.
+        $season = strtolower(explode(' ', $selectedQuarter)[0]);
+        $year = (int) explode(' ', $selectedQuarter)[1];
+
         $enrolledCourses = Enroll::join('terms', 'enrolls.term_id', '=', 'terms.id')
             ->where('enrolls.student', $studentId)
-            ->where('terms.quarterYear', $selectedQuarter)
+            ->where('terms.quarter', $season)
+            ->where('terms.year', $year)
             ->pluck('enrolls.course');
 
         // Get their existing classroom schedules for that quarter.
@@ -726,7 +792,7 @@ class StudentController extends Controller
         Enroll::create([
             'student' => $request->user()->id,
             'course' => $course->id,
-            'term_id' => $term->id,
+            'term_id' => $term->termDetails->id,
         ]);
 
         // Automatically update the student's program map.
@@ -761,6 +827,6 @@ class StudentController extends Controller
 
         return redirect()
             ->route('class-details', ['classroom' => $classroom->id])
-            ->with('success', 'Successfully enrolled in '.$course->courseNumber.' for '.$term->quarterYear.'.');
+            ->with('success', 'Successfully enrolled in '.$course->courseNumber.' for '.$selectedQuarter.'.');
     }
 }

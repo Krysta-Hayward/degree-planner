@@ -3,19 +3,26 @@
 namespace Database\Seeders;
 
 use App\Models\Program;
-use App\Models\Term;
+use App\Models\Program_Course;
+use App\Models\Term_Course;
 use Illuminate\Database\Seeder;
 
 class ProgramSeeder extends Seeder
 {
     public function run(): void
     {
-        // The advisor created in DatabaseSeeder
-        $terms = Term::take(9)->get();
+        // Step one; the test program
+        $program = Program::updateOrCreate([
+            'name' => 'One Year Test Program',
+            'description' => 'TESTING PURPOSES ONLY',
+        ]);
+
+        // Twelve terms to add to the test program
+        $terms = Term_Course::take(12)->get();
 
         foreach ($terms as $term) {
-            Program::create([
-                'name' => 'One Year Test Program',
+            Program_Course::create([
+                'program' => $program->id,
                 'course' => $term->course,
                 'created_at' => now(),
                 'updated_at' => now(),

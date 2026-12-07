@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Support\GradeScale;
+use App\Models\Term;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,11 +37,22 @@ class StudentHistoryController extends Controller
         // Same format as terms, e.g. "Fall 2025"
         $completed = $data['season'].' '.$data['year'];
 
+        // The term this course was offered in that quarter
+       $term = Term::firstOrCreate([
+            'quarter' => $data['season'],
+            'year' => $data['year'],
+        ]);
+
+        if (! $term) {
+            return $this->toTop()
+                ->withErrors(['course' => 'There is no '.$completed.' term.']);
+        }
+
         // The same course can't be recorded twice for the same quarter
-        $alreadyRecorded = DB::table('histories')
+       $alreadyRecorded = DB::table('histories')
             ->where('student', $user->id)
             ->where('course', $data['course'])
-            ->where('completed', $completed)
+            ->where('term', $term->id)
             ->exists();
 
         if ($alreadyRecorded) {
@@ -51,9 +63,9 @@ class StudentHistoryController extends Controller
         DB::table('histories')->insert([
             'student' => $user->id,
             'course' => $data['course'],
+            'term' => $term->id,
             'letterGrade' => $letter,
             'gpa' => GradeScale::points($letter),
-            'completed' => $completed,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

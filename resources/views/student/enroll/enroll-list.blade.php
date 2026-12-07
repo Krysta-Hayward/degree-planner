@@ -31,7 +31,7 @@
                         </td>
 
                         <td>
-                            {{ $enrollment->term?->quarterYear ?? 'Not specified' }}
+                            {{ $enrollment->term ? $enrollment->term->quarter.' '.$enrollment->term->year : 'Not specified' }}
                         </td>
 
                         <td>

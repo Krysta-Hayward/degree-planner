@@ -7,40 +7,47 @@ use App\Models\Classroom;
 use App\Models\Enroll;
 use App\Models\Plan;
 use App\Models\ProgramMap;
-use App\Models\Term;
+use App\Models\Term_Course;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class StudentEnrollController extends Controller
 {
-    
-    // Enroll the logged-in student in a course for a selected term.
-    
+    /**
+     * Enroll the logged-in student in a course for a selected term.
+     */
     public function store(Request $request, Classroom $classroom): RedirectResponse
     {
         $course = $classroom->courseDetails;
 
         abort_if(! $course, 404);
 
-        // Validate the selected term.
+        // Validate the selected offering (this course in a quarter).
         $data = $request->validate([
-            'term' => ['required', 'integer', 'exists:terms,id'],
+            'term' => ['required', 'integer', 'exists:term_courses,id'],
         ]);
 
-        // Make sure the selected term belongs to this classroom's course.
-        $term = Term::where('id', $data['term'])
+        // Make sure the selected offering belongs to this classroom's course.
+        $offering = Term_Course::with('termDetails')
+            ->where('id', $data['term'])
             ->where('course', $course->id)
             ->first();
 
-        if (! $term) {
+        if (! $offering || ! $offering->termDetails) {
             return redirect()->back()->with(
                 'error',
                 'The selected term is not available for this course.'
             );
         }
 
+        // The quarter (terms row) and its label, e.g. "Fall 2027".
+        $termId = $offering->term;
+        $selectedQuarter = $offering->termDetails->quarter.' '.$offering->termDetails->year;
+
+        $studentId = $request->user()->id;
+
         // Prevent duplicate enrollment in the same course.
-        $existingEnrollment = Enroll::where('student', $request->user()->id)
+        $existingEnrollment = Enroll::where('student', $studentId)
             ->where('course', $course->id)
             ->first();
 
@@ -50,25 +57,19 @@ class StudentEnrollController extends Controller
                 ->with('error', 'You are already enrolled in this course.');
         }
 
-        // Check for overlapping classroom schedules in the same quarter.
-        $studentId = $request->user()->id;
-
-        // Get the quarter/year of the term the student selected.
-        $selectedQuarter = $term->quarterYear;
-
-        // Find courses the student is already enrolled in for that same quarter/year.
-        $enrolledCourses = Enroll::join('terms', 'enrolls.term_id', '=', 'terms.id')
-            ->where('enrolls.student', $studentId)
-            ->where('terms.quarterYear', $selectedQuarter)
-            ->pluck('enrolls.course');
+        // Find courses the student is already enrolled in for that same quarter.
+        $enrolledCourses = Enroll::where('student', $studentId)
+            ->where('term_id', $termId)
+            ->pluck('course');
 
         // Get their existing classroom schedules for that quarter.
-        $season = strtolower(explode(' ', $selectedQuarter)[0]);
+        $season = strtolower($offering->termDetails->quarter);
 
         $existingClassrooms = Classroom::whereIn('course', $enrolledCourses)
             ->where($season, true)
             ->get();
 
+        // Check for overlapping classroom schedules in the same quarter.
         foreach ($existingClassrooms as $existingClass) {
             if (
                 $classroom->timeStart &&
@@ -85,11 +86,11 @@ class StudentEnrollController extends Controller
             }
         }
 
-        // Save the course and selected term.
+        // Save the course and selected quarter.
         Enroll::create([
-            'student' => $request->user()->id,
+            'student' => $studentId,
             'course' => $course->id,
-            'term_id' => $term->id,
+            'term_id' => $termId,
         ]);
 
         $programMap = ProgramMap::where('student', $studentId)->first();
@@ -99,28 +100,25 @@ class StudentEnrollController extends Controller
 
             // Find this course's existing program map entry, if one exists.
             $existingPlan = Plan::where('student', $studentId)
-                ->whereIn(
-                    'class',
-                    Term::where('course', $course->id)->select('id')
-                )
+                ->whereIn('class', Term_Course::where('course', $course->id)->select('id'))
                 ->first();
 
             if ($existingPlan) {
-                // Move the existing course to the selected term.
+                // Move the existing course to the selected offering.
                 $existingPlan->update([
-                    'class' => $term->id,
+                    'class' => $offering->id,
                 ]);
             } else {
                 // Add the course to the program map.
                 Plan::create([
                     'student' => $studentId,
-                    'class' => $term->id,
+                    'class' => $offering->id,
                 ]);
             }
         }
 
         return redirect()
             ->route('class-details', ['classroom' => $classroom->id])
-            ->with('success', 'Successfully enrolled in '.$course->courseNumber.' for '.$term->quarterYear.'.');
+            ->with('success', 'Successfully enrolled in '.$course->courseNumber.' for '.$selectedQuarter.'.');
     }
 }

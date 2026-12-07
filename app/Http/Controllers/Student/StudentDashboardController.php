@@ -111,18 +111,19 @@ class StudentDashboardController extends Controller
         // Courses this student completed, newest first
         $history = DB::table('histories')
             ->join('courses', 'histories.course', '=', 'courses.id')
+            ->join('terms', 'histories.term', '=', 'terms.id')
             ->where('histories.student', $user->id)
             ->orderByDesc('histories.id')
             ->select(
                 'histories.id as history_id',
                 'histories.course as course_id',
-                'histories.term',
                 'histories.letterGrade',
                 'histories.gpa',
                 'courses.courseNumber',
                 'courses.name',
                 'courses.credits'
             )
+            ->selectRaw("terms.quarter || ' ' || terms.year as completed")
             ->get();
 
         // Courses completed with a passing grade (2.0 or better)

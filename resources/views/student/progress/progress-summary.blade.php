@@ -9,7 +9,8 @@
             ({{ $creditPercent }}%)
         </p>
 
-        <div class="progress-bar" role="progressbar" aria-valuenow="{{ $creditPercent }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" role="progressbar" aria-valuenow="{{ $creditPercent }}" aria-valuemin="0"
+            aria-valuemax="100">
             <div class="progress-bar__fill" style="width: {{ $creditPercent }}%"></div>
         </div>
 
@@ -20,33 +21,24 @@
             {{ $progress->where('status', 'not_started')->count() }} not started
         </p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course</th>
-                    <th>Title</th>
-                    <th>Credits</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
+        <x-table :headers="['Course', 'Course Name', 'Credits', 'Status']">
                 @foreach ($progress as $course)
                     <tr>
                         <td data-label="Course">{{ $course->courseNumber }}</td>
-                        <td data-label="Title">{{ $course->name }}</td>
+                        <td data-label="Course Name">{{ $course->name }}</td>
                         <td data-label="Credits">{{ $course->credits }}</td>
                         <td data-label="Status">
                             @if ($course->status === 'met')
-                                <span class="plan-status plan-status--ok">Met</span>
+                                <x-plan-status type="ok">Met</x-plan-status>
                             @elseif ($course->status === 'in_progress')
-                                <span class="plan-status plan-status--progress">In progress</span>
+                                <x-plan-status type="progress">In progress</x-plan-status>
                             @else
-                                <span class="plan-status">Not started</span>
+                                <x-plan-status type="missing">Not started</x-plan-status>
                             @endif
                         </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
+        </x-table>
+        <hr class="divider" />
     </section>
 @endif

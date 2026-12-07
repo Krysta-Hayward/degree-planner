@@ -3,7 +3,7 @@
     <h2>My Degree Program</h2>
 
     @if ($user->program)
-        <p>Selected program: <strong>{{ $user->program }}</strong></p>
+        <p>Selected program: <strong>{{ \App\Models\Program::find($user->program)?->name ?? 'Not selected' }}</strong></p>
 
         @unless ($locked)
             <form method="POST" action="{{ route('student.program.clear') }}" class="inline-form">

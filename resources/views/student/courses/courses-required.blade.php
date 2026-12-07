@@ -1,10 +1,10 @@
 <!-- Required Courses -->
 @if ($user->program)
     <section>
-        <h2>Required Courses</h2>
+        <h2 id="required-courses">Required Courses</h2>
 
         @php
-            $remaining = $requirements->reject(fn ($course) => in_array($course->id, $coveredCourseIds));
+        $remaining = $requirements->reject(fn($course) => in_array($course->id, $coveredCourseIds));
         @endphp
 
         <p>
@@ -12,28 +12,18 @@
             {{ $requirements->count() }} required courses planned
         </p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course</th>
-                    <th>Title</th>
-                    <th>Credits</th>
-                    <th>Prerequisites</th>
-                    <th>Offered</th>
-                </tr>
-            </thead>
-            <tbody>
+        <x-table :headers="['Course', 'Course Name', 'Credits', 'Prerequisites', 'Offered']">
                 @forelse ($remaining as $course)
                     <tr>
                         <td data-label="Course">{{ $course->courseNumber }}</td>
-                        <td data-label="Title">{{ $course->name }}</td>
+                        <td data-label="Course Name">{{ $course->name }}</td>
                         <td data-label="Credits">{{ $course->credits }}</td>
                         <td data-label="Prerequisites">
                             @forelse ($prerequisites->get($course->id, collect()) as $prereq)
                                 @if (in_array($prereq->prereq_id, $coveredCourseIds))
-                                    <span class="plan-status plan-status--ok">{{ $prereq->courseNumber }}</span>
+                                    <x-plan-status type="ok">{{ $prereq->courseNumber }}</x-plan-status>
                                 @else
-                                    <span class="plan-status plan-status--missing">{{ $prereq->courseNumber }}</span>
+                                    <x-plan-status type="missing">{{ $prereq->courseNumber }}</x-plan-status>
                                 @endif
                             @empty
                                 None
@@ -41,11 +31,11 @@
                         </td>
                         <td data-label="Offered">
                             @php
-                                $courseTerms = $terms->get($course->id, collect());
+            $courseTerms = $terms->get($course->id, collect());
 
-                                $missing = $prerequisites->get($course->id, collect())
-                                ->reject(fn ($prereq) => in_array($prereq->prereq_id, $coveredCourseIds))
-                                ->pluck('courseNumber');
+            $missing = $prerequisites->get($course->id, collect())
+->reject(fn($prereq) => in_array($prereq->prereq_id, $coveredCourseIds))
+->pluck('courseNumber');
                             @endphp
 
                             @if ($courseTerms->isEmpty())
@@ -76,7 +66,7 @@
                         </td>
                     </tr>
                 @endforelse
-            </tbody>
-        </table>
+        </x-table>
+        <hr class="divider" />
     </section>
 @endif

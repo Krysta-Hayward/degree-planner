@@ -3,16 +3,16 @@
     <h3>Advisor review</h3>
 
     @if ($status === 'submitted')
-        <p><span class="plan-status">Submitted</span> Waiting for your advisor to review it.</p>
+        <p><x-plan-status type="ok">Submitted</x-plan-status> Waiting for your advisor to review it.</p>
     @elseif ($status === 'approved')
         <p>
-            <span class="plan-status plan-status--ok">Approved</span>
+            <x-plan-status type="ok">Approved</x-plan-status>
             by {{ $programMap->reviewer?->name ?? 'your advisor' }}
             on {{ $programMap->reviewed_at?->format('M j, Y') }}
         </p>
     @elseif ($status === 'changes_requested')
         <p>
-            <span class="plan-status plan-status--missing">Changes requested</span>
+            <x-plan-status type="missing">Changes requested</x-plan-status>
             Update your plan, then submit it again.
         </p>
     @else

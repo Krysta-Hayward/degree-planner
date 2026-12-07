@@ -1,23 +1,11 @@
 <!-- My Enrolled Courses -->
 <section>
-    <h2>My Enrolled Courses</h2>
+    <h2 id="my-enrolled-courses">My Enrolled Courses</h2>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Course</th>
-                <th>Title</th>
-                <th>Credits</th>
-                <th>Prerequisites</th>
-                <th>Term</th>
-                <th>Class Times</th>
-            </tr>
-        </thead>
-
-        <tbody>
+    <x-table :headers="['Course', 'Course Name', 'Credits', 'Prerequisites', 'Term', 'Class Times']">
             @forelse ($enrolled as $enrollment)
                 @php
-                    $course = $enrollment->courseDetails;
+        $course = $enrollment->courseDetails;
                 @endphp
 
                 @if ($course)
@@ -54,6 +42,5 @@
                     <td colspan="6">You are not enrolled in any courses.</td>
                 </tr>
             @endforelse
-        </tbody>
-    </table>
+    </x-table>
 </section>

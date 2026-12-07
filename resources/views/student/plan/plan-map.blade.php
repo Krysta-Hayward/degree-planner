@@ -1,37 +1,18 @@
 <!-- My Program Map -->
 <section>
-    <h2>My Program Map</h2>
+    <h2 id="my-program-map">My Program Map</h2>
 
     @php
-        $quarterOrder = function ($quarter) {
-            $seasons = ['winter' => 1, 'spring' => 2, 'summer' => 3, 'fall' => 4];
-            preg_match('/^([a-z]+)(\d{4})$/i', $quarter, $parts);
-
-            return $parts ? ((int) $parts[2]) * 10 + ($seasons[strtolower($parts[1])] ?? 0) : 0;
-        };
-
-        $plannedByQuarter = $planned
-            ->groupBy('quarterYear')
-            ->sortBy(fn($courses, $quarter) => $quarterOrder($quarter));
+      $plannedByQuarter = $planned
+                            ->groupBy('quarterYear')
+                            ->sortBy(fn($_, $quarter) => \App\Support\Quarter::order($quarter));
     @endphp
 
     @forelse ($plannedByQuarter as $quarter => $courses)
         <div class="quarter-block">
             <h3>{{ $quarter }} · {{ $courses->sum('credits') }} credits</h3>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Title</th>
-                        <th>Credits</th>
-                        <th>Current Selected Term</th>
-                        @unless ($locked)
-                            <th></th>
-                        @endunless
-                    </tr>
-                </thead>
-                <tbody>
+            <x-table :headers="$locked ? ['Course', 'Title', 'Credits', 'Current Selected Term'] : ['Course', 'Title', 'Credits', 'Current Selected Term', 'Action']">
                     @foreach ($courses as $item)
                         <tr>
                             <td data-label="Course">{{ $item->courseNumber }}</td>
@@ -41,8 +22,8 @@
                             @unless ($locked)
                                 <td data-label="Action">
                                     @php
-                                        $otherTerms = $terms->get($item->course_id, collect())
-                                            ->where('id', '!=', $item->term_id);
+$otherTerms = $terms->get($item->course_id, collect())
+    ->where('id', '!=', $item->term_id);
                                     @endphp
 
                                     <div class="plan-actions">
@@ -70,12 +51,15 @@
                             @endunless
                         </tr>
                     @endforeach
-                </tbody>
-            </table>
+            </x-table>
 
             <!-- Advisor Comments -->
             @if ($programMap)
-                @foreach ($programMap->comments->where('quarter', $quarter) as $comment)
+                @php
+                  $termId = \App\Models\Term_Course::find($courses->first()->term_id)?->term;
+                  $quarterComments = $programMap?->comments->where('quarter', $termId) ?? collect();
+                @endphp
+                @foreach ($quarterComments as $comment)
                     <div class="plan-comment">
                         <p>
                             <strong>{{ $comment->author->name }}</strong> ·
@@ -93,4 +77,5 @@
     <p>Total planned credits: <strong>{{ $planned->sum('credits') }}</strong></p>
 
     @include('student.plan.plan-review')
+    <hr class="divider" />
 </section>

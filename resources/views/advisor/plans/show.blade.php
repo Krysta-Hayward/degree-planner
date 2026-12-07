@@ -14,7 +14,7 @@
         @else
             @foreach ($coursesByQuarter as $quarter => $courses)
                 @php
-        $quarterComments = $programMap->comments->where('quarter', $quarter);
+        $quarterComments = $programMap->comments->where('quarter', $termIds[$quarter]);
                 @endphp
 
                 <details class="comments-panel">
@@ -56,7 +56,7 @@
                     @can('comment', $programMap)
                         <form method="POST" action="{{ route('advisor.plans.comments.store', $programMap) }}">
                             @csrf
-                            <input type="hidden" name="quarter" value="{{ $quarter }}">
+                            <input type="hidden" name="quarter" value="{{ $termIds[$quarter] }}">
                             <label for="body-{{ $quarter }}">Comment on {{ $quarter }}</label>
                             <br>
                             <textarea name="body" id="body-{{ $quarter }}" rows="2" class="form-group"></textarea>
@@ -155,8 +155,6 @@
                 <p>No general comments.</p>
             @endforelse
 
-            <x-alert-messages />
-
             @can('comment', $programMap)
                 <form method="POST" action="{{ route('advisor.plans.comments.store', $programMap) }}">
                     @csrf
@@ -172,6 +170,8 @@
                 </form>
             @endcan
         </details>
+
+        <x-alert-messages />
 
         @can('review', $programMap)
             <div class="review-actions">

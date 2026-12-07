@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Term;
 use App\Models\Term_Course;
+use App\Support\Quarter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class AdminTermController extends Controller
 
         $terms = Term::withCount('courses as course_count')
             ->orderBy('year')
-            ->orderBy('quarter')
+            ->orderByRaw(Quarter::orderBySql())
             ->paginate(10);
 
         return view('admin.terms.terms', compact('terms'));
@@ -71,7 +72,7 @@ class AdminTermController extends Controller
 
         [$quarter, $year] = explode(' ', $validated['quarterYear']);
 
-        $term = Term::create([
+        $term = Term::firstOrCreate([
             'quarter' => $quarter,
             'year' => (int) $year,
         ]);

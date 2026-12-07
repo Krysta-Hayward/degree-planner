@@ -22,7 +22,7 @@ class PlanSeeder extends Seeder
         foreach ($students as $student) {
             for ($i = 0; $i < 3; $i++) {
                 $student->plans()->create([
-                    'class' => $terms[$termCounter + $i]->course,
+                    'class' => $terms[$termCounter + $i]->id,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

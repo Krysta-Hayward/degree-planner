@@ -23,20 +23,31 @@
 
             <tbody>
                 @forelse ($programRows as $row)
-                    @if ($row->courseDetails)
+                    @forelse ($row->courses as $course)
                         <tr>
-                            <td>{{ $row->courseDetails->courseNumber }}</td>
-                            <td>{{ $row->courseDetails->name }}</td>
-                            <td>{{ $row->courseDetails->credits }}</td>
+                            <td>{{ $course->courseNumber }}</td>
+                            <td>{{ $course->name }}</td>
+                            <td>{{ $course->credits }}</td>
                             <td>
-                                @forelse ($row->courseDetails->terms as $term)
-                                    {{ $term->quarterYear }}@if (!$loop->last), @endif
+                                @forelse ($course->terms as $offering)
+                                    @if ($offering->termDetails)
+                                        {{ ucfirst($offering->termDetails->quarter) }}
+                                        {{ $offering->termDetails->year }}@if (!$loop->last), @endif
+                                    @endif
                                 @empty
                                     Not scheduled
                                 @endforelse
                             </td>
+                            </td>
+                            </td>
+                            <td>
+                                <a href="{{ route('public.courses.show', $course) }}" class="button-links">
+                                    View Course Details
+                                </a>
+                            </td>
                         </tr>
-                    @endif
+                    @empty
+                    @endforelse
                 @empty
                     <tr>
                         <td colspan="4">No required courses found.</td>

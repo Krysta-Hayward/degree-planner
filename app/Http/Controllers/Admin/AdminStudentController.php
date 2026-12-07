@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,16 +48,8 @@ class AdminStudentController extends Controller
             }
         }
 
-        // Remove the existing advisor assignment.
-        Student::where('student', $student->id)->delete();
-
-        // Create the new assignment if an advisor was selected.
-        if ($advisorId !== null) {
-            Student::create([
-                'advisor' => $advisorId,
-                'student' => $student->id,
-            ]);
-        }
+        // Update the student's advisor assignment.
+        $student->advisor()->sync($advisorId === null ? [] : [$advisorId]);
 
         return back()->with('status', 'Advisor assignement saved.');
     }

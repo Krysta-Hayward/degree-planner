@@ -199,7 +199,9 @@ test('a student with no program still sees the course catalog', function () {
     makeCourse('CATA 101', 'Catalog Course');
 
     $this->actingAs(makeUser('student', 'student-test@example.com'))
-        ->get('/student')
+        ->get('/student?page=' . (int) ceil(
+            (Course::where('courseNumber', '<=', 'CATA 101')->count()) / 10
+        ))
         ->assertOk()
         ->assertSee('Catalog Course');
 });

@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Term Details | Degree Planner')
+@section('title', $term->quarter .' '. $term->year.' '.'Term Details | Degree Planner')
 
 @section('content')
     <div>
-        <h1>{{ $term->quarterYear }}</h1>
+        <h1>{{ $term->quarter }} {{ $term->year }}</h1>
 
-        <h2>Associated Course</h2>
+        <h2>Associated Course(s)</h2>
 
         <table>
             <thead>
@@ -32,7 +32,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspane="3">No courses are available for this term.</td>
+                        <td colspan="3">No courses are available for this term.</td>
                     </tr>
                 @endforelse
             </tbody>

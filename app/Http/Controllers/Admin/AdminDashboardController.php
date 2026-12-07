@@ -35,7 +35,7 @@ class AdminDashboardController extends Controller
                 if ($table === 'programs') {
                     $counts[$label] = DB::table($table)->distinct()->count('name');
                 } elseif ($table === 'terms') {
-                    $counts[$label] = DB::table($table)->distinct()->count('quarterYear');
+                    $counts[$label] = DB::table($table)->select('quarter', 'year')->distinct()->count();
                 } elseif ($table === 'plans') {
                     $counts[$label] = DB::table($table)->distinct()->count('student');
                 } else {

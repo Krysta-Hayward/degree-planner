@@ -23,8 +23,6 @@ class TermSeeder extends Seeder
             Term::updateOrCreate([
                 'quarter' => $quarter,
                 'year' => 2027,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 
@@ -35,8 +33,6 @@ class TermSeeder extends Seeder
                 $courses[$counter + $i]->terms()->firstOrCreate([
                     'term' => $quarter->id,
                     'course' => $courses[$counter + $i]->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
             $counter += 3;

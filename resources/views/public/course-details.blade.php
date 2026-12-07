@@ -38,8 +38,11 @@
                 <tr>
                     <th>Terms Offered</th>
                     <td>
-                        @forelse ($course->terms as $term)
-                            {{ $term->quarterYear }}@if (!$loop->last), @endif
+                        @forelse ($course->terms as $offering)
+                            @if ($offering->termDetails)
+                                {{ ucfirst($offering->termDetails->quarter) }}
+                                {{ $offering->termDetails->year }}@if (!$loop->last), @endif
+                            @endif
                         @empty
                             Not scheduled
                         @endforelse

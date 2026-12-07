@@ -5,6 +5,7 @@ use App\Models\Course_Prerequisite;
 use App\Models\Plan;
 use App\Models\Program;
 use App\Models\Term;
+use App\Models\Term_Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
@@ -14,12 +15,16 @@ uses(DatabaseTransactions::class);
 
 function makeUser(string $role, string $email, ?string $program = null): User
 {
+    $programId = $program
+        ? Program::firstOrCreate(['name' => $program])->id
+        : null;
+        
     $user = new User([
         'name' => ucfirst($role).' Test',
         'email' => $email,
         'password' => Hash::make('password'),
         'role' => $role,
-        'program' => $program,
+        'program' => $programId,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -42,21 +47,29 @@ function makeCourse(string $number, string $name = 'Test Course'): int
 
 function makeTerm(int $course, string $quarter = 'Fall 2026'): int
 {
-    return Term::create([
-        'quarterYear' => $quarter,
+    [$quarterName, $year] = explode(' ', $quarter);
+
+    $term = Term::create([
+        'quarter' => $quarterName,
+        'year' => (int) $year,
+    ]);
+
+    $termCourse = Term_Course::create([
+        'term' => $term->id,
         'course' => $course,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ])->id;
+    ]);
+
+    return $termCourse->id;
 }
 
 function makeProgram(string $name, int $course): void
 {
-    Program::create([
+    $program = Program::firstOrCreate([
         'name' => $name,
-        'course' => $course,
-        'created_at' => now(),
-        'updated_at' => now(),
+    ]);
+
+    $program->courses()->syncWithoutDetaching([
+        $course => ['requirement_group' => 'Core'],
     ]);
 }
 
@@ -93,7 +106,7 @@ test('a student can pick a program', function () {
         ->post('/student/program', ['program' => 'Test Program'])
         ->assertRedirect(route('student.dashboard').'#student-top');
 
-    expect($student->fresh()->program)->toBe('Test Program');
+    expect($student->fresh()->program)->toBe(Program::where('name', 'Test Program')->value('id'));
 });
 
 test('an unknown program is rejected', function () {
@@ -186,7 +199,9 @@ test('a student with no program still sees the course catalog', function () {
     makeCourse('CATA 101', 'Catalog Course');
 
     $this->actingAs(makeUser('student', 'student-test@example.com'))
-        ->get('/student')
+        ->get('/student?page=' . (int) ceil(
+            (Course::where('courseNumber', '<=', 'CATA 101')->count()) / 10
+        ))
         ->assertOk()
         ->assertSee('Catalog Course');
 });

@@ -46,9 +46,9 @@ class PlanRules
     public static function plannedCourseIds(int $studentId): Collection
     {
         return DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
             ->where('plans.student', $studentId)
-            ->pluck('terms.course');
+            ->pluck('term_courses.course');
     }
 
     // Course numbers of prerequisites the student hasn't planned or passed yet.
@@ -69,11 +69,13 @@ class PlanRules
     public static function prerequisiteNotBefore(int $studentId, int $courseId, string $quarter): ?string
     {
         $prereqQuarters = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.prereq', '=', 'terms.course')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+            ->join('terms', 'term_courses.term', '=', 'terms.id')
+            ->join('course_prerequisites', 'course_prerequisites.prereq', '=', 'term_courses.course')
             ->where('plans.student', $studentId)
             ->where('course_prerequisites.course', $courseId)
-            ->pluck('terms.quarterYear');
+            ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")
+            ->pluck('quarterYear');
 
         foreach ($prereqQuarters as $prereqQuarter) {
             if (Quarter::order($prereqQuarter) >= Quarter::order($quarter)) {
@@ -88,11 +90,13 @@ class PlanRules
     public static function dependentNotAfter(int $studentId, int $courseId, string $quarter): ?string
     {
         $dependentQuarters = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'terms.course')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+            ->join('terms', 'term_courses.term', '=', 'terms.id')
+            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'term_course.course')
             ->where('plans.student', $studentId)
             ->where('course_prerequisites.prereq', $courseId)
-            ->pluck('terms.quarterYear');
+            ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")
+            ->pluck('quarterYear');
 
         foreach ($dependentQuarters as $dependentQuarter) {
             if (Quarter::order($quarter) >= Quarter::order($dependentQuarter)) {
@@ -107,9 +111,9 @@ class PlanRules
     public static function dependentCourseNumbers(int $studentId, int $courseId): Collection
     {
         return DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'terms.course')
-            ->join('courses', 'terms.course', '=', 'courses.id')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'term_courses.course')
+            ->join('courses', 'term_courses.course', '=', 'courses.id')
             ->where('plans.student', $studentId)
             ->where('course_prerequisites.prereq', $courseId)
             ->pluck('courses.courseNumber')

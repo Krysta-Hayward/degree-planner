@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Enroll;
 use App\Models\Program;
 use App\Models\ProgramMap;
-use App\Models\Term;
 use App\Services\DegreeProgress;
 use App\Services\ScheduleConflicts;
 use App\Support\GradeScale;
+use App\Support\Quarter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -45,9 +45,18 @@ class StudentDashboardController extends Controller
             ->groupBy('course_id');
 
         // terms every course is offered, grouped by course
-        $terms = Term::query()
-            ->whereIn('course', $courseIds)
-            ->orderBy('quarterYear')
+        $terms = DB::table('term_courses')
+            ->join('terms', 'term_courses.term', '=', 'terms.id')
+            ->whereIn('term_courses.course', $courseIds)
+            ->orderBy('terms.year')
+            ->orderByRaw(Quarter::orderBySql('terms.quarter'))
+            ->select(
+                'term_courses.id',
+                'term_courses.course',
+                'terms.quarter',
+                'terms.year'
+            )
+            ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")
             ->get()
             ->groupBy('course');
 
@@ -55,26 +64,31 @@ class StudentDashboardController extends Controller
         $requirements = collect();
 
         if ($user->program) {
-            $requiredIds = Program::query()->where('name', $user->program)->pluck('course');
+            $requiredIds = Program::find($user->program)
+            ?->courses()
+            ->pluck('courses.id') ?? collect();
+
             $requirements = $allCourses->whereIn('id', $requiredIds)->values();
         }
 
         // this student's program map (only their own plan rows)
         $planned = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
-            ->join('courses', 'terms.course', '=', 'courses.id')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+            ->join('terms', 'term_courses.term', '=', 'terms.id')
+            ->join('courses', 'term_courses.course', '=', 'courses.id')
             ->where('plans.student', $user->id)
-            ->orderBy('terms.quarterYear')
+            ->orderBy('terms.year')
+            ->orderByRaw(Quarter::orderBySql('terms.quarter'))
             ->orderBy('courses.courseNumber')
             ->select(
                 'plans.id as plan_id',
-                'terms.id as term_id',
+                'term_courses.id as term_id',
                 'courses.id as course_id',
-                'terms.quarterYear',
                 'courses.courseNumber',
                 'courses.name',
                 'courses.credits'
             )
+            ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")
             ->get();
 
         $plannedCourseIds = $planned->pluck('course_id')->all();
@@ -102,9 +116,9 @@ class StudentDashboardController extends Controller
             ->select(
                 'histories.id as history_id',
                 'histories.course as course_id',
+                'histories.term',
                 'histories.letterGrade',
                 'histories.gpa',
-                'histories.completed',
                 'courses.courseNumber',
                 'courses.name',
                 'courses.credits'

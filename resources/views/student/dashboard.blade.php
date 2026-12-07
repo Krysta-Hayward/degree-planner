@@ -23,7 +23,7 @@
                         <h2>My Degree Program</h2>
 
                         @if ($user->program)
-                            <p>Selected program: <strong>{{ $user->program }}</strong></p>
+                            <p>Selected program: <strong>{{ \App\Models\Program::find($user->program)?->name ?? 'Not selected' }}</strong></p>
 
                             @unless ($locked)
                                 <form method="POST" action="{{ route('student.program.clear') }}" class="inline-form">
@@ -312,16 +312,9 @@
                     <h2 id="my-program-map">My Program Map</h2>
 
                     @php
-    $quarterOrder = function ($quarter) {
-        $seasons = ['winter' => 1, 'spring' => 2, 'summer' => 3, 'fall' => 4];
-        preg_match('/^([a-z]+)(\d{4})$/i', $quarter, $parts);
-
-        return $parts ? ((int) $parts[2]) * 10 + ($seasons[strtolower($parts[1])] ?? 0) : 0;
-    };
-
-    $plannedByQuarter = $planned
-        ->groupBy('quarterYear')
-        ->sortBy(fn($courses, $quarter) => $quarterOrder($quarter));
+                      $plannedByQuarter = $planned
+                                            ->groupBy('quarterYear')
+                                            ->sortBy(fn($_, $quarter) => \App\Support\Quarter::order($quarter));
                     @endphp
 
                     @forelse ($plannedByQuarter as $quarter => $courses)
@@ -371,7 +364,11 @@
 
                             <!-- Advisor Comments -->
                             @if ($programMap)
-                                @foreach ($programMap->comments->where('quarter', $quarter) as $comment)
+                                @php
+                                  $termId = \App\Models\Term_Course::find($courses->first()->term_id)?->term;
+                                  $quarterComments = $programMap?->comments->where('quarter', $termId) ?? collect();
+                                @endphp
+                                @foreach ($quarterComments as $comment)
                                     <div class="plan-comment">
                                         <p>
                                             <strong>{{ $comment->author->name }}</strong> ·

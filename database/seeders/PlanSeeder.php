@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Term;
+use App\Models\Term_Course;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -10,11 +10,11 @@ class PlanSeeder extends Seeder
 {
     public function run(): void
     {
-        // The advisor created in DatabaseSeeder
+        // Student doing the planning
         $students = User::where('role', 'student')->inRandomOrder()->take(3)->get();
 
-        // Students assigned to logged in advisor
-        $terms = Term::inRandomOrder()->take(9)->get();
+        // Courses they plan to enroll in
+        $terms = Term_Course::inRandomOrder()->take(9)->get();
 
         // for use in forEach
         $termCounter = 0;

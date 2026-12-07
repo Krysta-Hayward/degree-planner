@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use App\Models\Program;
 use App\Models\ProgramMap;
-use App\Models\Term;
+use App\Models\Term_Course;
 use App\Services\PlanRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,22 +27,25 @@ class StudentPlanController extends Controller
         }
 
         $data = $request->validate([
-            'term' => ['required', 'integer', 'exists:terms,id'],
+            'term' => ['required', 'integer', 'exists:term_courses,id'],
         ]);
 
+        $termCourse = Term_Course::with('termDetails')->findOrFail($data['term']);
+        $courseId = (int) $termCourse->course;
+        $program = Program::find($user->program);
+
         // only courses from the student's own program can be planned
-        $inProgram = Term::query()
-            ->where('id', $data['term'])
-            ->whereIn('course', Program::query()->where('name', $user->program)->select('course'))
-            ->exists();
+        $inProgram = $program?->courses()
+            ->where('courses.id', $courseId)
+            ->exists() ?? false;
 
         if (! $inProgram) {
             return $this->toTop()
                 ->withErrors(['term' => 'That class is not part of your degree program.']);
         }
 
-        $term = Term::find($data['term']);
-        $courseId = $term->course;
+        $term = $termCourse->termDetails;
+        $quarter = $term->quarter.' '.$term->year;
 
         // A course already passed doesn't need planning
         if (PlanRules::passedCourseIds($user->id)->contains($courseId)) {
@@ -65,7 +68,7 @@ class StudentPlanController extends Controller
         }
 
         // Planned prerequisites must be in an earlier quarter
-        $prereqQuarter = PlanRules::prerequisiteNotBefore($user->id, $courseId, $term->quarterYear);
+        $prereqQuarter = PlanRules::prerequisiteNotBefore($user->id, $courseId, $quarter);
 
         if ($prereqQuarter) {
             return $this->toTop()
@@ -74,7 +77,7 @@ class StudentPlanController extends Controller
 
         Plan::firstOrCreate([
             'student' => $user->id,
-            'class' => $term->id,
+            'class' => $termCourse->id,
         ]);
 
         return $this->toTop()->with('status', 'Added to your program map.');
@@ -94,20 +97,24 @@ class StudentPlanController extends Controller
         abort_if((int) $plan->student !== $studentId, 403);
 
         $data = $request->validate([
-            'term' => ['required', 'integer', 'exists:terms,id'],
+            'term' => ['required', 'integer', 'exists:term_courses,id'],
         ]);
 
         // The new quarter must be an offering of the same course
-        $currentCourse = Term::whereKey($plan->class)->value('course');
-        $newTerm = Term::find($data['term']);
+        $currentTermCourse = Term_Course::with('termDetails')->findOrFail($plan->class);
+        $newTermCourse = Term_Course::with('termDetails')->findOrFail($data['term']);
 
-        if ((int) $currentCourse !== (int) $newTerm->course) {
+        $currentCourse = (int) $currentTermCourse->course;
+
+        if ($currentCourse !== (int) $newTermCourse->course) {
             return $this->toTop()
                 ->withErrors(['term' => 'You can only move a course to another quarter it is offered.']);
         }
 
+        $newQuarter = $newTermCourse->termDetails->quarter . ' ' . $newTermCourse->termDetails->year;
+
         // This course's planned prerequisites must still come before its new quarter
-        $prereqQuarter = PlanRules::prerequisiteNotBefore($studentId, $currentCourse, $newTerm->quarterYear);
+        $prereqQuarter = PlanRules::prerequisiteNotBefore($studentId, $currentCourse, $newQuarter);
 
         if ($prereqQuarter) {
             return $this->toTop()
@@ -116,7 +123,7 @@ class StudentPlanController extends Controller
 
         // Courses that need this one must still come after its new quarter, unless it's already passed
         if (! PlanRules::passedCourseIds($studentId)->contains($currentCourse)) {
-            $dependentQuarter = PlanRules::dependentNotAfter($studentId, $currentCourse, $newTerm->quarterYear);
+            $dependentQuarter = PlanRules::dependentNotAfter($studentId, $currentCourse, $newQuarter);
 
             if ($dependentQuarter) {
                 return $this->toTop()
@@ -124,7 +131,7 @@ class StudentPlanController extends Controller
             }
         }
 
-        $plan->update(['class' => $newTerm->id]);
+        $plan->update(['class' => $newTermCourse->id]);
 
         return $this->toTop()->with('status', 'Course moved.');
     }
@@ -142,7 +149,7 @@ class StudentPlanController extends Controller
         // a student can never change another student's program map
         abort_if((int) $plan->student !== $studentId, 403);
 
-        $courseId = Term::query()->whereKey($plan->class)->value('course');
+        $courseId = (int) Term_Course::whereKey($plan->class)->value('course');
 
         // If the student already passed it, planned courses that need it are still covered
         $alreadyPassed = PlanRules::passedCourseIds($studentId)->contains($courseId);

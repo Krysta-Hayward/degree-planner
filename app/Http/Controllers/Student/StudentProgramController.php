@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Program;
 use App\Services\PlanRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,15 +27,18 @@ class StudentProgramController extends Controller
             'program' => ['required', 'string', 'exists:programs,name'],
         ]);
 
+        // Convert the submitted program name into its database ID.
+        $program = Program::where('name', $data['program'])->firstOrFail();
+
         // a different program means the old plan no longer applies
-        if ($user->program !== null && $user->program !== $data['program']) {
+        if ($user->program !== null && (int) $user->program !== $program->id) {
             DB::table('plans')->where('student', $user->id)->delete();
 
             // The plan was cleared
             PlanRules::resetToDraft($user->id);
         }
 
-        $user->program = $data['program'];
+        $user->program = $program->id;
         $user->save();
 
         return $this->toTop()->with('status', 'Degree program saved.');

@@ -11,6 +11,10 @@ class Course extends Model
 
     protected $fillable = ['courseNumber', 'name', 'credits', 'description'];
 
+    public function programs() {
+        return $this->belongsToMany(Program::class, 'program_courses', 'course', 'program');
+    }
+
     public function prerequisites()
     {
         return $this->hasMany(Course_Prerequisite::class, 'course');
@@ -28,12 +32,7 @@ class Course extends Model
 
     public function terms()
     {
-        return $this->hasMany(Term::class, 'course', 'id');
-    }
-
-    public function programs()
-    {
-        return $this->hasMany(Program::class, 'course');
+        return $this->hasMany(Term_Course::class, 'course', 'id');
     }
 
     public function enrollments()

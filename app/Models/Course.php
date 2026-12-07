@@ -35,11 +35,6 @@ class Course extends Model
         return $this->hasMany(Term_Course::class, 'course', 'id');
     }
 
-    public function programs()
-    {
-        return $this->hasMany(Program::class, 'course');
-    }
-
     public function enrollments()
     {
         return $this->hasMany(Enroll::class, 'course');

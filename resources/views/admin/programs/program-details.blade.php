@@ -42,7 +42,7 @@
 
                     <div>
                         <x-table :headers="['Course Number', 'Course Name', 'Credits']">
-                                @foreach ($groupCourses as $program)
+                                @foreach ($groupCourses as $course)
                                     <tr>
                                         <td>{{ $course->courseNumber ?? 'Unknown course' }}</td>
                                         <td>{{ $course->name ?? 'Unknown course' }}</td>

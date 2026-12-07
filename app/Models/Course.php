@@ -33,7 +33,7 @@ class Course extends Model
 
     public function programs()
     {
-        return $this->hasMany(Program::class, 'course');
+        return $this->belongsToMany(Program::class, 'program_courses', 'course', 'program');
     }
 
     public function enrollments()

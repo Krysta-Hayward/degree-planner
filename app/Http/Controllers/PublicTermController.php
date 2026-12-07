@@ -38,7 +38,7 @@ class PublicTermController extends Controller
             ->select('course')
             ->distinct())
             ->orderBy('courseNumber')
-            ->get();
+            ->paginate(10);
 
         return view('public.terms-details', compact('term', 'courses'));
     }

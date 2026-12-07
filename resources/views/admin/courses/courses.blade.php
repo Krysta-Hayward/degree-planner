@@ -7,36 +7,16 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Courses</h1>
-            <p>View courses available in the Degree Planner.</p>
-
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <p>
-                    <strong>Total courses:</strong> {{ $courses->total() }}
-                </p>
-                <a href="{{ route('admin.courses.create') }}" class="button-links-primary">Create Course</a>
-            </div>
+            
+            <x-page-header title="Manage Courses" description="View and manage courses in the Degree Planner." :count="$courses->total()"
+                count-label="Total courses" :create-url="route('admin.courses.create')" create-label="Create Course" />
 
             <x-alert-messages />
 
             @if ($courses->isEmpty())
                 <p>No courses found.</p>
             @else
-                <div class="pagination">
-                    {{ $courses->links() }}
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course Number</th>
-                            <th>Course Name</th>
-                            <th>Credits</th>
-                            <th>Terms</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+                    <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Terms', 'Actions']">
                         @foreach ($courses as $course)
                             <tr>
                                 <td>{{ $course->courseNumber }}</td>
@@ -55,12 +35,9 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                    </x-table>
             @endif
-            <div class="pagination">
-                {{ $courses->links() }}
-            </div>
+            <x-pagination :items="$courses" />
         </main>
     </div>
 @endsection

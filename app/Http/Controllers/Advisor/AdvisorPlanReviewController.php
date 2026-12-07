@@ -94,7 +94,6 @@ class AdvisorPlanReviewController extends Controller
                 });
             });
 
-        // Add 'comments.author' after testing students
         return view('advisor.plans.show', [
             'programMap' => $programMap,
             'coursesByQuarter' => $courses,

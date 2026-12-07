@@ -225,7 +225,7 @@ class AdminCourseController extends Controller
                 ->route('admin.courses.index')
                 ->with(
                     'error',
-                    'This course cannot be deleted because it is being used in student plans, enrollments, histories, classrooms, or prerequisites.'
+                    'This course cannot be deleted because it is being used in student plans, enrollments, histories, classrooms, prerequisites, or programs.'
                 );
         }
 

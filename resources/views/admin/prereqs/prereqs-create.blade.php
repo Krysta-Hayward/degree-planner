@@ -7,9 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Create Prerequisite</h1>
 
-            <p>Select the course and the course that must be completed first.</p>
+        <x-page-header title="Create Prerequisite" description="Set up a new prerequisite relationship for a course." />
 
             <form action="{{ route('admin.prereqs.store') }}" method="POST">
 

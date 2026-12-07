@@ -14,15 +14,8 @@ $oldCourses = collect(old('courses', $current->keys()->all()))->map(fn($id) => (
         @method('PUT')
     @endif
 
-    <div class="form-buttons">
-        <button type="submit" class="button-links-primary">
-            {{ $submitLabel }}
-        </button>
-
-        <a href="{{ route('admin.programs.index') }}" class="button-links-danger">
-            Cancel
-        </a>
-    </div>
+<x-form-actions :item="$method === 'PUT'" :index-route="route('admin.programs.index')" create-label="Create Program"
+    update-label="Update Program" />
 
     <x-form-field name="name" label="Program Name">
         <input id="name" type="text" name="name" value="{{ old('name', $programName ?? '') }}" maxlength="255" required>
@@ -39,28 +32,10 @@ $oldCourses = collect(old('courses', $current->keys()->all()))->map(fn($id) => (
         such as Core or Electives. Leaving the group blank makes it Core.
     </p>
 
-    <table class="programs-form-top-table">
-        <tr>
-            <td>
                 <label for="course-filter">Filter courses</label>
                 <input id="course-filter" type="search" class="course-filter " placeholder="Course number or name">
-            </td>
-        </tr>
-    </table>
 
-    <div>
-        <table class="programs-form-bottom-table">
-            <thead>
-                <tr>
-                    <th>Required</th>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Requirement Group</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Required', 'Course Number', 'Course Name', 'Credits', 'Requirement Group']">
                 @foreach ($courses as $course)
                     <tr data-search="{{ strtolower($course->courseNumber . ' ' . $course->name) }}">
                         <td>
@@ -84,14 +59,7 @@ $oldCourses = collect(old('courses', $current->keys()->all()))->map(fn($id) => (
                         </td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
-    </div>
-
-    <div class="form-buttons">
-        <button type="submit" class="button-links-primary">{{ $submitLabel }}</button>
-        <a href="{{ route('admin.programs.index') }}" class="button-links-danger">Cancel</a>
-    </div>
+        </x-table>
 
 <script>
     document.getElementById('course-filter').addEventListener('input', function () {

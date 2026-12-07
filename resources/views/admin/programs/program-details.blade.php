@@ -33,33 +33,23 @@
             </section>
 
             @foreach ($groups as $group => $groupCourses)
-                <section class="program-group">
+                <section>
                     <h2>{{ $group }}</h2>
                     <p>
                         {{ $groupCourses->count() }} {{ \Illuminate\Support\Str::plural('course', $groupCourses->count()) }},
                         {{ $groupCourses->sum('credits') }} credits
                     </p>
 
-                    <div class="program-group-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Course Number</th>
-                                    <th>Course Name</th>
-                                    <th>Credits</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @foreach ($groupCourses as $course)
+                    <div>
+                        <x-table :headers="['Course Number', 'Course Name', 'Credits']">
+                                @foreach ($groupCourses as $program)
                                     <tr>
                                         <td>{{ $course->courseNumber ?? 'Unknown course' }}</td>
                                         <td>{{ $course->name ?? 'Unknown course' }}</td>
                                         <td>{{ $course->credits ?? 0 }}</td>
                                     </tr>
                                 @endforeach
-                            </tbody>
-                        </table>
+                        </x-table>
                     </div>
                 </section>
             @endforeach

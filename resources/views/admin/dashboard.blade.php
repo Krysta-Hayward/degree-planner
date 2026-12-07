@@ -1,6 +1,6 @@
 @extends('layouts.admin-advisor-dashboards')
 
-@section('title', 'Admin Dashboard - Degree Planner')
+@section('title', ucfirst(auth()->user()->role) . ' - Degree Planner')
 @section('heading', 'Admin Dashboard')
 
 @section('dashboard')

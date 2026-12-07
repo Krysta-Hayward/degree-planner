@@ -3,22 +3,17 @@ $selectedCourses = old('courses', $selectedCourses ?? []);
 $selectedCourses = array_map('strval', $selectedCourses);
 @endphp
 
-@if ($errors->any())
-    <div class="alert-error">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
+<x-alert-messages />
+
+<x-form-actions :item="$term ?? null" :index-route="route('admin.terms.index')"
+    create-label="Create Term" update-label="Update Term" />
 
 <x-form-field name="quarterYear" label="Quarter / Year">
     <input type="text" id="quarterYear" name="quarterYear" value="{{ old('quarterYear', $term->quarterYear ?? '') }}"
         placeholder="Example: Fall 2026" required>
 </x-form-field>
 
-    @error('quarterYear')
-        <p class="error-message">{{ $message }}</p>
-    @enderror
+    <x-alert-messages field="quarterYear" />
 
 <div class="prereq-selector">
     <div class="prereq-list">
@@ -42,13 +37,9 @@ $selectedCourses = array_map('strval', $selectedCourses);
     </div>
 </div>
 
-@error('courses')
-    <p class="error-message">{{ $message }}</p>
-@enderror
+<x-alert-messages field="courses" />
 
-@error('courses.*')
-    <p class="error-message">{{ $message }}</p>
-@enderror
+<x-alert-messages field="courses.*" />
 
 <script>
     const allCourses = @json($courses->map(fn($course) => [

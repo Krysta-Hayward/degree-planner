@@ -8,17 +8,7 @@
 
         <h2>Associated Course(s)</h2>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Details']">
                 @forelse ($courses as $course)
                     <tr>
                         <td>{{ $course->courseNumber }}</td>
@@ -35,8 +25,7 @@
                         <td colspan="3">No courses are available for this term.</td>
                     </tr>
                 @endforelse
-            </tbody>
-        </table>
+        </x-table>
 
         <a href="{{ route('public.terms.index') }}" class="button-links">Back to Terms</a>
     </div>

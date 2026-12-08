@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -66,6 +65,6 @@ class UserPolicy
     // Determine if the student can assign an advisor to a student
     public function assignAdvisor(User $user, User $student): bool
     {
-        return $user->rolse === 'admin' && $student->role === 'student';
+        return $user->role === 'admin' && $student->role === 'student';
     }
 }

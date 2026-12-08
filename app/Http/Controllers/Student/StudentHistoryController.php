@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Support\GradeScale;
 use App\Models\Term;
+use App\Models\History;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 
 class StudentHistoryController extends Controller
@@ -74,14 +76,12 @@ class StudentHistoryController extends Controller
     }
 
     // Remove a completed course the student recorded 
-    public function destroy(Request $request, int $history): RedirectResponse
+    public function destroy(Request $request, History $history): RedirectResponse
     {
-        $deleted = DB::table('histories')
-            ->where('id', $history)
-            ->where('student', $request->user()->id)
-            ->delete();
+        // Only students who recorded it can remove it.
+        Gate::authorize('delete', $history);
 
-        abort_if($deleted === 0, 404);
+        $history->delete();
 
         return $this->toTop()->with('status', 'Completed course removed.');
     }

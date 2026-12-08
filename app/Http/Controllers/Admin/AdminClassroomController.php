@@ -6,14 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Classroom;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class AdminClassroomController extends Controller
 {
+    use AuthorizesRequests;
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
+        $this->authorize('viewAny', Classroom::class);
+
         $classrooms = Classroom::with('courseDetails')
             ->orderBy('course')
             ->paginate(10);
@@ -26,6 +30,8 @@ class AdminClassroomController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Classroom::class);
+
         $courses = Course::orderBy('courseNumber')->get();
 
         $teachers = Classroom::whereNotNull('teacher')
@@ -42,6 +48,8 @@ class AdminClassroomController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Classroom::class);
+
         $data = $this->validateClassroom($request);
 
         Classroom::create($data);
@@ -56,6 +64,8 @@ class AdminClassroomController extends Controller
      */
     public function edit(Classroom $classroom)
     {
+        $this->authorize('update', $classroom);
+
         $courses = Course::orderBy('courseNumber')->get();
 
         $teachers = Classroom::whereNotNull('teacher')
@@ -72,6 +82,8 @@ class AdminClassroomController extends Controller
      */
     public function update(Request $request, Classroom $classroom)
     {
+        $this->authorize('update', $classroom);
+
         $data = $this->validateClassroom($request);
 
         $classroom->update($data);
@@ -86,6 +98,8 @@ class AdminClassroomController extends Controller
      */
     public function destroy(Classroom $classroom)
     {
+        $this->authorize('delete', $classroom);
+
         $classroom->delete();
 
         return redirect()

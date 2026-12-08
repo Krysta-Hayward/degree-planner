@@ -10,6 +10,7 @@ use App\Models\Term_Course;
 use App\Services\PlanRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 
 class StudentPlanController extends Controller
@@ -94,7 +95,7 @@ class StudentPlanController extends Controller
         }
 
         // A student can only move courses in their own program map
-        abort_if((int) $plan->student !== $studentId, 403);
+        Gate::authorize('update', $plan);
 
         $data = $request->validate([
             'term' => ['required', 'integer', 'exists:term_courses,id'],
@@ -147,7 +148,7 @@ class StudentPlanController extends Controller
         }
 
         // a student can never change another student's program map
-        abort_if((int) $plan->student !== $studentId, 403);
+        Gate::authorize('delete', $plan);
 
         $courseId = (int) Term_Course::whereKey($plan->class)->value('course');
 

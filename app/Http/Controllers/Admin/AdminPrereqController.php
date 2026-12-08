@@ -10,11 +10,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class AdminPrereqController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(): View
     {
+        $this->authorize('viewAny', Course_Prerequisite::class);
+
         $prereqs = Course_Prerequisite::with([
             'courseDetails',
             'prerequisiteDetails',
@@ -27,6 +32,8 @@ class AdminPrereqController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Course_Prerequisite::class);
+
         $courses = Course::orderBy('courseNumber')->get();
         $selectedPrereqs = [];
 
@@ -38,6 +45,8 @@ class AdminPrereqController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Course_Prerequisite::class);
+
         $validated = $request->validate([
             'course' => [
                 'required',
@@ -74,6 +83,8 @@ class AdminPrereqController extends Controller
 
     public function edit(Course_Prerequisite $prereq): View
     {
+        $this->authorize('update', $prereq);
+
         $courses = Course::orderBy('courseNumber')->get();
 
         $selectedPrereqs = Course_Prerequisite::where(
@@ -91,10 +102,9 @@ class AdminPrereqController extends Controller
         ));
     }
 
-    public function update(
-        Request $request,
-        Course_Prerequisite $prereq
-    ): RedirectResponse {
+    public function update(Request $request,Course_Prerequisite $prereq): RedirectResponse 
+    {
+        $this->authorize('update', $prereq);
         $validated = $request->validate([
             'prereqs' => [
                 'required',
@@ -129,6 +139,7 @@ class AdminPrereqController extends Controller
 
     public function destroy(Course_Prerequisite $prereq): RedirectResponse
     {
+        $this->authorize('delete', $prereq);
         $prereq->delete();
 
         return redirect()

@@ -7,11 +7,16 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class AdminStudentController extends Controller
 {
+    use AuthorizesRequests;
+    
     public function index(): View
     {
+        $this->authorize('viewAny', User::class);
+
         $students = User::where('role', 'student')
             ->with('advisor')
             ->orderBy('name')
@@ -26,6 +31,8 @@ class AdminStudentController extends Controller
 
     public function updateAdvisor(Request $request, User $student): RedirectResponse
     {
+        $this->authorize('assignAdvisor', $student);
+
         abort_unless($student->role === 'student', 404);
 
         $validated = $request->validate([

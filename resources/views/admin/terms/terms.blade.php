@@ -22,7 +22,7 @@
                     @foreach ($terms as $term)
                         <tr>
                             <td>{{ $term->id }}</td>
-                            <td>{{ $term->quarterYear }}</td>
+                            <td>{{ $term->quarter }} {{ $term->year }}</td>
                             <td>{{ $term->course_count }}</td>
                             <td>
                                 <a href="{{ route('admin.terms.edit', $term) }}" class="button-links">
@@ -37,29 +37,6 @@
                                 </a>
                             </td>
                         </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach ($terms as $term)
-                            <tr>
-                                <td>{{ $term->id }}</td>
-                                <td>{{ $term->quarter }} {{ $term->year }}</td>
-                                <td>{{ $term->course_count }}</td>
-                                <td>
-                                    <a href="{{ route('admin.terms.edit', $term) }}" class="button-links">
-                                        Edit
-                                    </a>
-
-                                    <x-delete-form :action="route('admin.terms.destroy', $term)"
-                                        message="Are you sure you want to delete this term?" title="Delete Term" />
-                                        
-                                    <a href="{{ route('admin.terms.details', $term) }}" class="button-links">
-                                        View Term Details
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
                     @endforeach
                 </x-table>
 

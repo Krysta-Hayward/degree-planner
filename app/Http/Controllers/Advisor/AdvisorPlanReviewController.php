@@ -148,8 +148,12 @@ class AdvisorPlanReviewController extends Controller
             'body' => $validated['body'],
         ]);
 
+        // Reopen the panel the comment came from (a quarter's term id, or "general")
+        $panel = $validated['quarter'] ?? 'general';
+
         return redirect()
-            ->route('advisor.plans.show', $programMap)
-            ->with('success', 'Comment added.');
+            ->to(route('advisor.plans.show', $programMap).'#panel-'.$panel)
+            ->with('success', 'Comment posted.')
+            ->with('openPanel', (string) $panel);
     }
 }

@@ -31,7 +31,7 @@
             @endforelse
         @empty
             <tr>
-                <td colspan="4">No required courses found.</td>
+                <td colspan="5">No required courses found.</td>
             </tr>
         @endforelse
     </x-table>

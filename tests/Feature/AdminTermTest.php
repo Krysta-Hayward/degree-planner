@@ -177,3 +177,14 @@ test('an admin can delete a term', function () {
     expect(Term::where('id', $term)->exists())
         ->toBeFalse();
 });
+
+test('the edit term form is filled in with the current quarter and year', function () {
+    $course = termTestCourse('TERM 201');
+    $term = termTestCreateTerm($course, 'Winter 2027');
+
+    $this->actingAs(termTestUser('admin'))
+        ->get("/admin/terms/{$term}/edit")
+        ->assertOk()
+        ->assertSee('Edit Winter 2027 Term')
+        ->assertSee('value="Winter 2027"', false);
+});

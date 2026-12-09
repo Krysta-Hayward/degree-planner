@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Program;
-use App\Models\Course;
 
 class PublicProgramController extends Controller
 {
@@ -17,13 +16,11 @@ class PublicProgramController extends Controller
         return view('public.programs', compact('programGroups'));
     }
 
-    public function show(Program $program, Course $course)
+    public function show(Program $program)
     {
         $programRows = Program::with('courses.terms.termDetails')
             ->where('name', $program->name)
             ->get();
-
-        $course->load('terms.termDetails', 'prerequisiteCourses');
 
         return view('public.program-details', compact('program', 'programRows'));
     }

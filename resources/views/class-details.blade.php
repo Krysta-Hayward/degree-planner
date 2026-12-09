@@ -26,35 +26,41 @@
                         <h3>Course Information</h3>
 
                         <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Description']">
-                                    <td>{{ $course->courseNumber }}</td>
-                                    <td>{{ $course->name }}</td>
-                                    <td>{{ $course->credits }}</td>
-                                    <td>
-                                        {{ $course->description ?: 'No description available.' }}
-                                    </td>
+                            <tr>
+                                <td>{{ $course->courseNumber }}</td>
+                                <td>{{ $course->name }}</td>
+                                <td>{{ $course->credits }}</td>
+                                <td>
+                                    {{ $course->description ?: 'No description available.' }}
+                                </td>
+                            </tr>
                         </x-table>
 
                         <h3>Class Availability</h3>
 
                         <x-table :headers="['Terms Available', 'Total Seats', 'Open Seats', 'Teacher']">
-                                    <td>
-                                        {{ count($terms) ? implode(', ', $terms) : 'Not Available' }}
-                                    </td>
-                                    <td>{{ $classroom->seats }}</td>
-                                    <td>{{ $classroom->seatsOpen }}</td>
-                                    <td>{{ $classroom->teacher ?? 'Not Assigned' }}</td>
+                            <tr>
+                                <td>
+                                    {{ count($terms) ? implode(', ', $terms) : 'Not Available' }}
+                                </td>
+                                <td>{{ $classroom->seats }}</td>
+                                <td>{{ $classroom->seatsOpen }}</td>
+                                <td>{{ $classroom->teacher ?? 'Not Assigned' }}</td>
+                            </tr>
                         </x-table>
 
                         <h3>Class Schedule</h3>
 
                         <x-table :headers="['Class Time']">
-                                    <td>
-                                        @if ($classroom->timeStart && $classroom->timeEnd)
-                                            {{ \App\Support\ClassTime::range($classroom->timeStart, $classroom->timeEnd) }}
-                                        @else
-                                            Not Scheduled
-                                        @endif
-                                    </td>
+                            <tr>
+                                <td>
+                                    @if ($classroom->timeStart && $classroom->timeEnd)
+                                        {{ \App\Support\ClassTime::range($classroom->timeStart, $classroom->timeEnd) }}
+                                    @else
+                                        Not Scheduled
+                                    @endif
+                                </td>
+                            </tr>
                         </x-table>
 
                         @auth

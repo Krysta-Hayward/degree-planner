@@ -92,7 +92,7 @@ class PlanRules
         $dependentQuarters = DB::table('plans')
             ->join('term_courses', 'plans.class', '=', 'term_courses.id')
             ->join('terms', 'term_courses.term', '=', 'terms.id')
-            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'term_course.course')
+            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'term_courses.course')
             ->where('plans.student', $studentId)
             ->where('course_prerequisites.prereq', $courseId)
             ->selectRaw("terms.quarter || ' ' || terms.year as quarterYear")

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TermRequest;
 use App\Models\Course;
 use App\Models\Term;
 use App\Models\Term_Course;
 use App\Support\Quarter;
-use App\Http\Requests\TermRequest;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -91,7 +91,7 @@ class AdminTermController extends Controller
 
         $selectedCourses = $term->courses()
             ->pluck('course')
-            ->map(fn($id) => (string) $id)
+            ->map(fn ($id) => (string) $id)
             ->toArray();
 
         return view('admin.terms.terms-edit', compact(
@@ -109,7 +109,7 @@ class AdminTermController extends Controller
 
         [$quarter, $year] = explode(' ', $validated['quarterYear']);
 
-        $selectedCourses = collect($validated['courses'])->map(fn($id) => (int) $id);
+        $selectedCourses = collect($validated['courses'])->map(fn ($id) => (int) $id);
 
         $existingAssociations = $term->courses;
         $removedAssociations = $existingAssociations->whereNotIn('course', $selectedCourses);

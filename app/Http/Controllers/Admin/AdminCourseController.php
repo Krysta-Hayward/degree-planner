@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CourseRequest;
 use App\Models\Course;
 use App\Models\Term;
-use App\Http\Requests\CourseRequest;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +79,7 @@ class AdminCourseController extends Controller
             'selectedQuarterYears' => $course->terms()
                 ->with('termDetails')
                 ->get()
-                ->map(fn($termCourse) => $termCourse->termDetails->quarter . ' ' . $termCourse->termDetails->year)
+                ->map(fn ($termCourse) => $termCourse->termDetails->quarter.' '.$termCourse->termDetails->year)
                 ->unique()
                 ->values()
                 ->all(),
@@ -133,7 +133,7 @@ class AdminCourseController extends Controller
                 $isUsed = $termCourse->plans()->exists();
 
                 if ($isUsed) {
-                    $preservedTerms[] = $term->quarter . ' ' . $term->year;
+                    $preservedTerms[] = $term->quarter.' '.$term->year;
                 } else {
                     $termCourse->delete();
                 }
@@ -196,5 +196,4 @@ class AdminCourseController extends Controller
             ->route('admin.courses.index')
             ->with('success', 'Course deleted successfully.');
     }
-
 }

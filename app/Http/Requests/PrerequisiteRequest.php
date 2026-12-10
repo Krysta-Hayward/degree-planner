@@ -38,7 +38,7 @@ class PrerequisiteRequest extends FormRequest
             ],
         ];
 
-        if (!$prereq) {
+        if (! $prereq) {
             $rules['course'] = [
                 'required',
                 'integer',

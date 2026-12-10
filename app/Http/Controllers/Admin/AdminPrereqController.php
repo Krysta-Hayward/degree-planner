@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PrerequisiteRequest;
 use App\Models\Course;
 use App\Models\Course_Prerequisite;
-use App\Http\Requests\PrerequisiteRequest;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AdminPrereqController extends Controller
 {
@@ -85,12 +83,12 @@ class AdminPrereqController extends Controller
         ));
     }
 
-    public function update(PrerequisiteRequest $request,Course_Prerequisite $prereq): RedirectResponse 
+    public function update(PrerequisiteRequest $request, Course_Prerequisite $prereq): RedirectResponse
     {
         $this->authorize('update', $prereq);
 
         $validated = $request->validated();
-        
+
         DB::transaction(function () use ($validated, $prereq) {
             // Replace the prerequisite list for this course.
             Course_Prerequisite::where('course', $prereq->course)->delete();

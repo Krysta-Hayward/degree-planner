@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Middleware\StudentMiddleware;
 use App\Http\Controllers\Student\StudentDashboardController;
 use App\Http\Controllers\Student\StudentEnrollController;
 use App\Http\Controllers\Student\StudentHistoryController;
 use App\Http\Controllers\Student\StudentPlanController;
 use App\Http\Controllers\Student\StudentProgramController;
+use App\Http\Middleware\StudentMiddleware;
 use Illuminate\Support\Facades\Route;
 
 // Student pages. Every route only ever works on the logged in student's own data.
@@ -31,7 +31,6 @@ Route::middleware(['auth', StudentMiddleware::class])
         Route::patch('/plan/{plan}', [StudentPlanController::class, 'update'])->name('plan.move');
         // Removes course from program map
         Route::delete('/plan/{plan}', [StudentPlanController::class, 'destroy'])->name('plan.remove');
-        
 
         // Completed Courses
         // Record a completed course with its grade

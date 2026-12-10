@@ -102,7 +102,8 @@ test('an admin can create a term', function () {
         ->first();
 
     expect($term)->not->toBeNull()
-        ->and($term->courses()->where('course', $course)->exists())->toBeTrue();});
+        ->and($term->courses()->where('course', $course)->exists())->toBeTrue();
+});
 
 test('a term requires a quarter year and a course', function () {
     $this->actingAs(termTestUser('admin'))
@@ -162,7 +163,7 @@ test('only admins can edit a term', function (string $role) {
 
     expect($unchangedTerm->quarter)->toBe('Fall')
         ->and($unchangedTerm->year)->toBe(2026);
-        
+
 })->with(['student', 'advisor']);
 
 test('an admin can delete a term', function () {

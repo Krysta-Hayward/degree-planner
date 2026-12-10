@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class PlanRules
 {
     public const LOCKED_MESSAGE = 'Your program map is under review or approved and can\'t be changed.';
-    
+
     // A submitted or approved program map can't be changed.
     public static function isLocked(int $studentId): bool
     {

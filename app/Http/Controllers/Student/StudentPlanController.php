@@ -10,8 +10,8 @@ use App\Models\Term_Course;
 use App\Services\PlanRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class StudentPlanController extends Controller
 {
@@ -112,7 +112,7 @@ class StudentPlanController extends Controller
                 ->withErrors(['term' => 'You can only move a course to another quarter it is offered.']);
         }
 
-        $newQuarter = $newTermCourse->termDetails->quarter . ' ' . $newTermCourse->termDetails->year;
+        $newQuarter = $newTermCourse->termDetails->quarter.' '.$newTermCourse->termDetails->year;
 
         // This course's planned prerequisites must still come before its new quarter
         $prereqQuarter = PlanRules::prerequisiteNotBefore($studentId, $currentCourse, $newQuarter);

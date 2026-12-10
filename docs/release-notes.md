@@ -43,8 +43,6 @@ Hardening and cleanup before release:
 These are things we know about and didn't fix in this release.
 
 - **One test fails on a seeded database.** "a student with no program still sees the course catalog" fails if the database already has more than 10 courses, because the catalog is paginated and the test's course lands on page two. It passes on a fresh database, and CI uses one. To run the full suite cleanly, run `php artisan migrate:fresh` first.
-- **Terms are stored once per course.** Each term row pairs a quarter with one course, so a quarter like Fall 2027 shows up many times and the term count looks inflated. A better design is one row per term with a link table to courses.
-- **Terms sort alphabetically, not by date.** The available terms list isn't in calendar order.
 - **Advisor counts can disagree.** The admin dashboard and the Advisors page count advisors in slightly different ways, so the numbers don't always match.
 - **Admin pages use a different header and navigation than the rest of the site.** An admin sees both on the same page. A consolidated layout is planned.
 - **Students enter their own completed courses and grades.** Nothing checks them, and they count toward degree progress.

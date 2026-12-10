@@ -20,15 +20,6 @@ class PublicTermController extends Controller
             ->orderByRaw(Quarter::orderBySql())
             ->paginate(10);
 
-        $terms->getCollection()->transform(function ($term) {
-            $term->setAttribute(
-                'quarterYear',
-                ucfirst($term->quarter) . ' ' . $term->year
-            );
-
-            return $term;
-        });
-
         return view('public.terms', compact('terms'));
     }
 

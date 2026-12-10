@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Term;
 use App\Models\Term_Course;
 use App\Support\Quarter;
+use App\Http\Requests\TermRequest;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,17 +59,11 @@ class AdminTermController extends Controller
         return view('admin.terms.terms-create', compact('courses'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(TermRequest $request): RedirectResponse
     {
         $this->authorize('create', Term::class);
 
-        $validated = $request->validate(
-            [
-                'quarterYear' => ['required', 'string', 'regex:/^(Winter|Spring|Summer|Fall) [0-9]{4}$/'],
-                'courses' => ['required', 'array', 'min:1'],
-                'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
-            ]
-        );
+        $validated = $request->validated();
 
         [$quarter, $year] = explode(' ', $validated['quarterYear']);
 
@@ -107,17 +102,11 @@ class AdminTermController extends Controller
         ));
     }
 
-    public function update(Request $request, Term $term): RedirectResponse
+    public function update(TermRequest $request, Term $term): RedirectResponse
     {
         $this->authorize('update', $term);
 
-        $validated = $request->validate(
-            [
-                'quarterYear' => ['required', 'string', 'regex:/^(Winter|Spring|Summer|Fall) [0-9]{4}$/'],
-                'courses' => ['required', 'array', 'min:1'],
-                'courses.*' => ['required', 'integer', 'distinct', 'exists:courses,id'],
-            ]
-        );
+        $validated = $request->validated();
 
         [$quarter, $year] = explode(' ', $validated['quarterYear']);
 

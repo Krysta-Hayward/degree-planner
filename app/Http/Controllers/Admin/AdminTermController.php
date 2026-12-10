@@ -10,7 +10,6 @@ use App\Support\Quarter;
 use App\Http\Requests\TermRequest;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AdminTermController extends Controller

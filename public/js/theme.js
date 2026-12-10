@@ -2,7 +2,7 @@
 // The saved choice ("light" or "dark") lives in localStorage. With no saved
 // choice, the page follows the operating system setting through CSS.
 (function () {
-    var KEY = 'theme';
+    var KEY = "theme";
     var root = document.documentElement;
 
     function savedTheme() {
@@ -14,19 +14,20 @@
     }
 
     function currentTheme() {
-        var saved = root.getAttribute('data-theme');
-        if (saved === 'light' || saved === 'dark') {
+        var saved = root.getAttribute("data-theme");
+        if (saved === "light" || saved === "dark") {
             return saved;
         }
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
     }
 
     function updateButtons() {
         var isDark = currentTheme() === "dark";
 
         document.querySelectorAll(".theme-toggle").forEach(function (button) {
-            button.innerHTML =
-                (isDark ? "☀️ Light Mode" : "🌙 Dark Mode");
+            button.innerHTML = isDark ? "☀️" : "🌙";
 
             button.setAttribute(
                 "aria-label",
@@ -37,17 +38,17 @@
     }
 
     var initial = savedTheme();
-    if (initial === 'light' || initial === 'dark') {
-        root.setAttribute('data-theme', initial);
+    if (initial === "light" || initial === "dark") {
+        root.setAttribute("data-theme", initial);
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener("DOMContentLoaded", function () {
         updateButtons();
 
-        document.querySelectorAll('.theme-toggle').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var next = currentTheme() === 'dark' ? 'light' : 'dark';
-                root.setAttribute('data-theme', next);
+        document.querySelectorAll(".theme-toggle").forEach(function (button) {
+            button.addEventListener("click", function () {
+                var next = currentTheme() === "dark" ? "light" : "dark";
+                root.setAttribute("data-theme", next);
                 try {
                     localStorage.setItem(KEY, next);
                 } catch (e) {
@@ -57,6 +58,8 @@
             });
         });
 
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateButtons);
+        window
+            .matchMedia("(prefers-color-scheme: dark)")
+            .addEventListener("change", updateButtons);
     });
 })();

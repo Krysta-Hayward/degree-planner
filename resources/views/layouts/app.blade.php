@@ -8,54 +8,19 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     <link rel="stylesheet" href="{{ asset('css/student.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/nav.css') }}?v={{ filemtime(public_path('css/nav.css')) }}">
     <script src="{{ asset('js/theme.js') }}"></script>
 </head>
 
 <body>
-    <header class="site-header">
-        @include('partials.app-logo')
-        <nav>
-            <a href="/" class="button-links">Home</a>
-            <a href="/programs" class="button-links">Programs</a>
-            <a href="/courses" class="button-links">Courses</a>
-            <a href="/terms" class="button-links">Terms</a>
-            <a href="/prerequisites" class="button-links">Prerequisites</a>
+    <!-- Header: slim header for admin and advisor pages, browse header everywhere else -->
+    @hasSection('slimHeader')
+        @include('partials.header-admin')
+    @else
+        @include('partials.header-browse')
+    @endif
 
-            @auth
-                <a href="{{ route('classes') }}" class="button-links">Classes</a>
-                @if (auth()->user()->role === 'admin')
-                    <a href="{{ route('admin.dashboard') }}" class="button-links">Admin Dashboard</a>
-                    <a href="{{ route('admin.data') }}" class="button-links">Database Overview</a>
-                @elseif (auth()->user()->role === 'advisor')
-                    <a href="{{ route('advisor.dashboard') }}" class="button-links">Advisor Dashboard</a>
-                @elseif (auth()->user()->role === 'student')
-                    <a href="{{ route('student.dashboard') }}" class="button-links">My Degree Plan</a>
-                @endif
-
-                <form method="POST" action="{{ route('logout') }}" style="display: inline;">
-                    @csrf
-                    <button class="button-links" type="submit">Log Out</button>
-                </form>
-
-                <span class="site-header-logged-in">
-                    {{ Auth::user()->name }}
-                    <span class="user-role">
-                        ({{ ucfirst(Auth::user()->role) }})
-                    </span>
-                </span>
-
-            @else
-                <a href="{{ route('login') }}" class="button-links">Log In</a>
-            @endauth
-        </nav>
-        <div>
-            <button class="dark-light-mode-toggle theme-toggle" type="button" aria-pressed="false">
-                💡 Dark Mode
-            </button>
-        </div>
-    </header>
-
-    <main>
+    <main class="@hasSection('slimHeader') main--admin @endif">
         @yield('content')
     </main>
     <script>

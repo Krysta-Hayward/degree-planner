@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Support\GradeScale;
-use App\Models\Term;
 use App\Models\History;
+use App\Models\Term;
+use App\Support\GradeScale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class StudentHistoryController extends Controller
 {
@@ -40,7 +40,7 @@ class StudentHistoryController extends Controller
         $completed = $data['season'].' '.$data['year'];
 
         // The term this course was offered in that quarter
-       $term = Term::firstOrCreate([
+        $term = Term::firstOrCreate([
             'quarter' => $data['season'],
             'year' => $data['year'],
         ]);
@@ -51,7 +51,7 @@ class StudentHistoryController extends Controller
         }
 
         // The same course can't be recorded twice for the same quarter
-       $alreadyRecorded = DB::table('histories')
+        $alreadyRecorded = DB::table('histories')
             ->where('student', $user->id)
             ->where('course', $data['course'])
             ->where('term', $term->id)
@@ -75,7 +75,7 @@ class StudentHistoryController extends Controller
         return $this->toTop()->with('status', 'Completed course recorded.');
     }
 
-    // Remove a completed course the student recorded 
+    // Remove a completed course the student recorded
     public function destroy(Request $request, History $history): RedirectResponse
     {
         // Only students who recorded it can remove it.

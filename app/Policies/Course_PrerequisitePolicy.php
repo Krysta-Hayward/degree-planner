@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Course_Prerequisite;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class Course_PrerequisitePolicy
 {

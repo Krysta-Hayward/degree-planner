@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PrerequisiteRequest;
 use App\Models\Course;
 use App\Models\Course_Prerequisite;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AdminPrereqController extends Controller
 {
@@ -43,29 +42,11 @@ class AdminPrereqController extends Controller
         ));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(PrerequisiteRequest $request): RedirectResponse
     {
         $this->authorize('create', Course_Prerequisite::class);
 
-        $validated = $request->validate([
-            'course' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-            ],
-            'prereqs' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-            'prereqs.*' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-                'distinct',
-                Rule::notIn([$request->input('course')]),
-            ],
-        ]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated) {
             foreach ($validated['prereqs'] as $prereq) {
@@ -102,23 +83,11 @@ class AdminPrereqController extends Controller
         ));
     }
 
-    public function update(Request $request,Course_Prerequisite $prereq): RedirectResponse 
+    public function update(PrerequisiteRequest $request, Course_Prerequisite $prereq): RedirectResponse
     {
         $this->authorize('update', $prereq);
-        $validated = $request->validate([
-            'prereqs' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-            'prereqs.*' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-                'distinct',
-                Rule::notIn([$prereq->course]),
-            ],
-        ]);
+
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $prereq) {
             // Replace the prerequisite list for this course.

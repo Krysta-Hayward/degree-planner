@@ -4,22 +4,21 @@ namespace App\Services;
 
 use Illuminate\Support\Collection;
 
-
 /**
-* Each required courses status and credits completed toward a program
-*/
+ * Each required courses status and credits completed toward a program
+ */
 class DegreeProgress
 {
     // Returns progressm requiredCredits, compledetdCredits and creditPercentage
     public static function calculate(Collection $requirements, array $passedCourseIds, array $plannedCourseIds): array
     {
-        //Each required course: met, in progress or not started
+        // Each required course: met, in progress or not started
         $progress = $requirements->map(function ($course) use ($passedCourseIds, $plannedCourseIds) {
-            if(in_array($course->id, $passedCourseIds)){
+            if (in_array($course->id, $passedCourseIds)) {
                 $course->status = 'met';
-            } elseif(in_array($course->id, $plannedCourseIds)){
+            } elseif (in_array($course->id, $plannedCourseIds)) {
                 $course->status = 'in_progress';
-            }else {
+            } else {
                 $course->status = 'not_started';
             }
 

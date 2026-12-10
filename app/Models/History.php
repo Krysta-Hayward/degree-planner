@@ -21,8 +21,8 @@ class History extends Model
         return $this->belongsTo(User::class, 'student');
     }
 
-    public function termDetails() {
+    public function termDetails()
+    {
         return $this->belongsTo(Term::class, 'term');
     }
-    
 }

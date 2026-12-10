@@ -65,8 +65,8 @@ class StudentDashboardController extends Controller
 
         if ($user->program) {
             $requiredIds = Program::find($user->program)
-            ?->courses()
-            ->pluck('courses.id') ?? collect();
+                ?->courses()
+                ->pluck('courses.id') ?? collect();
 
             $requirements = $allCourses->whereIn('id', $requiredIds)->values();
         }

@@ -18,7 +18,7 @@ function makeUser(string $role, string $email, ?string $program = null): User
     $programId = $program
         ? Program::firstOrCreate(['name' => $program])->id
         : null;
-        
+
     $user = new User([
         'name' => ucfirst($role).' Test',
         'email' => $email,
@@ -199,7 +199,7 @@ test('a student with no program still sees the course catalog', function () {
     makeCourse('CATA 101', 'Catalog Course');
 
     $this->actingAs(makeUser('student', 'student-test@example.com'))
-        ->get('/student?page=' . (int) ceil(
+        ->get('/student?page='.(int) ceil(
             (Course::where('courseNumber', '<=', 'CATA 101')->count()) / 10
         ))
         ->assertOk()

@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CourseRequest;
 use App\Models\Course;
 use App\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminCourseController extends Controller
@@ -32,36 +31,16 @@ class AdminCourseController extends Controller
         $this->authorize('create', Course::class);
 
         return view('admin.courses.courses-create', [
-            'availableQuarterYears' => $this->availableQuarterYears(),
+            'availableQuarterYears' => CourseRequest::availableQuarterYears(),
             'selectedQuarterYears' => [],
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(CourseRequest $request): RedirectResponse
     {
         $this->authorize('create', Course::class);
 
-        $validated = $request->validate(
-            [
-                'courseNumber' => [
-                    'required',
-                    'string',
-                    'regex:/^(?:[A-Z]{3} [0-9]{3}|[A-Z]{4}&[0-9]{3})$/',
-                    'unique:courses,courseNumber',
-                ],
-                'name' => ['required', 'string', 'max:255'],
-                'credits' => ['required', 'numeric', 'min:0', 'max:5'],
-                'description' => ['nullable', 'string', 'max:2000'],
-                'quarterYears' => ['nullable', 'array'],
-                'quarterYears.*' => [
-                    'string',
-                    Rule::in($this->availableQuarterYears()),
-                ],
-            ],
-            [
-                'courseNumber.regex' => 'Course number must be in the format AAA 123 or AAA&123 (e.g., CIS 272 or CMST&210).',
-            ]
-        );
+        $validated = $request->validated();
 
         $selectedTerms = $validated['quarterYears'] ?? [];
 
@@ -96,42 +75,22 @@ class AdminCourseController extends Controller
 
         return view('admin.courses.courses-edit', [
             'course' => $course,
-            'availableQuarterYears' => $this->availableQuarterYears(),
+            'availableQuarterYears' => CourseRequest::availableQuarterYears(),
             'selectedQuarterYears' => $course->terms()
                 ->with('termDetails')
                 ->get()
-                ->map(fn($termCourse) => $termCourse->termDetails->quarter . ' ' . $termCourse->termDetails->year)
+                ->map(fn ($termCourse) => $termCourse->termDetails->quarter.' '.$termCourse->termDetails->year)
                 ->unique()
                 ->values()
                 ->all(),
         ]);
     }
 
-    public function update(Request $request, Course $course): RedirectResponse
+    public function update(CourseRequest $request, Course $course): RedirectResponse
     {
         $this->authorize('update', $course);
 
-        $validated = $request->validate(
-            [
-                'courseNumber' => [
-                    'required',
-                    'string',
-                    'regex:/^(?:[A-Z]{3} [0-9]{3}|[A-Z]{4}&[0-9]{3})$/',
-                    'unique:courses,courseNumber,'.$course->id,
-                ],
-                'name' => ['required', 'string', 'max:255'],
-                'credits' => ['required', 'numeric', 'min:0', 'max:5'],
-                'description' => ['nullable', 'string', 'max:2000'],
-                'quarterYears' => ['nullable', 'array'],
-                'quarterYears.*' => [
-                    'string',
-                    Rule::in($this->availableQuarterYears()),
-                ],
-            ],
-            [
-                'courseNumber.regex' => 'Course number must be in the format AAA 123 or AAA&123 (e.g., CIS 272 or CMST&210).',
-            ]
-        );
+        $validated = $request->validated();
 
         $selectedTerms = array_unique($validated['quarterYears'] ?? []);
 
@@ -167,14 +126,14 @@ class AdminCourseController extends Controller
             foreach ($existingTerms as $termCourse) {
                 $term = $termCourse->termDetails;
 
-                if (in_array($term->id, $selectedTerms)) {
+                if (in_array($term->id, $selectedTermIds)) {
                     continue;
                 }
 
                 $isUsed = $termCourse->plans()->exists();
 
                 if ($isUsed) {
-                    $preservedTerms[] = $term->quarter . ' ' . $term->year;
+                    $preservedTerms[] = $term->quarter.' '.$term->year;
                 } else {
                     $termCourse->delete();
                 }
@@ -236,21 +195,5 @@ class AdminCourseController extends Controller
         return redirect()
             ->route('admin.courses.index')
             ->with('success', 'Course deleted successfully.');
-    }
-
-    private function availableQuarterYears(): array
-    {
-        $seasons = ['Winter', 'Spring', 'Summer', 'Fall'];
-        $years = range((int) date('Y'), (int) date('Y') + 4);
-
-        $options = [];
-
-        foreach ($years as $year) {
-            foreach ($seasons as $season) {
-                $options[] = "$season $year";
-            }
-        }
-
-        return $options;
     }
 }

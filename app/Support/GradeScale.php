@@ -21,7 +21,7 @@ class GradeScale
         67 => 'D+', 60 => 'D',
         0 => 'F',
     ];
-   
+
     // Passing grade
     public const PASSING = 2.0;
 
@@ -41,12 +41,11 @@ class GradeScale
     public static function letterFromPercentage(float $percentage): string
     {
         foreach (self::PERCENT_TO_LETTER as $minimum => $letter) {
-            if($percentage >= $minimum){
+            if ($percentage >= $minimum) {
                 return $letter;
             }
         }
 
         return 'F';
     }
-
 }

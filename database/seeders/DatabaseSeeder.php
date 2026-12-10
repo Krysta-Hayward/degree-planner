@@ -47,7 +47,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-                // extra fake users so the lists have enough rows to page through
+        // extra fake users so the lists have enough rows to page through
         // factory users are students unless you pick a role
         User::factory(100)->create();
         User::factory(5)->advisor()->create();

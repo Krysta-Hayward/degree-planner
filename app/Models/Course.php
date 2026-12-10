@@ -11,7 +11,8 @@ class Course extends Model
 
     protected $fillable = ['courseNumber', 'name', 'credits', 'description'];
 
-    public function programs() {
+    public function programs()
+    {
         return $this->belongsToMany(Program::class, 'program_courses', 'course', 'program');
     }
 

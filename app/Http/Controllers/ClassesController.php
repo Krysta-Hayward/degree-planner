@@ -29,11 +29,11 @@ class ClassesController extends Controller
         $availableTerms = Term_Course::with('termDetails')
             ->where('course', $classroom->course)
             ->get()
-            ->filter(fn($offering) => $offering->termDetails)
+            ->filter(fn ($offering) => $offering->termDetails)
             ->sortBy(function ($offering) {
                 $term = $offering->termDetails;
 
-                return Quarter::order($term->quarter . $term->year);
+                return Quarter::order($term->quarter.$term->year);
             })
             ->values()
             ->map(function ($offering) {
@@ -41,7 +41,7 @@ class ClassesController extends Controller
 
                 $offering->setAttribute(
                     'quarterYear',
-                    ucfirst($term->quarter) . ' ' . $term->year
+                    ucfirst($term->quarter).' '.$term->year
                 );
 
                 return $offering;

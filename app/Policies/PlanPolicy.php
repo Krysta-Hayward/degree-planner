@@ -4,12 +4,10 @@ namespace App\Policies;
 
 use App\Models\Plan;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 /**
  * Who can change a course on a program map
  */
-
 class PlanPolicy
 {
     /**

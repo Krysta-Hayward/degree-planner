@@ -53,7 +53,7 @@ class AdminProgramController extends Controller
             ->values();
 
         $groups = $courses->groupBy(
-            fn($course) => $course->pivot->requirement_group
+            fn ($course) => $course->pivot->requirement_group
         )->sortKeys();
 
         $totalCredits = $courses->sum('credits');
@@ -124,11 +124,10 @@ class AdminProgramController extends Controller
             ->firstOrFail();
 
         $current = $program->courses->mapWithKeys(
-            fn($course) => [
+            fn ($course) => [
                 $course->id => $course->pivot->requirement_group,
             ]
         );
-
 
         return view('admin.programs.programs-edit', [
             'programName' => $programName,
@@ -234,7 +233,7 @@ class AdminProgramController extends Controller
     private function courseSyncData(array $selectedCourses): array
     {
         return collect($selectedCourses)
-            ->mapWithKeys(fn($group, $courseId) => [
+            ->mapWithKeys(fn ($group, $courseId) => [
                 $courseId => ['requirement_group' => $group],
             ])
             ->all();

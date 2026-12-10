@@ -41,18 +41,18 @@ class AdvisorPlanReviewController extends Controller
             ->get();
 
         $termIds = $studentPlans
-            ->filter(fn($plan) => $plan->term?->termDetails)
+            ->filter(fn ($plan) => $plan->term?->termDetails)
             ->mapWithKeys(function ($plan) {
                 $term = $plan->term->termDetails;
 
                 return [
-                    ucfirst($term->quarter) . ' ' . $term->year => $term->id,
+                    ucfirst($term->quarter).' '.$term->year => $term->id,
                 ];
             });
 
         $courses = $studentPlans
-            ->filter(fn($plan) => $plan->term?->courseDetails && $plan->term?->termDetails)
-            ->groupBy(fn($plan) => ucfirst($plan->term->termDetails->quarter) . ' ' . $plan->term->termDetails->year)
+            ->filter(fn ($plan) => $plan->term?->courseDetails && $plan->term?->termDetails)
+            ->groupBy(fn ($plan) => ucfirst($plan->term->termDetails->quarter).' '.$plan->term->termDetails->year)
             ->map(
                 fn ($plans) => $plans
                     ->map(fn ($plan) => $plan->term->courseDetails)
@@ -62,9 +62,9 @@ class AdvisorPlanReviewController extends Controller
             ->sortBy(fn ($quarterCourses, $quarter) => Quarter::order($quarter));
 
         $planned = $studentPlans
-            ->filter(fn($plan) => $plan->term?->termDetails)
-            ->mapWithKeys(fn($plan) => [
-                $plan->term->course => ucfirst($plan->term->termDetails->quarter) . ' ' . $plan->term->termDetails->year,
+            ->filter(fn ($plan) => $plan->term?->termDetails)
+            ->mapWithKeys(fn ($plan) => [
+                $plan->term->course => ucfirst($plan->term->termDetails->quarter).' '.$plan->term->termDetails->year,
             ]);
 
         $program = Program::with('courses')->find($student->program);

@@ -323,3 +323,50 @@ test('choosing a different program clears the program map but the same program k
     $this->actingAs($student)->post('/student/program', ['program' => 'Other Program']);
     expect(Plan::where('student', $student->id)->count())->toBe(0);
 });
+
+test('a student can move a planned class to another quarter it is offered', function () {
+    $course = makeCourse('MOVE 101');
+    $fall = makeTerm($course, 'Fall 2026');
+    $spring = makeTerm($course, 'Spring 2027');
+    makeProgram('Test Program', $course);
+    $student = makeUser('student', 'student-test@example.com', 'Test Program');
+    $plan = Plan::create([
+        'student' => $student->id,
+        'class' => $fall,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->actingAs($student)
+        ->patch("/student/plan/{$plan->id}", ['term' => $spring])
+        ->assertSessionHasNoErrors();
+
+    expect($plan->fresh()->class)->toBe($spring);
+});
+
+test('a prerequisite cannot be moved to or after the quarter of a class that needs it', function () {
+    $intro = makeCourse('PREQ 101', 'Intro Course');
+    $next = makeCourse('PREQ 201', 'Next Course');
+    $introFall = makeTerm($intro, 'Fall 2026');
+    $introSpring = makeTerm($intro, 'Spring 2027');
+    $nextWinter = makeTerm($next, 'Winter 2027');
+    makeProgram('Test Program', $intro);
+    makeProgram('Test Program', $next);
+    Course_Prerequisite::create([
+        'course' => $next,
+        'prereq' => $intro,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $student = makeUser('student', 'student-test@example.com', 'Test Program');
+
+    $this->actingAs($student)->post('/student/plan', ['term' => $introFall]);
+    $this->actingAs($student)->post('/student/plan', ['term' => $nextWinter]);
+    $introPlan = Plan::where('student', $student->id)->where('class', $introFall)->first();
+
+    $this->actingAs($student)
+        ->patch("/student/plan/{$introPlan->id}", ['term' => $introSpring])
+        ->assertSessionHasErrors('term');
+
+    expect($introPlan->fresh()->class)->toBe($introFall);
+});

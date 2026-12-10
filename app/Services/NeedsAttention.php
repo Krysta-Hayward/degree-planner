@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Program;
 use App\Models\ProgramMap;
 use App\Models\User;
+use App\Support\GradeScale;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class NeedsAttention
 {
@@ -14,23 +15,47 @@ class NeedsAttention
     {
         $students = User::findOrFail($advisorId)
             ->students()
-            ->with('plans.term.courseDetails.prerequisiteCourses')
             ->get();
 
-        // Required courses for each program
-        $requiredByProgram = Program::get(['name', 'course'])
-            ->groupBy('name')
-            ->map(fn ($rows) => $rows->pluck('course'));
+        $studentIds = $students->pluck('id');
+
+        // Each student's planned course IDs (plans.class → term_courses → course)
+        $plannedByStudent = DB::table('plans')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
+            ->whereIn('plans.student', $studentIds)
+            ->get(['plans.student', 'term_courses.course'])
+            ->groupBy('student')
+            ->map(fn ($rows) => $rows->pluck('course')->map(fn ($id) => (int) $id)->unique()->values());
+
+        // Each student's passed course IDs (2.0 or better), which count the same as planned
+        $passedByStudent = DB::table('histories')
+            ->whereIn('student', $studentIds)
+            ->where('gpa', '>=', GradeScale::PASSING)
+            ->get(['student', 'course'])
+            ->groupBy('student')
+            ->map(fn ($rows) => $rows->pluck('course')->map(fn ($id) => (int) $id)->unique()->values());
+
+        // Required courses for each program, by program ID
+        $requiredByProgram = DB::table('program_courses')
+            ->get(['program', 'course'])
+            ->groupBy('program')
+            ->map(fn ($rows) => $rows->pluck('course')->map(fn ($id) => (int) $id)->unique()->values());
+
+        // Each course's prerequisite IDs
+        $prereqsByCourse = DB::table('course_prerequisites')
+            ->get(['course', 'prereq'])
+            ->groupBy('course')
+            ->map(fn ($rows) => $rows->pluck('prereq')->map(fn ($id) => (int) $id));
 
         // Decide each student's reasons, in order
         $flagged = collect();
 
         foreach ($students as $student) {
             // Each student's planned course IDs
-            $planned = $student->plans
-                ->filter(fn ($plan) => $plan->term !== null)
-                ->map(fn ($plan) => (int) $plan->term->course)
-                ->values();
+            $planned = $plannedByStudent->get($student->id, collect());
+
+            // Planned or passed: both count toward prerequisites and requirements
+            $covered = $planned->merge($passedByStudent->get($student->id, collect()))->unique();
 
             // 1. No program: nothing else can be checked
             if (! $student->program) {
@@ -49,24 +74,18 @@ class NeedsAttention
             // 3. Problems with the plan itself
             $reasons = [];
 
-            $missingPrereq = $student->plans
-                ->filter(fn ($plan) => $plan->term?->courseDetails !== null)
-                ->contains(function ($plan) use ($planned) {
-                    return $plan->term->courseDetails->prerequisiteCourses
-                        ->contains(
-                            fn ($prerequisite) => ! $planned->contains(
-                                (int) $prerequisite->id
-                            )
-                        );
-                });
+            $missingPrereq = $planned->contains(function ($courseId) use ($prereqsByCourse, $covered) {
+                return $prereqsByCourse->get($courseId, collect())
+                    ->contains(fn ($prereqId) => ! $covered->contains($prereqId));
+            });
 
             if ($missingPrereq) {
                 $reasons[] = 'Missing a prerequisite';
             }
 
-            $required = $requiredByProgram[$student->program] ?? collect();
+            $required = $requiredByProgram->get((int) $student->program, collect());
 
-            if ($required->diff($planned)->isNotEmpty()) {
+            if ($required->diff($covered)->isNotEmpty()) {
                 $reasons[] = 'Missing required courses';
             }
 

@@ -68,7 +68,7 @@ class User extends Authenticatable
     public function plannedTerms(): BelongsToMany
     {
         return $this->belongsToMany(
-            Term::class,
+            Term_Course::class,
             'plans',
             'student',
             'class'

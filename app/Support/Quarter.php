@@ -6,10 +6,12 @@ class Quarter
 {
     /**
      * Turn a quarter like "winter2027" into a number that sorts by date (20271).
+     * Quarters go Winter, Spring, Summer, Fall inside a calendar year,
+     * so Fall 2026 comes before Winter 2027 and after Summer 2026.
      */
     public static function order(string $quarter): int
     {
-        $seasons = ['fall' => 1, 'winter' => 2, 'spring' => 3, 'summer' => 4];
+        $seasons = ['winter' => 1, 'spring' => 2, 'summer' => 3, 'fall' => 4];
 
         if (! preg_match('/^([a-z]+)\s*(\d{4})$/i', $quarter, $parts)) {
             return 0;
@@ -21,10 +23,10 @@ class Quarter
     public static function orderBySql(string $column = 'quarter'): string
     {
         return "CASE LOWER($column)
-            WHEN 'fall' THEN 1
-            WHEN 'winter' THEN 2
-            WHEN 'spring' THEN 3
-            WHEN 'summer' THEN 4
+            WHEN 'winter' THEN 1
+            WHEN 'spring' THEN 2
+            WHEN 'summer' THEN 3
+            WHEN 'fall' THEN 4
             ELSE 5
         END";
     }

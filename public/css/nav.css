@@ -1,6 +1,6 @@
-/* Nav colors */
+/* Nav colors not in the theme yet */
 :root {
-    --nav-accent: #527a58;   
+    --nav-accent: #527a58;          /* active link marker, brand icon */
     --nav-tag-bg: #dcf3e5;
     --nav-tag-text: #1a6a3c;
     --nav-header-height: 60px;
@@ -356,6 +356,13 @@
     min-width: 0;
 }
 
+/* Phone menu buttons and links: hidden on wider screens */
+.sidebar__toggle,
+.nav-toggle,
+.nav .nav__phone-only {
+    display: none;
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 800px) {
     .site-header__inner {
@@ -365,57 +372,381 @@
         row-gap: 6px;
     }
 
-    /* Main links drop to their own scrolling row */
-    .nav {
+    /* Slim header (admin and advisor): everything stays on one row */
+    .site-header__inner--slim {
+        flex-wrap: nowrap;
+        gap: 12px;
+        padding: 0 12px;
+    }
+
+    /* Browse header: brand, menu button and actions on one row */
+    .site-header .site-header__inner {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .nav-toggle {
+        order: 2;
+        margin-left: auto !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        margin: 0;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .nav-toggle:hover,
+    .site-header--open .nav-toggle {
+        background: var(--hover-bg);
+        color: var(--text);
+        transform: none;
+    }
+
+    .header-actions {
         order: 3;
+        margin-left: 0;
+    }
+
+    /* Main links: hidden until the button is tapped, then a list under the header row */
+    .nav {
+        order: 4;
+        display: none;
         width: 100%;
-        overflow-x: auto;
-        padding-bottom: 4px;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 8px;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+    }
+
+    .site-header .nav-toggle ~ .nav {
+        display: none !important;
+        align-items: stretch;
+        text-align: left;
+    }
+
+    .site-header.site-header--open .nav-toggle ~ .nav {
+        display: flex !important;
+    }
+
+    .site-header .nav a {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        box-sizing: border-box;
+    }
+
+    .nav a[aria-current="page"] {
+        box-shadow: inset 2px 0 0 var(--nav-accent);
     }
 
     .user-menu__name {
         display: none;
     }
 
-    /* Sidebar becomes a scrolling row above the content */
+    /* Sidebar becomes a menu button above the content */
     .admin-layout {
         grid-template-columns: 1fr;
         grid-template-rows: auto 1fr;
     }
 
     .sidebar {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        overflow-x: auto;
+        position: relative;
         padding: 8px 12px;
         border-right: 0;
         border-bottom: 1px solid var(--border);
     }
 
-    .sidebar__group {
-        display: flex;
-        gap: 2px;
+    .sidebar__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        margin: 0;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sidebar__toggle:hover,
+    .sidebar--open .sidebar__toggle {
+        background: var(--hover-bg);
+        color: var(--text);
+        transform: none;
+    }
+
+    .sidebar__icon {
+        flex: 0 0 auto;
+    }
+
+    /* The links: hidden until the button is tapped */
+    .sidebar__links {
+        display: none;
+        margin-top: 8px;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+    }
+
+    .sidebar .sidebar__links {
+        display: none !important;
+    }
+
+    .sidebar.sidebar--open .sidebar__links {
+        display: block !important;
     }
 
     .sidebar__group + .sidebar__group {
-        margin-top: 0;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
     }
 
     .sidebar__title {
-        display: none;
+        margin: 6px 10px 4px;
     }
 
     .sidebar a {
-        white-space: nowrap;
-    }
-
-    /* Active link: underline instead of the left bar */
-    .sidebar a[aria-current="page"] {
-        box-shadow: inset 0 -2px 0 var(--nav-accent);
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
     }
 
     .admin-main {
         padding: 20px 16px 40px;
+    }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 480px) {
+    /* Dashboard button in the browse header moves into the menu */
+    .header-actions .btn--ghost {
+        display: none;
+    }
+
+    .nav .nav__phone-only {
+        display: flex;
+    }
+
+    .site-header .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* View site: arrow only */
+    .view-site__text {
+        display: none;
+    }
+
+    .view-site {
+        width: 34px;
+        height: 34px;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+    }
+
+    .brand {
+        gap: 6px;
+        font-size: 15px;
+    }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 360px) {
+    .brand__name {
+        display: none;
+    }
+}
+
+/* =========================================
+   GREEN HEADER: the theme's --header-bg for every page
+   (light: #527a58, dark: #2a3830, both from app.css)
+========================================= */
+.site-header {
+    background: var(--header-bg);
+    color: #ffffff;
+    border-bottom-color: rgba(0, 0, 0, 0.15);
+}
+
+.site-header .brand,
+.site-header .brand:hover {
+    color: #ffffff;
+}
+
+.site-header .brand__tag {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.site-header .view-site {
+    color: #ffffff;
+}
+
+/* Main links */
+.site-header .nav a {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-header .nav a:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.site-header .nav a[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    box-shadow: inset 0 -2px 0 #ffffff;
+}
+
+/* Dashboard button, theme button and the user's name */
+.site-header .btn--ghost,
+.site-header .icon-btn {
+    background: transparent;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.site-header .btn--ghost:hover,
+.site-header .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.site-header .user-menu > summary {
+    color: #ffffff;
+}
+
+.site-header .user-menu > summary:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.site-header .avatar {
+    background: #ffffff;
+    color: #2f5236;
+}
+
+/* Log In button for guests */
+.site-header .btn--primary {
+    background: #ffffff;
+    color: #2f5236;
+    border-color: #ffffff;
+}
+
+.site-header .btn--primary:hover {
+    background: #e8f1ea;
+}
+
+/* Phone menu on the green header */
+@media (max-width: 800px) {
+    .site-header .nav-toggle,
+    .site-header .nav-toggle:hover,
+    .site-header.site-header--open .nav-toggle {
+        background: transparent;
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .site-header .nav-toggle:hover,
+    .site-header.site-header--open .nav-toggle {
+        background: rgba(255, 255, 255, 0.14);
+    }
+
+    .site-header .nav-toggle ~ .nav {
+        background: rgba(0, 0, 0, 0.12);
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .site-header .nav a[aria-current="page"] {
+        box-shadow: inset 3px 0 0 #ffffff;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-header .view-site {
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+}
+
+/* =========================================
+   ADMIN / ADVISOR ON PHONES: one menu button, in the header
+========================================= */
+@media (max-width: 800px) {
+    /* The sidebar's own button and row are hidden; the header button opens it */
+    .sidebar .sidebar__toggle {
+        display: none !important;
+    }
+
+    .sidebar {
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .sidebar.sidebar--open {
+        padding: 8px 12px 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar.sidebar--open .sidebar__links {
+        margin-top: 0;
+    }
+
+    /* Slim header: logo, menu button, theme and user menu on one row */
+    .site-header .site-header__inner--slim {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .site-header__inner--slim .nav-toggle {
+        margin-left: auto !important;
+    }
+
+    .site-header__inner--slim .header-actions {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Slim header: the menu button shows only its three lines */
+    .site-header__inner--slim .nav-toggle {
+        width: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .site-header__inner--slim .nav-toggle__text {
+        display: none;
+    }
+
+    .site-header__inner--slim .user-menu > summary svg {
+        display: none;
+    }
+
+    /* Slim header: logo and the Admin / Advisor tag, without the words */
+    .site-header__inner--slim .brand__name {
+        display: none;
     }
 }

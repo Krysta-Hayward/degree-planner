@@ -829,28 +829,37 @@ td[data-label="Action"] {
 
     .planner .planner-table tr {
         display: block;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        margin-bottom: 12px;
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
     }
 
     .planner .planner-table td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 6px 0;
+        display: block;
+        position: relative;
+        min-height: 24px;
+        padding: 7px 0 7px 110px;
         border: 0;
-        text-align: right;
+        text-align: left;
     }
 
     .planner .planner-table td::before {
         content: attr(data-label);
-        display: inline;
+        position: absolute;
+        left: 0;
+        top: 7px;
+        width: 100px;
+        display: block;
         font-size: 13px;
-        opacity: 1;
         font-weight: 600;
+        opacity: 1;
         color: var(--muted-link);
-        text-align: left;
+        white-space: normal;
+    }
+
+    .planner .planner-table td .planner-badge {
+        margin: 0 4px 4px 0;
     }
 
     .planner-field--wide { flex-basis: 100%; }

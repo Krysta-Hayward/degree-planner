@@ -58,6 +58,6 @@ class AdminStudentController extends Controller
         // Update the student's advisor assignment.
         $student->advisor()->sync($advisorId === null ? [] : [$advisorId]);
 
-        return back()->with('status', 'Advisor assignement saved.');
+        return back()->with('success', 'Advisor assignment saved.');
     }
 }

@@ -10,9 +10,11 @@
 
         <x-page-header title="Manage Students" description="Assign advisors to student accounts." 
             :counts="[
-                ['label' => 'Total students', 'value' => $students->total()],
-                ['label' => 'Available advisors', 'value' => $advisors->count()]
-            ]"/>
+        ['label' => 'Total students', 'value' => $students->total()],
+        ['label' => 'Available advisors', 'value' => $advisors->count()]
+    ]"/>
+
+            <x-alert-messages />
 
             <x-table :headers="['Student', 'Email', 'Current Advisor', 'Assign Advisor', '']">
                     @foreach ($students as $student)

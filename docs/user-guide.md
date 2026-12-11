@@ -50,7 +50,20 @@ Your program map is the list of classes you plan to take.
 
 - **Add a class** by picking it from the classes in your program. A class outside your program can't be added.
 - **Prerequisites come first.** You can't add a class until its prerequisites are already on your map. If an add doesn't go through, look at the course's prerequisites and add those first.
+- **Move a class** to a different quarter by picking the new term and clicking **Move**. The class still has to come after its prerequisites and before any class that needs it.
 - **Remove a class** from your map when you don't need it. If another class on your map needs it as a prerequisite, you'll have to remove that class first.
+
+### Get your plan reviewed
+
+When your map is ready, click **Submit for review**. It goes to your assigned advisor, and your map is locked while they look at it.
+
+- If your advisor **requests changes**, your map opens back up so you can add, move or remove classes. Submit it again when you're done.
+- If your advisor **approves** it, the map stays locked and shows an **Approved** tag with your advisor's name and the date and time.
+- Comments your advisor leaves on a quarter show up under that quarter. General comments show up at the bottom of your map.
+
+### Enroll in classes
+
+Go to **Classes**, pick a class and a term, and click **Enroll**. It shows up under **Enrolled Courses** on My Degree Plan. You can't enroll in a class you're already in, or one whose time overlaps another class you're taking that quarter. Only students see the Enroll button.
 
 Nobody else can see or change your plan except your advisor.
 
@@ -62,10 +75,11 @@ You can look through the course catalog even before you pick a program. It shows
 
 Advisors see their own links in the top bar and can't open the admin pages.
 
-- Open a student's plan and read it.
-- Look at their program, their planned classes and where they stand.
-- Leave comments to help guide them.
-- Update the review status when you've finished looking at a plan.
+- **My Students** lists the students assigned to you.
+- **Plan Reviews** lists the plans students have submitted. Click **Review** to open one. You can see the student's program, their planned classes, and each course's prerequisites.
+- Leave a comment on a specific quarter, or a general comment on the whole plan.
+- Click **Request changes** to send the plan back so the student can edit it, or **Approve** to lock it in. The student sees your comments either way.
+- **Needs Attention** lists students whose plan is missing required courses or prerequisites. **View Plan** takes you to their review.
 
 ## Administrators
 
@@ -90,6 +104,10 @@ A term needs a quarter, a year and at least one course. The create form lists ev
 ### Advisors
 
 The Advisors page lists every advisor and how many students they have. Use **View Students** to see who is assigned to an advisor.
+
+### Students
+
+The Students page lists every student. Pick an advisor for a student to assign them. The student's submitted plans then go to that advisor.
 
 ### Users
 

@@ -14,24 +14,9 @@ return new class extends Migration
         Schema::create('enrolls', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->integer('student');
-            $table->integer('course');
-            $table->foreignId('term_id')->nullable();
-
-            $table->foreign('student')
-                ->references('id')
-                ->on('users')
-                ->onUpdate('cascade');
-            $table->foreign('course')
-                ->references('id')
-                ->on('courses')
-                ->onUpdate('cascade');
-            $table->foreign('term_id')
-                ->references('id')
-                ->on('terms')
-                ->onUpdate('cascade')
-                ->nullOnDelete();
-
+            $table->foreignId('student')->constrained('users')->cascadeOnUpdate();
+            $table->foreignId('course')->constrained('courses')->cascadeOnUpdate();
+            $table->foreignId('term_id')->constrained('terms')->cascadeOnUpdate()->nullOnDelete();
         });
     }
 

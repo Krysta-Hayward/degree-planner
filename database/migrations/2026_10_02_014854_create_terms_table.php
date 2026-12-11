@@ -14,13 +14,8 @@ return new class extends Migration
         Schema::create('terms', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->string('quarterYear');
-            $table->integer('course');
-
-            $table->foreign('course')
-                ->references('id')
-                ->on('courses')
-                ->onUpdate('cascade');
+            $table->string('quarter'); // Spring, Summer, Fall, Winter
+            $table->integer('year'); // on the tin
         });
     }
 

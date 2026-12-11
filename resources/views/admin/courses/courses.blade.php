@@ -7,79 +7,37 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Manage Courses</h1>
-            <p>View courses available in the Degree Planner.</p>
+            
+            <x-page-header title="Manage Courses" description="View and manage courses in the Degree Planner." :count="$courses->total()"
+                count-label="Total courses" :create-url="route('admin.courses.create')" create-label="Create Course" />
 
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <p>
-                    <strong>Total courses:</strong> {{ $courses->total() }}
-                </p>
-                <a href="{{ route('admin.courses.create') }}" class="button-links">Create Course</a>
-            </div>
-
-            @if (session('success'))
-                <div class="alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-alert-messages />
 
             @if ($courses->isEmpty())
                 <p>No courses found.</p>
             @else
-                <div class="pagination">
-                    {{ $courses->links() }}
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course Number</th>
-                            <th>Course Name</th>
-                            <th>Credits</th>
-                            <th>Terms</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+                    <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Terms', 'Actions']">
                         @foreach ($courses as $course)
                             <tr>
                                 <td>{{ $course->courseNumber }}</td>
                                 <td>{{ $course->name }}</td>
                                 <td>{{ $course->credits }}</td>
                                 <td>
-                                    @forelse ($course->terms as $term)
-                                        <span>{{ $term->quarterYear }}</span>@if (!$loop->last), @endif
+                                    @forelse ($course->terms as $termCourse)
+                                        <span>{{ $termCourse->termDetails->quarter }} {{ $termCourse->termDetails->year }}</span>@if (!$loop->last), @endif
                                     @empty
                                         None
                                     @endforelse
                                 </td>
                                 <td><a href="{{  route('admin.courses.edit', $course) }}" class="button-links">Edit</a>
-                                    <form method="POST" action="{{ route('admin.courses.destroy', $course) }}"
-                                        data-confirm="Are you sure you want to delete this course?"
-                                        data-confirm-title="Delete Course" data-confirm-button="Delete" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="button-links-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <x-delete-form :action="route('admin.courses.destroy', $course)"
+                                        message="Are you sure you want to delete this course?" title="Delete Course" />
                                 </td>
-
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
+                    </x-table>
             @endif
-            <div class="pagination">
-                {{ $courses->links() }}
-            </div>
+            <x-pagination :items="$courses" />
         </main>
     </div>
 @endsection

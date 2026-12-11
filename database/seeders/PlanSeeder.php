@@ -2,34 +2,32 @@
 
 namespace Database\Seeders;
 
-use App\Models\Student;
-use App\Models\Term;
+use App\Models\Term_Course;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class PlanSeeder extends Seeder
 {
     public function run(): void
     {
-        // The advisor created in DatabaseSeeder
-        $students = Student::inRandomOrder()->take(3)->get();
+        // Student doing the planning
+        $students = User::where('role', 'student')->inRandomOrder()->take(3)->get();
 
-        // Students assigned to logged in advisor
-        $terms = Term::inRandomOrder()->take(9)->get();
+        // Courses they plan to enroll in
+        $terms = Term_Course::inRandomOrder()->take(9)->get();
 
         // for use in forEach
         $termCounter = 0;
 
-        foreach ($students as $studier) {
+        foreach ($students as $student) {
             for ($i = 0; $i < 3; $i++) {
-                DB::table('plans')->insert([
-                    'student' => $studier->student,
+                $student->plans()->create([
                     'class' => $terms[$termCounter + $i]->id,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
             }
-            $termCounter = $termCounter + 3;
+            $termCounter += 3;
         }
     }
 }

@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Course;
+use App\Models\Term;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class SoftDevTermSeeder extends Seeder
 {
@@ -41,20 +42,22 @@ class SoftDevTermSeeder extends Seeder
         ];
 
         foreach ($rules as $courseNumber => $rule) {
-            $courseId = DB::table('courses')->where('courseNumber', $courseNumber)->value('id');
+            $course = Course::where('courseNumber', $courseNumber)->first();
 
-            if (! $courseId) {
+            if (! $course) {
                 continue;
             }
 
             foreach ($this->quarters() as [$season, $year]) {
                 if ($this->isOffered($rule, $season, $year)) {
-                    DB::table('terms')->insert([
+                    $term = Term::firstOrCreate([
+                        'quarter' => ucfirst(strtolower($season)),
+                        'year' => $year,
+                    ]);
+                    $course->terms()->firstOrCreate([
                         // Same format as the admin Terms form, e.g. "Fall 2026"
-                        'quarterYear' => ucfirst($season).' '.$year,
-                        'course' => $courseId,
-                        'created_at' => now(),
-                        'updated_at' => now(),
+                        'term' => $term->id,
+                        'course' => $course->id,
                     ]);
                 }
             }
@@ -87,4 +90,3 @@ class SoftDevTermSeeder extends Seeder
         };
     }
 }
-

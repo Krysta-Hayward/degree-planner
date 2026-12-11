@@ -3,30 +3,36 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PrerequisiteRequest;
 use App\Models\Course;
 use App\Models\Course_Prerequisite;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminPrereqController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(): View
     {
+        $this->authorize('viewAny', Course_Prerequisite::class);
+
         $prereqs = Course_Prerequisite::with([
             'courseDetails',
             'prerequisiteDetails',
         ])
             ->orderBy('course')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.prereqs.prereqs', compact('prereqs'));
     }
 
     public function create(): View
     {
+        $this->authorize('create', Course_Prerequisite::class);
+
         $courses = Course::orderBy('courseNumber')->get();
         $selectedPrereqs = [];
 
@@ -36,27 +42,11 @@ class AdminPrereqController extends Controller
         ));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(PrerequisiteRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'course' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-            ],
-            'prereqs' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-            'prereqs.*' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-                'distinct',
-                Rule::notIn([$request->input('course')]),
-            ],
-        ]);
+        $this->authorize('create', Course_Prerequisite::class);
+
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated) {
             foreach ($validated['prereqs'] as $prereq) {
@@ -74,6 +64,8 @@ class AdminPrereqController extends Controller
 
     public function edit(Course_Prerequisite $prereq): View
     {
+        $this->authorize('update', $prereq);
+
         $courses = Course::orderBy('courseNumber')->get();
 
         $selectedPrereqs = Course_Prerequisite::where(
@@ -91,24 +83,11 @@ class AdminPrereqController extends Controller
         ));
     }
 
-    public function update(
-        Request $request,
-        Course_Prerequisite $prereq
-    ): RedirectResponse {
-        $validated = $request->validate([
-            'prereqs' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-            'prereqs.*' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-                'distinct',
-                Rule::notIn([$prereq->course]),
-            ],
-        ]);
+    public function update(PrerequisiteRequest $request, Course_Prerequisite $prereq): RedirectResponse
+    {
+        $this->authorize('update', $prereq);
+
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $prereq) {
             // Replace the prerequisite list for this course.
@@ -129,6 +108,7 @@ class AdminPrereqController extends Controller
 
     public function destroy(Course_Prerequisite $prereq): RedirectResponse
     {
+        $this->authorize('delete', $prereq);
         $prereq->delete();
 
         return redirect()

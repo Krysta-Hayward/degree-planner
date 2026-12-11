@@ -17,16 +17,13 @@ namespace App\Http\Controllers\Advisor;
 use App\Http\Controllers\Controller;
 use App\Models\ProgramMap;
 use App\Services\NeedsAttention;
-use Illuminate\Support\Facades\DB;
 
 class AdvisorDashboardController extends Controller
 {
     public function index()
     {
         // Students assigned to this advisor
-        $studentIds = DB::table('students')
-            ->where('advisor', auth()->id())
-            ->pluck('student');
+        $studentIds = auth()->user()->students()->pluck('users.id');
 
         return view('advisor.dashboard', [
             'studentCount' => $studentIds->count(),

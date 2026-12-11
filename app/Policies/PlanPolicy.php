@@ -1,34 +1,29 @@
 <?php
 
-/**
- * Determines roles for each on who can do what with the plans
- */
-
 namespace App\Policies;
 
 use App\Models\Plan;
 use App\Models\User;
 
+/**
+ * Who can change a course on a program map
+ */
 class PlanPolicy
 {
     /**
-     * Determine who can see all plans
+     * Determine whether the user can view any models.
      */
-    public function viewAny(User $user, Plan $plan): bool
+    public function viewAny(User $user): bool
     {
-        return match ($user->role) {
-            'admin' => true,
-            default => false,
-        };
+        return false;
     }
 
     /**
-     * Course can be viewed if its a program map
+     * Determine whether the user can view the model.
      */
     public function view(User $user, Plan $plan): bool
     {
-        return $plan->programMap !== null
-            && $user->can('view', $plan->programMap);
+        return false;
     }
 
     /**
@@ -40,27 +35,25 @@ class PlanPolicy
     }
 
     /**
-     * Course row can be added, moved or removed, if its a program map it can be edited
+     * Determine whether the user can update the model.
+     * Only the student who owns the plan can move it.
      */
     public function update(User $user, Plan $plan): bool
     {
-        return $plan->programMap !== null
-            && $user->can('update', $plan->programMap);
+        return (int) $plan->student === $user->id;
     }
 
     /**
-     * Determine who can delete plan.
-     * Should just be student && admin?
+     * Determine whether the user can delete the model.
+     * Only the student who owns the plan can remove it.
      */
     public function delete(User $user, Plan $plan): bool
     {
-        return $this->update($user, $plan);
+        return (int) $plan->student === $user->id;
     }
 
     /**
-     * Determine who can resotre plan
-     * Should be Admin?
-     * Plan gets saved into database?
+     * Determine whether the user can restore the model.
      */
     public function restore(User $user, Plan $plan): bool
     {
@@ -69,21 +62,9 @@ class PlanPolicy
 
     /**
      * Determine whether the user can permanently delete the model.
-     * Admin
      */
     public function forceDelete(User $user, Plan $plan): bool
     {
         return false;
-    }
-
-    /**
-     * If Advisor is assigned to student
-     */
-    public function isAdvisorOf(User $user, Plan $plan)
-    {
-        return DB::table('student')
-            ->where('advisor'->advisor->id)
-            ->where('student'->studentId)
-            ->exists();
     }
 }

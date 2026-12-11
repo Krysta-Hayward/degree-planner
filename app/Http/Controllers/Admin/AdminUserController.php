@@ -3,34 +3,37 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
 use App\Models\User;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(): View
     {
-        $users = User::orderBy('name')->paginate(25);
+        $this->authorize('viewAny', User::class);
+
+        $users = User::orderBy('name')->paginate(10);
 
         return view('admin.users.users', compact('users'));
     }
 
     public function create(): View
     {
+        $this->authorize('create', User::class);
+
         return view('admin.users.users-create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(UserRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['student', 'advisor', 'admin'])],
-        ]);
+        $this->authorize('create', User::class);
+
+        $validated = $request->validated();
 
         User::create($validated);
 
@@ -41,22 +44,16 @@ class AdminUserController extends Controller
 
     public function edit(User $user): View
     {
+        $this->authorize('update', $user);
+
         return view('admin.users.users-edit', compact('user'));
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UserRequest $request, User $user): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['student', 'advisor', 'admin'])],
-        ]);
+        $this->authorize('update', $user);
+
+        $validated = $request->validated();
 
         if ($user->id === auth()->id() && $validated['role'] !== 'admin') {
             return back()
@@ -87,6 +84,8 @@ class AdminUserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
+        $this->authorize('delete', $user);
+
         if ($user->id === auth()->id()) {
             return back()
                 ->with('error', 'You cannot delete your own account.');

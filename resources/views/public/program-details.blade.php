@@ -1,51 +1,41 @@
 @extends('layouts.app')
 
-@section('title', $program->name . ' | Degree Planner')
+@section('title', $program->name . ' Details - Degree Planner')
 
 @section('content')
-    <div class="public-catalog">
-        <h1>{{ $program->name }}</h1>
 
-        <p class="catalog-description">
-            Required courses for this degree program.
-        </p>
+    <x-page-header title="{{ $program->name }}" description="Required courses for this degree program." />
 
-        <table>
-            <thead>
+    <x-table :headers="['Course Number', 'Course Name', 'Credits', 'Terms Offered', 'Details']">
+        @forelse ($programRows as $row)
+            @forelse ($row->courses as $course)
                 <tr>
-                    <th>Course Number</th>
-                    <th>Course Name</th>
-                    <th>Credits</th>
-                    <th>Terms Offered</th>
+                    <td>{{ $course->courseNumber }}</td>
+                    <td>{{ $course->name }}</td>
+                    <td>{{ $course->credits }}</td>
+                    <td>
+                        @forelse ($course->terms as $offering)
+                            @if ($offering->termDetails)
+                                {{ ucfirst($offering->termDetails->quarter) }}
+                                {{ $offering->termDetails->year }}@if (!$loop->last), @endif
+                            @endif
+                        @empty
+                            Not scheduled
+                        @endforelse
+                    </td>
+                    <td><a href="{{ route('public.courses.show', $course) }}" class="button-links">
+                            View Course Details
+                        </a></td>
                 </tr>
-            </thead>
-
-            <tbody>
-                @forelse ($programRows as $row)
-                    @if ($row->courseDetails)
-                        <tr>
-                            <td><a href="{{ route('public.courses.show', $row->courseDetails->id) }}">
-                                    {{ $row->courseDetails->courseNumber }}
-                                </a></td>
-                            <td>{{ $row->courseDetails->name }}</td>
-                            <td>{{ $row->courseDetails->credits }}</td>
-                            <td>
-                                @forelse ($row->courseDetails->terms as $term)
-                                    {{ $term->quarterYear }}@if (!$loop->last), @endif
-                                @empty
-                                    Not scheduled
-                                @endforelse
-                            </td>
-                        </tr>
-                    @endif
                 @empty
-                    <tr>
-                        <td colspan="4">No required courses found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+            @endforelse
+        @empty
+            <tr>
+                <td colspan="5">No required courses found.</td>
+            </tr>
+        @endforelse
+    </x-table>
 
-        <a href="{{ route('public.programs') }}" class="button-links">Back to Programs</a>
-    </div>
+    <a href="{{ route('public.programs') }}" class="button-links">Back to Programs</a>
+
 @endsection

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -42,7 +41,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(
             User::class,
-            'students',
+            'advisor_students',
             'student',
             'advisor'
         );
@@ -53,14 +52,36 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(
             User::class,
-            'students',
+            'advisor_students',
             'advisor',
             'student'
         );
     }
 
+    // Get plans belonging to student
     public function plans()
     {
         return $this->hasMany(Plan::class, 'student');
+    }
+
+    // Get terms planned by this student
+    public function plannedTerms(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Term_Course::class,
+            'plans',
+            'student',
+            'class'
+        );
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enroll::class, 'student');
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(History::class, 'student');
     }
 }

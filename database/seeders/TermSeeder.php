@@ -3,31 +3,39 @@
 namespace Database\Seeders;
 
 use App\Models\Course;
+use App\Models\Term;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class TermSeeder extends Seeder
 {
     public function run(): void
     {
-        // The advisor created in DatabaseSeeder
-        $quarters = ['Fall 2077', 'Winter 2077', 'Spring 2077'];
+        // Step one: make the Terms
+        $quarters = ['Fall', 'Winter', 'Spring', 'Summer'];
 
-        // Students assigned to logged in advisor
-        $courses = Course::inRandomOrder()->take(9)->get();
+        // Courses to assign to the Terms later
+        $courses = Course::inRandomOrder()->take(12)->get();
 
+        // for use in the for loop
         $counter = 0;
 
         foreach ($quarters as $quarter) {
+            Term::updateOrCreate([
+                'quarter' => $quarter,
+                'year' => 2027,
+            ]);
+        }
+
+        $quarters = Term::take(4)->get();
+
+        foreach ($quarters as $quarter) {
             for ($i = 0; $i < 3; $i++) {
-                DB::table('terms')->insert([
-                    'quarterYear' => $quarter,
+                $courses[$counter + $i]->terms()->firstOrCreate([
+                    'term' => $quarter->id,
                     'course' => $courses[$counter + $i]->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
-            $counter = $counter + 3;
+            $counter += 3;
         }
     }
 }

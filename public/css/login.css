@@ -1,0 +1,225 @@
+/* =========================================
+   LOGIN PAGE
+   Uses the app's theme variables from app.css, so it follows light and dark mode
+========================================= */
+/* Green for the button and accents: the light-mode header green, which also stands out in dark mode */
+:root {
+    --auth-accent: #527a58;
+}
+
+.auth-body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+}
+
+/* ---------- Card ---------- */
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 32px 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--auth-accent);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.auth-card__head {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-card__logo {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    object-fit: contain;
+}
+
+.auth-card__head h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.auth-card__head p {
+    margin: 6px 0 0;
+    color: var(--muted-link);
+    font-size: 15px;
+}
+
+/* ---------- Error ---------- */
+.auth-alert {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--alert-error-border, #f5c2bd);
+    background: var(--alert-error-bg, #fdecea);
+    color: var(--error-text, #b42318);
+    font-size: 14px;
+}
+
+/* ---------- Form ---------- */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.auth-field label {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.auth-field input {
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.auth-field input:focus {
+    outline: none;
+    border-color: var(--auth-accent);
+    box-shadow: 0 0 0 3px rgba(82, 122, 88, 0.25);
+}
+
+/* Password with a Show / Hide button inside the box */
+.auth-password {
+    position: relative;
+}
+
+.auth-password input {
+    padding-right: 64px;
+}
+
+.auth-password__toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-password__toggle:hover {
+    background: var(--hover-bg);
+    color: var(--link);
+    transform: translateY(-50%);
+}
+
+/* ---------- Buttons ---------- */
+.auth-submit {
+    width: 100%;
+    min-height: 46px;
+    margin: 4px 0 0;
+    border: 1px solid var(--auth-accent);
+    border-radius: 8px;
+    background: var(--auth-accent);
+    color: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-submit:hover {
+    filter: brightness(1.1);
+    background: var(--auth-accent);
+    color: #ffffff;
+    transform: none;
+}
+
+.auth-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.auth-footer p {
+    margin: 0;
+    color: var(--muted-link);
+    font-size: 14px;
+}
+
+.auth-secondary {
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-secondary:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+    transform: none;
+}
+
+/* Header: Home and the theme toggle stay on the right at every size */
+.auth-body .header-actions {
+    margin-left: auto;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 480px) {
+    .auth-body .header-actions .btn--ghost {
+        display: inline-flex;
+    }
+
+    .auth-main {
+        align-items: flex-start;
+        padding-top: 24px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+    }
+}

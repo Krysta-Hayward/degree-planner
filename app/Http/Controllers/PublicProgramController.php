@@ -8,7 +8,7 @@ class PublicProgramController extends Controller
 {
     public function index()
     {
-        $programGroups = Program::with('courseDetails')
+        $programGroups = Program::with('courses')
             ->orderBy('name')
             ->get()
             ->groupBy('name');
@@ -18,7 +18,7 @@ class PublicProgramController extends Controller
 
     public function show(Program $program)
     {
-        $programRows = Program::with('courseDetails')
+        $programRows = Program::with('courses.terms.termDetails')
             ->where('name', $program->name)
             ->get();
 

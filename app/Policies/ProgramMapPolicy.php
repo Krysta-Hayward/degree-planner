@@ -10,7 +10,6 @@ namespace App\Policies;
 
 use App\Models\ProgramMap;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class ProgramMapPolicy
 {
@@ -100,9 +99,6 @@ class ProgramMapPolicy
     // Is this advisor assigned to this student?
     private function isAdvisorOf(User $advisor, int $studentId): bool
     {
-        return DB::table('students')
-            ->where('advisor', $advisor->id)
-            ->where('student', $studentId)
-            ->exists();
+        return $advisor->students()->where('users.id', $studentId)->exists();
     }
 }

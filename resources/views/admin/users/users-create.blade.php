@@ -7,9 +7,8 @@
         @include('partials.sidebar')
 
         <main class="admin-content">
-            <h1>Create User</h1>
 
-            <p>Enter the information for the new user account.</p>
+            <x-page-header title="Create User" description="Enter the information for the new user account."/>
 
             <form action="{{ route('admin.users.store') }}" method="POST">
                 @csrf

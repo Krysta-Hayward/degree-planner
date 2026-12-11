@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Classroom;
 use App\Models\Course;
-use App\Models\Term;
+use App\Models\Term_Course;
+use App\Support\Quarter;
 
 class ClassesController extends Controller
 {
@@ -16,7 +17,7 @@ class ClassesController extends Controller
                 Course::select('courseNumber')
                     ->whereColumn('courses.id', 'classrooms.course')
             )
-            ->paginate(15);
+            ->paginate(10);
 
         return view('classes', compact('classes'));
     }
@@ -25,24 +26,26 @@ class ClassesController extends Controller
     {
         $classroom->load('courseDetails');
 
-        $availableTerms = Term::where('course', $classroom->course)
+        $availableTerms = Term_Course::with('termDetails')
+            ->where('course', $classroom->course)
             ->get()
-            ->sortBy(function ($term) {
-                $seasons = [
-                    'Winter' => 1,
-                    'Spring' => 2,
-                    'Summer' => 3,
-                    'Fall' => 4,
-                ];
+            ->filter(fn ($offering) => $offering->termDetails)
+            ->sortBy(function ($offering) {
+                $term = $offering->termDetails;
 
-                preg_match('/(\w+)\s+(\d{4})/', $term->quarterYear, $matches);
-
-                $season = $seasons[$matches[1] ?? ''] ?? 0;
-                $year = (int) ($matches[2] ?? 0);
-
-                return ($year * 10) + $season;
+                return Quarter::order($term->quarter.$term->year);
             })
-            ->values();
+            ->values()
+            ->map(function ($offering) {
+                $term = $offering->termDetails;
+
+                $offering->setAttribute(
+                    'quarterYear',
+                    ucfirst($term->quarter).' '.$term->year
+                );
+
+                return $offering;
+            });
 
         return view('class-details', [
             'classroom' => $classroom,

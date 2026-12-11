@@ -5,9 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Historie extends Model
+class Advisor_Student extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['course', 'student', 'letterGrade', 'gpa'];
+    protected $fillable = ['advisor', 'student'];
 }

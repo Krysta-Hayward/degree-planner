@@ -13,7 +13,7 @@ class AdminAdvisorController extends Controller
         $advisors = User::where('role', 'advisor')
             ->withCount('students')
             ->orderBy('name')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.advisors.advisors', compact('advisors'));
     }
@@ -24,7 +24,7 @@ class AdminAdvisorController extends Controller
 
         $students = $advisor->students()
             ->orderBy('name')
-            ->paginate(25);
+            ->paginate(10);
 
         return view('admin.advisors.advisor-details', compact('advisor', 'students'));
     }

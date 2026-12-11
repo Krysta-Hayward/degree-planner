@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ProgramMap;
 use App\Models\User;
+use App\Support\GradeScale;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -12,57 +13,60 @@ class NeedsAttention
     // Students assigned to this advisor who need attention, each with their reasons
     public static function forAdvisor(int $advisorId): Collection
     {
-        $studentIds = DB::table('students')
-            ->where('advisor', $advisorId)
-            ->pluck('student');
+        $students = User::findOrFail($advisorId)
+            ->students()
+            ->get();
 
-        $students = User::whereIn('id', $studentIds)->get()->keyBy('id');
+        $studentIds = $students->pluck('id');
 
-        // Each student's planned course IDs
+        // Each student's planned course IDs (plans.class → term_courses → course)
         $plannedByStudent = DB::table('plans')
-            ->join('terms', 'plans.class', '=', 'terms.id')
+            ->join('term_courses', 'plans.class', '=', 'term_courses.id')
             ->whereIn('plans.student', $studentIds)
-            ->get(['plans.student', 'terms.course'])
+            ->get(['plans.student', 'term_courses.course'])
             ->groupBy('student')
-            ->map(fn ($rows) => $rows->pluck('course'));
+            ->map(fn ($rows) => $rows->pluck('course')->map(fn ($id) => (int) $id)->unique()->values());
 
-        // Students with a planned course whose prerequisite isn't on their plan
-        $missingPrereq = DB::table('plans as checked_plan')
-            ->join('terms as checked_term', 'checked_plan.class', '=', 'checked_term.id')
-            ->join('course_prerequisites', 'course_prerequisites.course', '=', 'checked_term.course')
-            ->whereIn('checked_plan.student', $studentIds)
-            ->whereNotExists(function ($query) {
-                $query->selectRaw('1')
-                    ->from('plans as other_plan')
-                    ->join('terms as other_term', 'other_plan.class', '=', 'other_term.id')
-                    ->whereColumn('other_plan.student', 'checked_plan.student')
-                    ->whereColumn('other_term.course', 'course_prerequisites.prereq');
-            })
-            ->distinct()
-            ->pluck('checked_plan.student');
+        // Each student's passed course IDs (2.0 or better), which count the same as planned
+        $passedByStudent = DB::table('histories')
+            ->whereIn('student', $studentIds)
+            ->where('gpa', '>=', GradeScale::PASSING)
+            ->get(['student', 'course'])
+            ->groupBy('student')
+            ->map(fn ($rows) => $rows->pluck('course')->map(fn ($id) => (int) $id)->unique()->values());
 
-        // Required courses for each program
-        $requiredByProgram = DB::table('programs')
-            ->get(['name', 'course'])
-            ->groupBy('name')
-            ->map(fn ($rows) => $rows->pluck('course'));
+        // Required courses for each program, by program ID
+        $requiredByProgram = DB::table('program_courses')
+            ->get(['program', 'course'])
+            ->groupBy('program')
+            ->map(fn ($rows) => $rows->pluck('course')->map(fn ($id) => (int) $id)->unique()->values());
+
+        // Each course's prerequisite IDs
+        $prereqsByCourse = DB::table('course_prerequisites')
+            ->get(['course', 'prereq'])
+            ->groupBy('course')
+            ->map(fn ($rows) => $rows->pluck('prereq')->map(fn ($id) => (int) $id));
 
         // Decide each student's reasons, in order
         $flagged = collect();
 
-        foreach ($students as $id => $student) {
-            $planned = $plannedByStudent[$id] ?? collect();
+        foreach ($students as $student) {
+            // Each student's planned course IDs
+            $planned = $plannedByStudent->get($student->id, collect());
+
+            // Planned or passed: both count toward prerequisites and requirements
+            $covered = $planned->merge($passedByStudent->get($student->id, collect()))->unique();
 
             // 1. No program: nothing else can be checked
             if (! $student->program) {
-                $flagged[$id] = ['No program selected'];
+                $flagged[$student->id] = ['No program selected'];
 
                 continue;
             }
 
             // 2. No courses yet: nothing else can be checked
             if ($planned->isEmpty()) {
-                $flagged[$id] = ['No plan yet'];
+                $flagged[$student->id] = ['No plan yet'];
 
                 continue;
             }
@@ -70,18 +74,23 @@ class NeedsAttention
             // 3. Problems with the plan itself
             $reasons = [];
 
-            if ($missingPrereq->contains($id)) {
+            $missingPrereq = $planned->contains(function ($courseId) use ($prereqsByCourse, $covered) {
+                return $prereqsByCourse->get($courseId, collect())
+                    ->contains(fn ($prereqId) => ! $covered->contains($prereqId));
+            });
+
+            if ($missingPrereq) {
                 $reasons[] = 'Missing a prerequisite';
             }
 
-            $required = $requiredByProgram[$student->program] ?? collect();
+            $required = $requiredByProgram->get((int) $student->program, collect());
 
-            if ($required->diff($planned)->isNotEmpty()) {
+            if ($required->diff($covered)->isNotEmpty()) {
                 $reasons[] = 'Missing required courses';
             }
 
             if ($reasons) {
-                $flagged[$id] = $reasons;
+                $flagged[$student->id] = $reasons;
             }
         }
 
@@ -89,9 +98,10 @@ class NeedsAttention
         $mapIds = ProgramMap::whereIn('student', $flagged->keys())
             ->pluck('id', 'student');
 
-        return User::whereIn('id', $flagged->keys())
-            ->orderBy('name')
-            ->get()
+        return $students
+            ->filter(fn ($student) => $flagged->has($student->id))
+            ->sortBy('name')
+            ->values()
             ->map(function ($student) use ($flagged, $mapIds) {
                 $student->reasons = $flagged[$student->id];
                 $student->mapId = $mapIds[$student->id] ?? null;

@@ -5,46 +5,32 @@ $credits = old('credits', $course->credits ?? '');
 $description = old('description', $course->description ?? '');
 @endphp
 
-@if ($errors->any())
-    <div class="alert-error">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
+<x-alert-messages />
 
-<div class="form-group">
-    <label for="courseNumber">Course Number</label>
+    <x-form-field name="courseNumber" label="Course Number">
+        <input type="text" id="courseNumber" name="courseNumber" value="{{ $courseNumber }}" placeholder="CIS 272">
+    </x-form-field>
 
-    <input type="text" id="courseNumber" name="courseNumber" value="{{ $courseNumber }}" placeholder="CIS 272">
-</div>
+    <x-form-field name="name" label="Course Name">
+        <input type="text" id="name" name="name" value="{{ $courseName }}" required>
+    </x-form-field>
 
-<div class="form-group">
-    <label for="name">Course Name</label>
+    <x-form-field name="credits" label="Credits">
+        <input type="number" id="credits" name="credits" value="{{ $credits }}" min="0" step="any" required placeholder="3">
+    </x-form-field>
 
-    <input type="text" id="name" name="name" value="{{ $courseName }}" required>
-</div>
-
-<div class="form-group">
-    <label for="credits">Credits</label>
-
-    <input type="number" id="credits" name="credits" value="{{ $credits }}" min="0" step="any" required>
-</div>
-
-<div class="form-group">
-    <label for="description">Description</label>
-    
-    <textarea id="description" name="description" rows="4" maxlength="2000">{{ $description }}</textarea>
-</div>
+    <x-form-field name="description" label="Description">
+        <textarea id="description" name="description" rows="4" maxlength="2000">{{ $description }}</textarea>
+    </x-form-field>
 
 <div class="form-group">
     <label>Terms Offered</label>
 
     @php
-        $selectedTerms = old('quarterYears', $selectedQuarterYears ?? []);
-        $termsByYear = collect($availableQuarterYears)->groupBy(function ($term) {
-            return substr($term, -4);
-        });
+$selectedTerms = old('quarterYears', $selectedQuarterYears ?? []);
+$termsByYear = collect($availableQuarterYears)->groupBy(function ($term) {
+    return substr($term, -4);
+});
     @endphp
 
     <div class="terms-compact">
@@ -66,12 +52,5 @@ $description = old('description', $course->description ?? '');
     </div>
 </div>
 
-<div class="form-actions">
-    <button type="submit" class="button-links-primary">
-        {{ isset($course) ? 'Update Course' : 'Create Course' }}
-    </button>
-
-    <a href="{{ route('admin.courses.index') }}" class="button-links-danger">
-        Cancel
-    </a>
-</div>
+<x-form-actions :item="$course ?? null" :index-route="route('admin.courses.index')"
+    create-label="Create Course" update-label="Update Course" />

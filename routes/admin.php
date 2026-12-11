@@ -13,8 +13,6 @@ use App\Http\Controllers\Admin\AdminTermController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\AdminMiddleware;
 
-require __DIR__.'/student.php';
-
 Route::middleware(['auth', AdminMiddleware::class])->group(function () {
     // Database view route
     Route::get('/admin/data/{table?}', [AdminDataController::class, 'index'])->name('admin.data');
@@ -86,6 +84,8 @@ Route::middleware(['auth', AdminMiddleware::class])->group(function () {
         ->name('admin.programs.edit');
     Route::put('/admin/programs/{programName}', [AdminProgramController::class, 'update'])
         ->name('admin.programs.update');
+    Route::delete('/admin/programs/{programName}', [AdminProgramController::class, 'destroy'])
+        ->name('admin.programs.destroy');
     Route::get('/admin/programs/{programName}', [AdminProgramController::class, 'show'])
         ->name('admin.programs.details');
 
@@ -102,6 +102,8 @@ Route::middleware(['auth', AdminMiddleware::class])->group(function () {
         ->name('admin.terms.update');
     Route::delete('/admin/terms/{term}', [AdminTermController::class, 'destroy'])
         ->name('admin.terms.destroy');
+    Route::get('/admin/terms/{term}', [AdminTermController::class, 'show'])
+        ->name('admin.terms.details');
 
     // Plans routes
     Route::get('/admin/plans', [AdminPlanController::class, 'index'])

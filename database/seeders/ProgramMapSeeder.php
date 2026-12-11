@@ -20,22 +20,23 @@ class ProgramMapSeeder extends Seeder
         }
 
         // A program that has terms, so its courses can be planned
-        $programName = Program_Course::with('courseDetails.terms')
-            ->value('id');
+        $programId = Program_Course::whereHas('courseDetails.terms')
+            ->value('program');
 
-        if (! $programName) {
+        if (! $programId) {
             return;
         }
 
         // Retrieve all courses belonging to the program
         $courses = Program_Course::with('courseDetails.terms')
-            ->where('id', $programName)
+            ->where('program', $programId)
             ->get();
 
-        // Retrieve terms belonging to those courses
-        $programTermIds = $courses
-            ->flatMap(fn ($program) => $program->courseDetails->terms)
-            ->pluck('id');
+        // Retrieve the offerings for each course that has any
+        $courseOfferings = $courses
+            ->map(fn ($programCourse) => $programCourse->courseDetails?->terms ?? collect())
+            ->filter(fn ($terms) => $terms->isNotEmpty())
+            ->values();
 
         // Students linked to this advisor who don't have a map yet
         $students = $advisor->students()
@@ -46,12 +47,12 @@ class ProgramMapSeeder extends Seeder
 
         foreach ($students as $student) {
             // Give them the program
-            $student->update(['program' => $programName]);
+            $student->update(['program' => $programId]);
 
-            // Plan 8 of that program's courses
-            foreach ($programTermIds->shuffle()->take(8) as $termId) {
+            // Plan 8 of that program's courses, one offering each
+            foreach ($courseOfferings->shuffle()->take(8) as $terms) {
                 $student->plans()->create([
-                    'class' => $termId,
+                    'class' => $terms->random()->id,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

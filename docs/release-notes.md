@@ -30,6 +30,18 @@ First full release of Degree Planner. The live site is at https://degreeplanner.
 
 ### Sprint 5 changes
 
+Advisor review:
+- Students submit their program map for review. It's locked while the advisor looks at it
+- Advisors leave comments on a quarter or on the whole plan, then request changes or approve
+- Requesting changes reopens the map. Approving locks it and shows who approved it and when
+- A Needs Attention page for plans missing required courses or prerequisites
+- Admins assign students to advisors
+
+Planning and enrollment:
+- Move a planned class to another quarter, with the prerequisite order still enforced
+- Enroll in classes from the Classes page, with checks for time conflicts and duplicate enrollment
+- Terms are listed in calendar order (winter, spring, summer, fall)
+
 Hardening and cleanup before release:
 - Login is limited to 5 tries a minute
 - The production server runs with debug off, the `production` environment and secure session cookies

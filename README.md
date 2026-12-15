@@ -6,6 +6,8 @@ Degree Planner is a web app that helps college students plan their degree and se
 
 Live site: https://degreeplanner.dedsectionslair.net
 
+<img width="536" height="418" alt="image" src="https://github.com/user-attachments/assets/d75d0c16-0aaa-46a1-8e9b-1f57533124bd" />
+
 ## Why we built it
 
 A lot of students, especially freshmen, don't know which classes they need or what order to take them in. If you miss a prerequisite, it can push back graduation and cost more money. Degree Planner shows a student what their program needs, makes them take prerequisites first, and keeps track of their credits.
@@ -66,6 +68,8 @@ docker compose up -d --build
 
 Then go to http://localhost. The health check is at http://localhost/health. Stop it with `docker compose down`.
 
+<img width="150%" alt="image" src="https://github.com/user-attachments/assets/ab7d120f-8a02-45c3-a818-12eed2e8b7e2" />
+
 To run without Docker, use `php artisan serve` and go to http://localhost:8000.
 
 If Apache is already using port 80 on Linux, stop it first with `sudo systemctl stop apache2`.
@@ -80,7 +84,11 @@ After `php artisan db:seed` you can log in with these. They're for local use onl
 | Advisor | advisor@example.com | Password123! |
 | Student | student@example.com | Password123! |
 
+<img width="50%" alt="image" src="https://github.com/user-attachments/assets/6afe97e3-0f0e-4396-91fe-3666bf9d81b9" />
+
 The seeder also makes a bunch of extra students and advisors. The live site has the same student account. Admin and advisor logins for the live site go to the instructor separately.
+
+<img width="50%" alt="image" src="https://github.com/user-attachments/assets/b77aa701-28bc-4326-896c-f86cb0d1469a" />
 
 ## Tests
 
@@ -90,8 +98,6 @@ php artisan test
 ```
 
 With Docker, put `docker compose exec test` in front of either command.
-
-One thing to know: the tests use `database/database.sqlite`. If you've already seeded it with more than 10 courses, the test "a student with no program still sees the course catalog" fails. The catalog shows 10 courses per page, so the new test course ends up on a page the test never opens. It passes on a fresh database, and CI uses one. To run everything cleanly, back up your data and run `php artisan migrate:fresh` first.
 
 ## Where things are
 

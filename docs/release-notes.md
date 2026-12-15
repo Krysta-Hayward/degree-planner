@@ -19,9 +19,9 @@ First full release of Degree Planner. The live site is at https://degreeplanner.
 - Leave comments and update the review status
 
 **For administrators**
-- Manage courses, prerequisites, programs, terms and users
-- See advisors and the students assigned to them
-- Protections so the last admin can't be deleted or demoted, and admins can't delete themselves
+- Create, update, and delete courses, prerequisites, programs, terms, classrooms, and users
+- See advisors and the students assigned to them, as well as managing those advisor/student assignments
+- Protections so the currently logged in admin cannot delete themselves
 
 **For everyone**
 - Student, advisor and administrator accounts with role-based access
@@ -54,9 +54,7 @@ Hardening and cleanup before release:
 
 These are things we know about and didn't fix in this release.
 
-- **One test fails on a seeded database.** "a student with no program still sees the course catalog" fails if the database already has more than 10 courses, because the catalog is paginated and the test's course lands on page two. It passes on a fresh database, and CI uses one. To run the full suite cleanly, run `php artisan migrate:fresh` first.
-- **Advisor counts can disagree.** The admin dashboard and the Advisors page count advisors in slightly different ways, so the numbers don't always match.
-- **Admin pages use a different header and navigation than the rest of the site.** An admin sees both on the same page. A consolidated layout is planned.
+- **Admin and advisor pages use a different header and navigation than the rest of the site.** An admin sees both on the same page. A consolidated layout is planned.
 - **Students enter their own completed courses and grades.** Nothing checks them, and they count toward degree progress.
 - **Deploy workflow:** still turns off SSH host key checking for rsync, and doesn't pin its actions or limit its permissions. These don't affect how the app behaves.
 
